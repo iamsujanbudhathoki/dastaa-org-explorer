@@ -112,17 +112,15 @@ export default function HierarchySettingsTab({
         title: (
           <div className="flex flex-wrap items-center gap-2 py-0.5">
             <span className="font-medium text-slate-800">{ws.name}</span>
-            <Tag color="default" className="!m-0 !text-[10px]">
-              {labelName} (d={ws.depth})
-            </Tag>
+            <span className="text-[11px] text-slate-400">{labelName}</span>
             {!ws.allowSubBranches && (
               <Tag color="orange" className="!m-0 !text-[10px]">
-                Sub-branches frozen
+                Locked
               </Tag>
             )}
             {!active && (
               <Tag color="red" className="!m-0 !text-[10px]">
-                {ws.isActive ? 'Inactive (Ancestor)' : 'Deactivated'}
+                Inactive
               </Tag>
             )}
           </div>
@@ -172,9 +170,7 @@ export default function HierarchySettingsTab({
           <div className="flex items-center justify-between py-1">
             <div className="flex items-center gap-2">
               <GitBranch className="h-4 w-4 text-teal-700" />
-              <span className="font-semibold text-slate-800">
-                Subtree Explorer (path: {activeWs.path})
-              </span>
+              <span className="font-semibold text-slate-800">Organization Tree</span>
             </div>
             <Tooltip title={branchCheck.reason}>
               <Button

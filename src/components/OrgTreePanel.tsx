@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Segmented, Tag, Tooltip } from 'antd';
+import { Segmented, Tooltip } from 'antd';
 import {
   Building2,
   Eye,
@@ -21,13 +21,6 @@ interface OrgTreePanelProps {
   activeWsId: number | null;
   onSelectWorkspace: (wsId: number) => void;
 }
-
-const ROLE_COLOR: Record<string, string> = {
-  OWNER: 'teal',
-  MANAGER: 'blue',
-  EDITOR: 'purple',
-  VIEWER: 'default',
-};
 
 export default function OrgTreePanel({
   state,
@@ -106,19 +99,22 @@ export default function OrgTreePanel({
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               {!active && (
-                <Tag color="red" className="!m-0 !px-1.5 !text-[10px] !leading-4">
+                <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium text-rose-600">
                   Inactive
-                </Tag>
+                </span>
               )}
               {access.allowed && access.role && (
-                <Tag
-                  color={ROLE_COLOR[access.role]}
-                  className="!m-0 !px-1.5 !text-[10px] !leading-4 capitalize"
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium capitalize ${
+                    isSelected
+                      ? 'bg-teal-100 text-teal-800'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
                 >
                   {access.role.toLowerCase()}
-                </Tag>
+                </span>
               )}
             </div>
           </div>
@@ -134,9 +130,11 @@ export default function OrgTreePanel({
   };
 
   return (
-    <aside className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+    <aside className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="m-0 text-sm font-semibold text-slate-800">Workspaces</h2>
+        <h2 className="m-0 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Workspaces
+        </h2>
         <Segmented
           size="small"
           value={viewMode}

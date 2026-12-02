@@ -441,20 +441,31 @@ export default function App() {
               />
             )}
 
-            {/* At-a-Glance Summary Strip */}
+            {/* Clean Workspace Header */}
             {!isBlockedBranch && (
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
-                  <div className="text-[11px] font-medium text-slate-400">Sub-Branches</div>
-                  <div className="text-lg font-bold text-slate-800">{summaryStats.subBranches}</div>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <h1 className="m-0 text-base font-bold text-slate-900">
+                    {activeWs ? activeWs.name : 'Assigned Projects'}
+                  </h1>
+                  {activeAccess?.role && (
+                    <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800 capitalize">
+                      {activeAccess.role.toLowerCase()}
+                    </span>
+                  )}
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
-                  <div className="text-[11px] font-medium text-slate-400">Visible Projects</div>
-                  <div className="text-lg font-bold text-teal-700">{summaryStats.projects}</div>
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
-                  <div className="text-[11px] font-medium text-slate-400">Members in Scope</div>
-                  <div className="text-lg font-bold text-slate-800">{summaryStats.members}</div>
+                <div className="flex items-center gap-4 text-xs text-slate-500">
+                  <span>
+                    <strong className="text-slate-800">{summaryStats.subBranches}</strong> branches
+                  </span>
+                  <span className="text-slate-300">•</span>
+                  <span>
+                    <strong className="text-teal-700">{summaryStats.projects}</strong> projects
+                  </span>
+                  <span className="text-slate-300">•</span>
+                  <span>
+                    <strong className="text-slate-800">{summaryStats.members}</strong> members
+                  </span>
                 </div>
               </div>
             )}

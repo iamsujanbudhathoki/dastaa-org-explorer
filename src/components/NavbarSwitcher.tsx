@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Avatar, Badge, Breadcrumb, Button, Popover, Select, Tag, Tooltip } from 'antd';
+import { Avatar, Breadcrumb, Button, Popover, Select, Tag, Tooltip } from 'antd';
 import {
   Building2,
   ChevronDown,
@@ -293,23 +293,21 @@ export default function NavbarSwitcher({
             />
           </div>
 
-          <Badge count={state.auditLogs.length} size="small" overflowCount={99}>
-            <Button
-              type="primary"
-              ghost
-              icon={<FlaskConical className="h-4 w-4" />}
-              onClick={onOpenLab}
-              className="!flex !items-center !gap-1.5"
-            >
-              <span className="hidden sm:inline">Examples &amp; Log</span>
-            </Button>
-          </Badge>
+          <Button
+            type="default"
+            icon={<FlaskConical className="h-3.5 w-3.5 text-teal-700" />}
+            onClick={onOpenLab}
+            className="!flex !items-center !gap-1.5 !border-slate-200 !text-slate-700"
+          >
+            <span className="hidden sm:inline text-xs font-medium">Examples</span>
+          </Button>
 
           <Tooltip title="Reset demo data">
             <Button
-              icon={<RotateCcw className="h-4 w-4" />}
+              type="text"
+              icon={<RotateCcw className="h-3.5 w-3.5 text-slate-400" />}
               onClick={onReset}
-              aria-label="Reset simulator"
+              aria-label="Reset demo"
             />
           </Tooltip>
         </div>

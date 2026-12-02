@@ -2,17 +2,15 @@ import { useMemo, useState } from 'react';
 import {
   Alert,
   Button,
-  Card,
   Empty,
   Form,
   Input,
   Modal,
   Select,
-  Tag,
   Tooltip,
   message,
 } from 'antd';
-import { FolderKanban, GitBranch, Lock, Plus, Trash2 } from 'lucide-react';
+import { FolderKanban, GitBranch, Plus, Trash2 } from 'lucide-react';
 import {
   getDescendants,
   getVisibleProjects,
@@ -172,71 +170,61 @@ export default function ProjectsTab({
               ROLE_ORDER[projectWsAccess.role] <= ROLE_ORDER.MANAGER;
 
             return (
-              <Card
+              <div
                 key={project.id}
-                size="small"
-                className="!rounded-xl !border-slate-200 hover:!border-teal-400 transition-colors shadow-xs"
-                title={
-                  <div className="flex items-start justify-between gap-2 py-1">
-                    <span className="font-semibold text-slate-800 leading-snug whitespace-normal">
-                      {project.name}
+                className="group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-teal-300"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[11px] font-medium text-slate-400">
+                      {project.thematicArea}
                     </span>
-                    <Tag
-                      color={
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                         project.status === 'Active'
-                          ? 'green'
+                          ? 'bg-emerald-50 text-emerald-700'
                           : project.status === 'Planning'
-                            ? 'blue'
-                            : 'default'
-                      }
-                      className="!m-0 shrink-0"
+                            ? 'bg-blue-50 text-blue-700'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
                       {project.status}
-                    </Tag>
+                    </span>
                   </div>
-                }
-                actions={[
-                  <span key="area" className="text-xs text-slate-500">
-                    {project.thematicArea}
-                  </span>,
-                  <Tooltip
-                    key="delete"
-                    title={
-                      canDelete
-                        ? 'Delete project'
-                        : 'Read-only: requires Manager/Owner on active owning branch'
-                    }
+                  <h3 className="mt-1.5 mb-3 text-sm font-semibold text-slate-900 leading-snug">
+                    {project.name}
+                  </h3>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                  <span
+                    className={`inline-flex items-center gap-1 truncate rounded-md px-2 py-0.5 font-medium ${
+                      isRolledUp
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'bg-teal-50 text-teal-700'
+                    }`}
                   >
-                    <Button
-                      type="text"
-                      size="small"
-                      danger
-                      disabled={!canDelete}
-                      icon={canDelete ? <Trash2 className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-                      onClick={() => onDeleteProject(project.id)}
-                    >
-                      Delete
-                    </Button>
-                  </Tooltip>,
-                ]}
-              >
-                <div className="space-y-1.5 text-xs text-slate-600 pt-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400">Branch</span>
-                    <Tag
-                      color={isRolledUp ? 'geekblue' : 'teal'}
-                      icon={<GitBranch className="mr-1 inline h-3 w-3" />}
-                      className="!m-0 truncate max-w-[180px]"
-                    >
-                      {pathLabel}
-                    </Tag>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Created</span>
-                    <span>{project.createdAt}</span>
+                    <GitBranch className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{pathLabel}</span>
+                  </span>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-slate-400">{project.createdAt}</span>
+                    {canDelete && (
+                      <Tooltip title="Delete project">
+                        <Button
+                          type="text"
+                          size="small"
+                          danger
+                          icon={<Trash2 className="h-3.5 w-3.5" />}
+                          onClick={() => onDeleteProject(project.id)}
+                          className="!px-1"
+                        />
+                      </Tooltip>
+                    )}
                   </div>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>
