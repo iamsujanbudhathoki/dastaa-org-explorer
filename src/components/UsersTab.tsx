@@ -255,20 +255,15 @@ export default function UsersTab({
               title: 'Role',
               dataIndex: 'role',
               key: 'role',
-              render: (role: RoleLevel) => (
-                <Tag color={ROLE_TAG_COLOR[role]} className="!m-0">
-                  {role}
-                </Tag>
-              ),
-            },
-            {
-              title: 'Access Scope',
-              dataIndex: 'includeSubtree',
-              key: 'includeSubtree',
-              render: (inc: boolean) => (
-                <span className="text-xs text-slate-600">
-                  {inc ? 'Includes sub-branches' : 'This branch only'}
-                </span>
+              render: (role: RoleLevel, record: WorkspaceUser) => (
+                <div className="flex items-center gap-1.5">
+                  <Tag color={ROLE_TAG_COLOR[role]} className="!m-0">
+                    {role}
+                  </Tag>
+                  {!record.includeSubtree && subtreeWorkspaces.length > 1 && (
+                    <span className="text-[11px] text-slate-400">Branch only</span>
+                  )}
+                </div>
               ),
             },
             {
@@ -429,24 +424,26 @@ export default function UsersTab({
             />
           </Form.Item>
 
-          <Form.Item
-            name="includeSubtree"
-            label="Extend Access to Sub-Branches"
-            valuePropName="checked"
-            extra="Defaults to OFF for Editor/Viewer to prevent accidental org-wide exposure."
-          >
-            <Switch checkedChildren="True" unCheckedChildren="False" />
-          </Form.Item>
+          {targetChildCount > 0 && (
+            <>
+              <Form.Item
+                name="includeSubtree"
+                label="Also grant access to sub-branches"
+                valuePropName="checked"
+              >
+                <Switch checkedChildren="Yes" unCheckedChildren="No" />
+              </Form.Item>
 
-          {selectedIncludeSubtree &&
-            (selectedRole === 'EDITOR' || selectedRole === 'VIEWER') &&
-            targetChildCount > 0 && (
-              <Alert
-                type="warning"
-                showIcon
-                message={`Subtree Scope Warning: This ${selectedRole} will also gain access to all ${targetChildCount} sub-branch(es) underneath.`}
-              />
-            )}
+              {selectedIncludeSubtree &&
+                (selectedRole === 'EDITOR' || selectedRole === 'VIEWER') && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message={`This ${selectedRole.toLowerCase()} will also have access to ${targetChildCount} sub-branch(es).`}
+                  />
+                )}
+            </>
+          )}
         </Form>
       </Modal>
     </div>
