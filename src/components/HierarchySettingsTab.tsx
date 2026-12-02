@@ -170,7 +170,7 @@ export default function HierarchySettingsTab({
           <div className="flex items-center justify-between py-1">
             <div className="flex items-center gap-2">
               <GitBranch className="h-4 w-4 text-teal-700" />
-              <span className="font-semibold text-slate-800">Organization Tree</span>
+              <span className="font-semibold text-slate-800">Branches</span>
             </div>
             <Tooltip title={branchCheck.reason}>
               <Button
@@ -181,7 +181,7 @@ export default function HierarchySettingsTab({
                 onClick={() => setCreateOpen(true)}
                 className="!flex !items-center !gap-1"
               >
-                Create Child Branch
+                Create Branch
               </Button>
             </Tooltip>
           </div>

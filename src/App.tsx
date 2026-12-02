@@ -538,7 +538,7 @@ export default function App() {
                     label: (
                       <span className="flex items-center gap-1.5">
                         <Users className="h-4 w-4" />
-                        Users &amp; Delegation
+                        Members
                       </span>
                     ),
                     children: (
@@ -557,7 +557,7 @@ export default function App() {
                     label: (
                       <span className="flex items-center gap-1.5">
                         <GitBranch className="h-4 w-4" />
-                        {summaryStats.isStandalone ? 'Workspace Settings' : 'Branches & Hierarchy'}
+                        {summaryStats.isStandalone ? 'Workspace Settings' : 'Branches'}
                       </span>
                     ),
                     children: (

@@ -210,7 +210,7 @@ export default function UsersTab({
                   }}
                   className="!flex !items-center !gap-1.5"
                 >
-                  Assign / Invite User
+                  Invite Member
                 </Button>
               </Tooltip>
             </div>
@@ -371,16 +371,16 @@ export default function UsersTab({
 
       {/* Invite User Modal */}
       <Modal
-        title="Assign / Invite User to Workspace Branch"
+        title="Invite Member to Existing Workspace"
         open={inviteOpen}
         onOk={handleInviteSubmit}
         onCancel={() => setInviteOpen(false)}
-        okText="Assign Membership"
+        okText="Send Invite"
       >
         <Form form={form} layout="vertical" className="mt-3">
           <Form.Item
             name="userId"
-            label="Select User"
+            label="User"
             rules={[{ required: true, message: 'Select a user' }]}
           >
             <Select
@@ -394,7 +394,7 @@ export default function UsersTab({
 
           <Form.Item
             name="workspaceId"
-            label="Target Workspace Branch"
+            label="Existing Workspace"
             rules={[{ required: true }]}
           >
             <Select
