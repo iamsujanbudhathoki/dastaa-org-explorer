@@ -102,8 +102,8 @@ export default function App() {
       activeWsId,
       'all_sub_branches',
     ).length;
-    const membersCount = state.workspaceUsers.filter((wu) =>
-      subtreeIds.includes(wu.workspaceId),
+    const membersCount = state.workspaceUsers.filter(
+      (wu) => wu.workspaceId === activeWsId,
     ).length;
     const isStandalone = activeWs?.parentId === null && descendants.length === 0;
     return {

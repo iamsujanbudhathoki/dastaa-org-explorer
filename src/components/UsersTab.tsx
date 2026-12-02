@@ -16,10 +16,7 @@ import {
 import { ShieldAlert, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import {
   canManageWorkspaceUser,
-  getAccessibleWorkspaces,
   getDescendants,
-  getSubtreeIds,
-  getWorkspaceDisplayLabel,
   isEffectivelyActive,
   resolveWorkspaceAccess,
 } from '../engine/hierarchyEngine';
@@ -35,7 +32,12 @@ interface UsersTabProps {
   state: SimulatorState;
   currentUser: User;
   activeWsId: number | null;
-  onAddWorkspaceUser: (userId: number, workspaceId: number, role: RoleLevel, includeSubtree: boolean) => void;
+  onAddWorkspaceUser: (
+    userId: number,
+    workspaceId: number,
+    role: RoleLevel,
+    includeSubtree: boolean,
+  ) => void;
   onRemoveWorkspaceUser: (membershipId: number) => void;
   onChangeProjectUserRole: (projectUserId: number, newRole: ProjectRoleLevel) => void;
 }
@@ -55,42 +57,29 @@ export default function UsersTab({
   onRemoveWorkspaceUser,
   onChangeProjectUserRole,
 }: UsersTabProps) {
-  const [branchFilter, setBranchFilter] = useState<'all_subtree' | 'this_only' | number>(
-    'all_subtree',
-  );
   const [inviteOpen, setInviteOpen] = useState(false);
   const [form] = Form.useForm();
-  const selectedTargetWsId = Form.useWatch('workspaceId', form) ?? activeWsId;
   const selectedRole = Form.useWatch('role', form) as RoleLevel | undefined;
   const selectedIncludeSubtree = Form.useWatch('includeSubtree', form) as boolean | undefined;
 
-  const targetChildCount = useMemo(
-    () => (selectedTargetWsId ? getDescendants(state.workspaces, selectedTargetWsId).length : 0),
-    [state.workspaces, selectedTargetWsId],
+  const activeWs = useMemo(
+    () => state.workspaces.find((w) => w.id === activeWsId) ?? null,
+    [state.workspaces, activeWsId],
+  );
+
+  const childBranchCount = useMemo(
+    () => (activeWsId ? getDescendants(state.workspaces, activeWsId).length : 0),
+    [state.workspaces, activeWsId],
   );
 
   const isProjectOnlyUser =
     state.workspaceUsers.filter((wu) => wu.userId === currentUser.id).length === 0;
 
-  const subtreeIds = useMemo(
-    () => (activeWsId ? getSubtreeIds(state.workspaces, activeWsId) : []),
-    [state.workspaces, activeWsId],
-  );
-
-  const subtreeWorkspaces = useMemo(
-    () => state.workspaces.filter((w) => subtreeIds.includes(w.id)),
-    [state.workspaces, subtreeIds],
-  );
-
-  const filteredMemberships = useMemo(() => {
+  // Strictly members of the currently selected workspace
+  const directMemberships = useMemo(() => {
     if (!activeWsId || isProjectOnlyUser) return [];
-    let targetIds: number[] = [];
-    if (branchFilter === 'this_only') targetIds = [activeWsId];
-    else if (branchFilter === 'all_subtree') targetIds = subtreeIds;
-    else targetIds = [branchFilter];
-
-    return state.workspaceUsers.filter((wu) => targetIds.includes(wu.workspaceId));
-  }, [state.workspaceUsers, activeWsId, branchFilter, subtreeIds, isProjectOnlyUser]);
+    return state.workspaceUsers.filter((wu) => wu.workspaceId === activeWsId);
+  }, [state.workspaceUsers, activeWsId, isProjectOnlyUser]);
 
   const activeAccess = activeWsId
     ? resolveWorkspaceAccess(state, currentUser.id, activeWsId)
@@ -99,50 +88,39 @@ export default function UsersTab({
     ? isEffectivelyActive(state.workspaces, activeWsId)
     : { active: false, inactiveAncestor: null };
 
-  const canInviteAnywhere =
+  const canInviteHere =
     Boolean(activeWsId) &&
     activeState.active &&
     (activeAccess?.role === 'OWNER' || activeAccess?.role === 'MANAGER');
 
-  // Target workspaces the actor can invite into (own or authorized descendants)
-  const invitableWorkspaces = useMemo(() => {
-    if (!activeWsId) return [];
-    return getAccessibleWorkspaces(state, currentUser.id).filter((w) =>
-      subtreeIds.includes(w.id),
-    );
-  }, [state, currentUser.id, activeWsId, subtreeIds]);
+  const managerAllowedHere = useMemo(() => {
+    if (!activeWsId) return false;
+    return canManageWorkspaceUser(state, currentUser.id, activeWsId, 'MANAGER').allowed;
+  }, [state, currentUser.id, activeWsId]);
 
-  const managerAllowedOnTarget = useMemo(() => {
-    if (!selectedTargetWsId) return false;
-    return canManageWorkspaceUser(state, currentUser.id, selectedTargetWsId, 'MANAGER').allowed;
-  }, [state, currentUser.id, selectedTargetWsId]);
-
-  const ownerAllowedOnTarget = useMemo(() => {
-    if (!selectedTargetWsId) return false;
-    return canManageWorkspaceUser(state, currentUser.id, selectedTargetWsId, 'OWNER').allowed;
-  }, [state, currentUser.id, selectedTargetWsId]);
+  const ownerAllowedHere = useMemo(() => {
+    if (!activeWsId) return false;
+    return canManageWorkspaceUser(state, currentUser.id, activeWsId, 'OWNER').allowed;
+  }, [state, currentUser.id, activeWsId]);
 
   const handleInviteSubmit = async () => {
+    if (!activeWsId) return;
     const values = await form.validateFields();
-    const check = canManageWorkspaceUser(
-      state,
-      currentUser.id,
-      values.workspaceId,
-      values.role,
-    );
+    const check = canManageWorkspaceUser(state, currentUser.id, activeWsId, values.role);
     if (!check.allowed) {
       message.error(check.reason);
       return;
     }
+    const defaultSubtree = values.role === 'OWNER' || values.role === 'MANAGER';
     onAddWorkspaceUser(
       values.userId,
-      values.workspaceId,
+      activeWsId,
       values.role,
-      values.includeSubtree ?? true,
+      values.includeSubtree ?? defaultSubtree,
     );
     form.resetFields();
     setInviteOpen(false);
-    message.success('Workspace membership assigned!');
+    message.success(`Invited member to ${activeWs?.name}`);
   };
 
   if (isProjectOnlyUser) {
@@ -150,8 +128,8 @@ export default function UsersTab({
       <Alert
         type="warning"
         showIcon
-        message="Workspace Users Restricted"
-        description="External Project-Only collaborators cannot view or manage workspace users."
+        message="Members Restricted"
+        description="External project collaborators cannot view or manage workspace members."
       />
     );
   }
@@ -166,54 +144,35 @@ export default function UsersTab({
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-teal-700" />
               <span className="font-semibold text-slate-800">
-                Workspace Memberships ({filteredMemberships.length})
+                {activeWs?.name} Members ({directMemberships.length})
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {subtreeWorkspaces.length > 1 && (
-                <Select
-                  size="small"
-                  value={branchFilter}
-                  onChange={setBranchFilter}
-                  className="min-w-[200px]"
-                  options={[
-                    { value: 'all_subtree', label: 'All Subtree Branches' },
-                    { value: 'this_only', label: 'This Workspace Only' },
-                    ...subtreeWorkspaces.map((w) => ({
-                      value: w.id,
-                      label: `Branch: ${w.name}`,
-                    })),
-                  ]}
-                />
-              )}
-              <Tooltip
-                title={
-                  !activeState.active
-                    ? 'Workspace is effectively inactive'
-                    : !canInviteAnywhere
-                      ? 'Only Owners and Managers can invite users'
-                      : 'Invite / assign user to a branch'
-                }
+            <Tooltip
+              title={
+                !activeState.active
+                  ? 'Workspace is effectively inactive'
+                  : !canInviteHere
+                    ? 'Only Owners and Managers can invite members'
+                    : `Invite a member to ${activeWs?.name}`
+              }
+            >
+              <Button
+                type="primary"
+                size="small"
+                icon={<UserPlus className="h-3.5 w-3.5" />}
+                disabled={!canInviteHere}
+                onClick={() => {
+                  form.setFieldsValue({
+                    role: 'EDITOR',
+                    includeSubtree: false,
+                  });
+                  setInviteOpen(true);
+                }}
+                className="!flex !items-center !gap-1.5"
               >
-                <Button
-                  type="primary"
-                  size="small"
-                  icon={<UserPlus className="h-3.5 w-3.5" />}
-                  disabled={!canInviteAnywhere}
-                  onClick={() => {
-                    form.setFieldsValue({
-                      workspaceId: activeWsId,
-                      role: 'EDITOR',
-                      includeSubtree: false,
-                    });
-                    setInviteOpen(true);
-                  }}
-                  className="!flex !items-center !gap-1.5"
-                >
-                  Invite Member
-                </Button>
-              </Tooltip>
-            </div>
+                Invite Member
+              </Button>
+            </Tooltip>
           </div>
         }
       >
@@ -221,10 +180,10 @@ export default function UsersTab({
           rowKey="id"
           size="small"
           pagination={false}
-          dataSource={filteredMemberships}
+          dataSource={directMemberships}
           columns={[
             {
-              title: 'User',
+              title: 'Member',
               key: 'user',
               render: (_, record) => {
                 const u = state.users.find((x) => x.id === record.userId);
@@ -243,15 +202,6 @@ export default function UsersTab({
               },
             },
             {
-              title: 'Assigned Branch',
-              key: 'workspace',
-              render: (_, record) => (
-                <span className="text-xs font-medium text-slate-700">
-                  {getWorkspaceDisplayLabel(state.workspaces, record.workspaceId)}
-                </span>
-              ),
-            },
-            {
               title: 'Role',
               dataIndex: 'role',
               key: 'role',
@@ -260,8 +210,8 @@ export default function UsersTab({
                   <Tag color={ROLE_TAG_COLOR[role]} className="!m-0">
                     {role}
                   </Tag>
-                  {!record.includeSubtree && subtreeWorkspaces.length > 1 && (
-                    <span className="text-[11px] text-slate-400">Branch only</span>
+                  {!record.includeSubtree && childBranchCount > 0 && (
+                    <span className="text-[11px] text-slate-400">This workspace only</span>
                   )}
                 </div>
               ),
@@ -304,7 +254,7 @@ export default function UsersTab({
         />
       </Card>
 
-      {/* Project-Level Collaborators (Section 11.3.3) */}
+      {/* Project-Level Collaborators */}
       <Card
         size="small"
         className="!rounded-xl !border-slate-200 shadow-xs"
@@ -312,7 +262,7 @@ export default function UsersTab({
           <div className="flex items-center gap-2 py-1">
             <ShieldCheck className="h-4 w-4 text-teal-700" />
             <span className="font-semibold text-slate-800">
-              Project-Level Collaborators (Independent of WorkspaceUser)
+              External Project Collaborators
             </span>
           </div>
         }
@@ -364,9 +314,9 @@ export default function UsersTab({
         />
       </Card>
 
-      {/* Invite User Modal */}
+      {/* Invite Member Modal (Strictly for current workspace) */}
       <Modal
-        title="Invite Member to Existing Workspace"
+        title={`Invite Member to ${activeWs?.name ?? 'Workspace'}`}
         open={inviteOpen}
         onOk={handleInviteSubmit}
         onCancel={() => setInviteOpen(false)}
@@ -387,19 +337,6 @@ export default function UsersTab({
             />
           </Form.Item>
 
-          <Form.Item
-            name="workspaceId"
-            label="Existing Workspace"
-            rules={[{ required: true }]}
-          >
-            <Select
-              options={invitableWorkspaces.map((w) => ({
-                value: w.id,
-                label: `${w.name} (depth ${w.depth})`,
-              }))}
-            />
-          </Form.Item>
-
           <Form.Item name="role" label="Role" rules={[{ required: true }]}>
             <Select
               onChange={(role: RoleLevel) => {
@@ -408,15 +345,15 @@ export default function UsersTab({
               options={[
                 {
                   value: 'OWNER',
-                  label: 'Owner (Root/Owner only)',
-                  disabled: !ownerAllowedOnTarget,
+                  label: 'Owner',
+                  disabled: !ownerAllowedHere,
                 },
                 {
                   value: 'MANAGER',
-                  label: managerAllowedOnTarget
-                    ? 'Manager (Allowed on child branch)'
-                    : 'Manager (Blocked: Peer Manager Protection)',
-                  disabled: !managerAllowedOnTarget,
+                  label: managerAllowedHere
+                    ? 'Manager'
+                    : 'Manager (Peer Manager protection)',
+                  disabled: !managerAllowedHere,
                 },
                 { value: 'EDITOR', label: 'Editor' },
                 { value: 'VIEWER', label: 'Viewer' },
@@ -424,7 +361,7 @@ export default function UsersTab({
             />
           </Form.Item>
 
-          {targetChildCount > 0 && (
+          {childBranchCount > 0 && (
             <>
               <Form.Item
                 name="includeSubtree"
@@ -439,7 +376,7 @@ export default function UsersTab({
                   <Alert
                     type="warning"
                     showIcon
-                    message={`This ${selectedRole.toLowerCase()} will also have access to ${targetChildCount} sub-branch(es).`}
+                    message={`This ${selectedRole.toLowerCase()} will also have access to ${childBranchCount} sub-branch(es).`}
                   />
                 )}
             </>
