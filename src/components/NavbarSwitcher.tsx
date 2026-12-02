@@ -175,7 +175,7 @@ export default function NavbarSwitcher({
       {accessibleWorkspaces.length === 0 ? (
         <div className="py-6 text-center text-xs text-slate-500">
           <Lock className="mx-auto mb-2 h-5 w-5 text-slate-400" />
-          Project-only collaborator — no workspace membership.
+          Project-only access (no workspace membership).
         </div>
       ) : (
         <div className="space-y-0.5">{treeRoots.map((root) => renderTreeNode(root, 0))}</div>

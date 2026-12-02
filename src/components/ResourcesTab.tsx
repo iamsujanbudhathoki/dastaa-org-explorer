@@ -28,41 +28,41 @@ export default function ResourcesTab({ state, activeWs }: ResourcesTabProps) {
   const items = [
     {
       key: 'map',
-      title: `${activeWs.name} — GIS Hazard Map`,
+      title: 'GIS Hazard Map',
       category: 'Maps',
       icon: <Map className="h-4 w-4 text-teal-700" />,
       enabled: mapState.enabled,
       lockedByRoot: mapState.lockedByRoot,
-      note: 'Isolated to this branch (siblings cannot access)',
+      note: `Scoped to ${activeWs.name}`,
     },
     {
       key: 'data',
-      title: `${activeWs.name} — Baseline Survey Dataset`,
+      title: 'Baseline Survey Dataset',
       category: 'Datasets',
       icon: <Database className="h-4 w-4 text-blue-600" />,
       enabled: dataState.enabled,
       lockedByRoot: dataState.lockedByRoot,
-      note: 'Owned by this branch',
+      note: `Owned by ${activeWs.name}`,
     },
     {
       key: 'assessment',
-      title: `${activeWs.name} — Risk Assessment Report`,
+      title: 'Risk Assessment Report',
       category: 'Assessments',
       icon: <FileSpreadsheet className="h-4 w-4 text-purple-600" />,
       enabled: assessmentState.enabled,
       lockedByRoot: assessmentState.lockedByRoot,
-      note: 'Scoped to this branch',
+      note: `Scoped to ${activeWs.name}`,
     },
     {
       key: 'comm',
-      title: `${activeWs.name} — Risk Communication`,
+      title: 'Risk Communication',
       category: 'Communication',
       icon: <MessageSquareWarning className="h-4 w-4 text-amber-600" />,
       enabled: commState.enabled,
       lockedByRoot: commState.lockedByRoot,
       note: commState.lockedByRoot
         ? 'Disabled at organization root'
-        : 'Isolated to this branch',
+        : `Scoped to ${activeWs.name}`,
     },
   ];
 

@@ -203,14 +203,14 @@ export function canManageWorkspaceUser(
 
   const actorAccess = resolveWorkspaceAccess(state, actorId, targetWsId);
   if (!actorAccess.allowed || !actorAccess.role) {
-    return { allowed: false, reason: 'Gate 2 Failed: Target workspace is outside your authorized subtree.' };
+    return { allowed: false, reason: 'Target workspace is outside your authorized branches.' };
   }
 
   // Gate 1: Capability
   if (actorAccess.role === 'EDITOR' || actorAccess.role === 'VIEWER') {
     return {
       allowed: false,
-      reason: `Gate 1 Failed: ${actorAccess.role} lacks workspace:user:manage permission.`,
+      reason: `${actorAccess.role} role cannot manage workspace users.`,
     };
   }
 
@@ -221,7 +221,7 @@ export function canManageWorkspaceUser(
 
   // Actor is MANAGER
   if (targetRole === 'OWNER') {
-    return { allowed: false, reason: 'Gate 3 Failed: Managers cannot assign Owner role.' };
+    return { allowed: false, reason: 'Managers cannot assign the Owner role.' };
   }
 
   const isActorsOwnAssignedWs = actorAccess.sourceWorkspaceId === targetWsId;
@@ -229,21 +229,21 @@ export function canManageWorkspaceUser(
   if (isActorsOwnAssignedWs && targetRole === 'MANAGER') {
     return {
       allowed: false,
-      reason: 'Gate 3 Failed: Peer Manager protection — cannot invite/modify a peer Manager in your own workspace.',
+      reason: 'Managers cannot invite a peer Manager to their own workspace.',
     };
   }
 
   if (existingMembership && isActorsOwnAssignedWs && existingMembership.role === 'MANAGER') {
     return {
       allowed: false,
-      reason: 'Gate 3 Failed: Peer Manager protection — cannot edit or remove a peer Manager at your level.',
+      reason: 'Managers cannot edit or remove a peer Manager at the same level.',
     };
   }
 
   if (existingMembership && existingMembership.role === 'OWNER') {
     return {
       allowed: false,
-      reason: 'Gate 3 Failed: Managers cannot modify an Owner.',
+      reason: 'Managers cannot modify an Owner.',
     };
   }
 

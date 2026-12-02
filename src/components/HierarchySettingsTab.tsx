@@ -217,7 +217,7 @@ export default function HierarchySettingsTab({
             <div className="flex items-center gap-2 py-1">
               <Settings2 className="h-4 w-4 text-teal-700" />
               <span className="font-semibold text-slate-800">
-                Hierarchy Governance & Lifecycle
+                Branch Controls
               </span>
             </div>
           }
@@ -226,7 +226,7 @@ export default function HierarchySettingsTab({
             <div className="flex items-center justify-between">
               <div>
                 <div className="font-semibold text-slate-700">Allow Sub-Branches</div>
-                <div className="text-slate-400">Controls direct child creation (REQ-07)</div>
+                <div className="text-slate-400">Enable or disable creating child branches here</div>
               </div>
               <Switch
                 checked={activeWs.allowSubBranches}
@@ -452,8 +452,8 @@ export default function HierarchySettingsTab({
           <Alert
             type="warning"
             showIcon
-            message="Atomic Root Ownership Transfer (Section 11.13)"
-            description="Transfers Root Owner privileges while preserving all child branches, paths, and projects."
+            message="Transfer Root Ownership"
+            description="Transfers Root Owner privileges while preserving all child branches and projects."
           />
           <Select
             className="w-full"
