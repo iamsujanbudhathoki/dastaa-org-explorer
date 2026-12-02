@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, Result, Tabs, message } from 'antd';
-import { FolderKanban, GitBranch, Users } from 'lucide-react';
+import { FolderKanban, GitBranch, Layers, Users } from 'lucide-react';
 import HierarchySettingsTab from './components/HierarchySettingsTab';
 import NavbarSwitcher from './components/NavbarSwitcher';
 import OrgTreePanel from './components/OrgTreePanel';
 import ProjectsTab from './components/ProjectsTab';
+import ResourcesTab from './components/ResourcesTab';
 import ScenarioLabDrawer from './components/ScenarioLabDrawer';
 import UsersTab from './components/UsersTab';
 import { INITIAL_SIMULATOR_STATE } from './data/seedData';
 import {
   getAccessibleWorkspaces,
+  getDescendants,
+  getSubtreeIds,
+  getVisibleProjects,
   isEffectivelyActive,
   resolveWorkspaceAccess,
 } from './engine/hierarchyEngine';
@@ -84,6 +88,31 @@ export default function App() {
   );
 
   const isBlockedBranch = Boolean(activeWsId && activeAccess && !activeAccess.allowed);
+
+  const summaryStats = useMemo(() => {
+    if (!activeWsId) {
+      const assignedCount = getVisibleProjects(state, currentUserId, null, 'this_only').length;
+      return { subBranches: 0, projects: assignedCount, members: 0, isStandalone: true };
+    }
+    const descendants = getDescendants(state.workspaces, activeWsId);
+    const subtreeIds = getSubtreeIds(state.workspaces, activeWsId);
+    const projectsCount = getVisibleProjects(
+      state,
+      currentUserId,
+      activeWsId,
+      'all_sub_branches',
+    ).length;
+    const membersCount = state.workspaceUsers.filter((wu) =>
+      subtreeIds.includes(wu.workspaceId),
+    ).length;
+    const isStandalone = activeWs?.parentId === null && descendants.length === 0;
+    return {
+      subBranches: descendants.length,
+      projects: projectsCount,
+      members: membersCount,
+      isStandalone,
+    };
+  }, [state, currentUserId, activeWsId, activeWs]);
 
   // Mutations
   const handleCreateProject = (name: string, thematicArea: string) => {
@@ -412,7 +441,25 @@ export default function App() {
               />
             )}
 
-            {/* If the user clicked a LOCKED branch in X-Ray mode, show clear 403 explanation! */}
+            {/* At-a-Glance Summary Strip */}
+            {!isBlockedBranch && (
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
+                  <div className="text-[11px] font-medium text-slate-400">Sub-Branches</div>
+                  <div className="text-lg font-bold text-slate-800">{summaryStats.subBranches}</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
+                  <div className="text-[11px] font-medium text-slate-400">Visible Projects</div>
+                  <div className="text-lg font-bold text-teal-700">{summaryStats.projects}</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
+                  <div className="text-[11px] font-medium text-slate-400">Members in Scope</div>
+                  <div className="text-lg font-bold text-slate-800">{summaryStats.members}</div>
+                </div>
+              </div>
+            )}
+
+            {/* If the user clicked a LOCKED branch, show clear 403 explanation */}
             {isBlockedBranch ? (
               <div className="rounded-xl border border-rose-200 bg-white p-6 shadow-xs">
                 <Result
@@ -466,11 +513,21 @@ export default function App() {
                     ),
                   },
                   {
+                    key: 'resources',
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <Layers className="h-4 w-4" />
+                        Maps &amp; Data
+                      </span>
+                    ),
+                    children: <ResourcesTab state={state} activeWs={activeWs} />,
+                  },
+                  {
                     key: 'users',
                     label: (
                       <span className="flex items-center gap-1.5">
                         <Users className="h-4 w-4" />
-                        Users & Delegation
+                        Users &amp; Delegation
                       </span>
                     ),
                     children: (
@@ -489,7 +546,7 @@ export default function App() {
                     label: (
                       <span className="flex items-center gap-1.5">
                         <GitBranch className="h-4 w-4" />
-                        Branches & Hierarchy Settings
+                        {summaryStats.isStandalone ? 'Workspace Settings' : 'Branches & Hierarchy'}
                       </span>
                     ),
                     children: (
