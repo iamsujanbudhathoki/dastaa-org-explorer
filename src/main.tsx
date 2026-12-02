@@ -10,7 +10,27 @@ createRoot(document.getElementById('root')!).render(
       theme={{
         token: {
           colorPrimary: '#0f766e',
-          borderRadius: 8,
+          colorText: '#0f172a',
+          colorTextSecondary: '#475569',
+          colorBorder: '#e2e8f0',
+          colorBorderSecondary: '#f1f5f9',
+          borderRadius: 10,
+          fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontSize: 13,
+          controlHeight: 34,
+        },
+        components: {
+          Button: {
+            borderRadius: 8,
+            fontWeight: 500,
+          },
+          Card: {
+            borderRadiusLG: 14,
+            paddingLG: 20,
+          },
+          Modal: {
+            borderRadiusLG: 16,
+          },
         },
       }}
     >
