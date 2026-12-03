@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, Result, Tabs, message } from 'antd';
-import { FolderKanban, GitBranch, Layers, Users } from 'lucide-react';
+import { FolderKanban, GitBranch, Layers, ShieldCheck, Users } from 'lucide-react';
 import HierarchySettingsTab from './components/HierarchySettingsTab';
 import NavbarSwitcher from './components/NavbarSwitcher';
 import OrgTreePanel from './components/OrgTreePanel';
 import ProjectsTab from './components/ProjectsTab';
 import ResourcesTab from './components/ResourcesTab';
 import ScenarioLabDrawer from './components/ScenarioLabDrawer';
+import SuperadminApproveTab from './components/SuperadminApproveTab';
 import UsersTab from './components/UsersTab';
 import { INITIAL_SIMULATOR_STATE } from './data/seedData';
 import {
@@ -18,6 +19,8 @@ import {
   resolveWorkspaceAccess,
 } from './engine/hierarchyEngine';
 import {
+  DashboardModuleKey,
+  DashboardType,
   ModuleKey,
   ProjectRoleLevel,
   RoleLevel,
@@ -154,6 +157,7 @@ export default function App() {
     workspaceId: number,
     role: RoleLevel,
     includeSubtree: boolean,
+    dashboardType?: DashboardType,
   ) => {
     setState((prev) => {
       const existing = prev.workspaceUsers.find(
@@ -161,7 +165,9 @@ export default function App() {
       );
       const nextList = existing
         ? prev.workspaceUsers.map((wu) =>
-            wu.id === existing.id ? { ...wu, role, includeSubtree } : wu,
+            wu.id === existing.id
+              ? { ...wu, role, includeSubtree, dashboardType }
+              : wu,
           )
         : [
             ...prev.workspaceUsers,
@@ -171,6 +177,7 @@ export default function App() {
               workspaceId,
               role,
               includeSubtree,
+              dashboardType,
             },
           ];
       const u = prev.users.find((x) => x.id === userId);
@@ -179,7 +186,92 @@ export default function App() {
         { ...prev, workspaceUsers: nextList },
         'ASSIGN_WORKSPACE_USER',
         `${u?.name} @ ${ws?.name}`,
-        `Role=${role}, include_subtree=${includeSubtree}`,
+        `Role=${role}, include_subtree=${includeSubtree}${dashboardType ? `, dashboard=${dashboardType}` : ''}`,
+      );
+    });
+  };
+
+  const handleInviteWorkspaceEmails = (
+    emails: string[],
+    workspaceId: number,
+    role: RoleLevel,
+    includeSubtree: boolean,
+    dashboardType: DashboardType,
+    permissions?: string[],
+    assignedProjectIds?: number[],
+  ) => {
+    setState((prev) => {
+      let nextUsers = [...prev.users];
+      let nextWorkspaceUsers = [...prev.workspaceUsers];
+      let nextUserId = Math.max(...nextUsers.map((u) => u.id), 100) + 1;
+      let nextMembershipId =
+        Math.max(...nextWorkspaceUsers.map((wu) => wu.id), 0) + 1;
+      const palette = ['#0f766e', '#0369a1', '#7c3aed', '#b45309', '#be123c'];
+
+      const normalizedEmails = Array.from(
+        new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean)),
+      );
+
+      normalizedEmails.forEach((email) => {
+        let user = nextUsers.find((u) => u.email.toLowerCase() === email);
+        if (!user) {
+          const localPart = email.split('@')[0] || 'Invited User';
+          const displayName = localPart
+            .replace(/[._-]+/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+          user = {
+            id: nextUserId++,
+            name: displayName,
+            email,
+            title: 'Invited Member',
+            avatarColor: palette[user ? 0 : nextUsers.length % palette.length],
+          };
+          nextUsers = [...nextUsers, user];
+        }
+
+        const existing = nextWorkspaceUsers.find(
+          (wu) => wu.userId === user!.id && wu.workspaceId === workspaceId,
+        );
+        if (existing) {
+          nextWorkspaceUsers = nextWorkspaceUsers.map((wu) =>
+            wu.id === existing.id
+              ? {
+                  ...wu,
+                  role,
+                  includeSubtree,
+                  dashboardType,
+                  permissions,
+                  assignedProjectIds,
+                }
+              : wu,
+          );
+        } else {
+          nextWorkspaceUsers = [
+            ...nextWorkspaceUsers,
+            {
+              id: nextMembershipId++,
+              userId: user.id,
+              workspaceId,
+              role,
+              includeSubtree,
+              dashboardType,
+              permissions,
+              assignedProjectIds,
+            },
+          ];
+        }
+      });
+
+      const ws = prev.workspaces.find((w) => w.id === workspaceId);
+      return appendLog(
+        {
+          ...prev,
+          users: nextUsers,
+          workspaceUsers: nextWorkspaceUsers,
+        },
+        'INVITE_WORKSPACE_USERS',
+        `${normalizedEmails.join(', ')} @ ${ws?.name}`,
+        `Role=${role}, dashboard=${dashboardType}, perms=${permissions?.length ?? 0}, projects=${assignedProjectIds?.length ? assignedProjectIds.join(',') : 'all'}`,
       );
     });
   };
@@ -356,6 +448,30 @@ export default function App() {
         'REPARENT_BRANCH',
         branch.name,
         `Moved under ${newParent.name} (new path=${newBranchPath})`,
+      );
+    });
+  };
+
+  const handleReviewApprovalRequest = (
+    requestId: number,
+    decision: 'approved' | 'rejected',
+    approvedModules: DashboardModuleKey[],
+    reviewerNote?: string,
+  ) => {
+    setState((prev) => {
+      const req = prev.approvalRequests.find((r) => r.id === requestId);
+      const nextRequests = prev.approvalRequests.map((r) =>
+        r.id === requestId
+          ? { ...r, status: decision, approvedModules, reviewerNote }
+          : r,
+      );
+      return appendLog(
+        { ...prev, approvalRequests: nextRequests },
+        decision === 'approved'
+          ? 'SUPERADMIN_APPROVE_WORKSPACE'
+          : 'SUPERADMIN_REJECT_WORKSPACE',
+        req?.workspaceName ?? String(requestId),
+        `Modules=${approvedModules.join(', ')}${reviewerNote ? ` | Note: ${reviewerNote}` : ''}`,
       );
     });
   };
@@ -547,6 +663,7 @@ export default function App() {
                         currentUser={currentUser}
                         activeWsId={activeWsId}
                         onAddWorkspaceUser={handleAddWorkspaceUser}
+                        onInviteWorkspaceEmails={handleInviteWorkspaceEmails}
                         onRemoveWorkspaceUser={handleRemoveWorkspaceUser}
                         onChangeProjectUserRole={handleChangeProjectUserRole}
                       />
@@ -572,6 +689,21 @@ export default function App() {
                         onToggleModule={handleToggleModule}
                         onReparent={handleReparent}
                         onTransferOwnership={handleTransferOwnership}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'superadmin-approvals',
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <ShieldCheck className="h-4 w-4" />
+                        Superadmin Approvals
+                      </span>
+                    ),
+                    children: (
+                      <SuperadminApproveTab
+                        state={state}
+                        onReviewRequest={handleReviewApprovalRequest}
                       />
                     ),
                   },
