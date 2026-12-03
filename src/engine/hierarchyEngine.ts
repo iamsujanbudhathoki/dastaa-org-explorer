@@ -372,7 +372,23 @@ export function getVisibleProjects(
     targetIds = [scope];
   }
 
-  return state.projects.filter((p) => targetIds.includes(p.workspaceId));
+  const visible = state.projects.filter((p) => targetIds.includes(p.workspaceId));
+
+  // If the resolving WorkspaceUser has explicit assignedProjectIds, restrict to those projects
+  const sourceMembership = access.sourceWorkspaceId
+    ? state.workspaceUsers.find(
+        (wu) => wu.userId === userId && wu.workspaceId === access.sourceWorkspaceId,
+      )
+    : undefined;
+  if (
+    sourceMembership?.assignedProjectIds &&
+    sourceMembership.assignedProjectIds.length > 0
+  ) {
+    const allowedSet = new Set(sourceMembership.assignedProjectIds);
+    return visible.filter((p) => allowedSet.has(p.id));
+  }
+
+  return visible;
 }
 
 export function getWorkspaceBreadcrumb(workspaces: Workspace[], wsId: number): Workspace[] {

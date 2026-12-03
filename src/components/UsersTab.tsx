@@ -4,6 +4,7 @@ import {
   Avatar,
   Button,
   Card,
+  Checkbox,
   Form,
   Modal,
   Select,
@@ -13,14 +14,21 @@ import {
   Tooltip,
   message,
 } from 'antd';
-import { ShieldAlert, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
+import { Check, ShieldAlert, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
+import { DASHBOARD_TYPES } from '../data/dashboardTypes';
+import {
+  GRANULAR_PERMISSIONS,
+  getDefaultPermissionsForRole,
+} from '../data/permissions';
 import {
   canManageWorkspaceUser,
   getDescendants,
+  getSubtreeIds,
   isEffectivelyActive,
   resolveWorkspaceAccess,
 } from '../engine/hierarchyEngine';
 import {
+  DashboardType,
   ProjectRoleLevel,
   RoleLevel,
   SimulatorState,
@@ -37,6 +45,16 @@ interface UsersTabProps {
     workspaceId: number,
     role: RoleLevel,
     includeSubtree: boolean,
+    dashboardType?: DashboardType,
+  ) => void;
+  onInviteWorkspaceEmails: (
+    emails: string[],
+    workspaceId: number,
+    role: RoleLevel,
+    includeSubtree: boolean,
+    dashboardType: DashboardType,
+    permissions?: string[],
+    assignedProjectIds?: number[],
   ) => void;
   onRemoveWorkspaceUser: (membershipId: number) => void;
   onChangeProjectUserRole: (projectUserId: number, newRole: ProjectRoleLevel) => void;
@@ -53,7 +71,7 @@ export default function UsersTab({
   state,
   currentUser,
   activeWsId,
-  onAddWorkspaceUser,
+  onInviteWorkspaceEmails,
   onRemoveWorkspaceUser,
   onChangeProjectUserRole,
 }: UsersTabProps) {
@@ -61,6 +79,9 @@ export default function UsersTab({
   const [form] = Form.useForm();
   const selectedRole = Form.useWatch('role', form) as RoleLevel | undefined;
   const selectedIncludeSubtree = Form.useWatch('includeSubtree', form) as boolean | undefined;
+  const selectedTargetWsId = (Form.useWatch('workspaceId', form) as number | undefined) ?? activeWsId;
+  const selectedDashboardType =
+    (Form.useWatch('dashboardType', form) as DashboardType | undefined) ?? 'default';
 
   const activeWs = useMemo(
     () => state.workspaces.find((w) => w.id === activeWsId) ?? null,
@@ -93,34 +114,64 @@ export default function UsersTab({
     activeState.active &&
     (activeAccess?.role === 'OWNER' || activeAccess?.role === 'MANAGER');
 
+  const invitableWorkspaces = useMemo(() => {
+    return state.workspaces.filter((ws) => {
+      const wsActive = isEffectivelyActive(state.workspaces, ws.id).active;
+      if (!wsActive) return false;
+      const access = resolveWorkspaceAccess(state, currentUser.id, ws.id);
+      return access.role === 'OWNER' || access.role === 'MANAGER';
+    });
+  }, [state, currentUser.id]);
+
+  const targetChildBranchCount = useMemo(
+    () => (selectedTargetWsId ? getDescendants(state.workspaces, selectedTargetWsId).length : 0),
+    [state.workspaces, selectedTargetWsId],
+  );
+
+  // Only projects within the selected workspace (or its subtree when includeSubtree is on)
+  const availableProjectsForTarget = useMemo(() => {
+    if (!selectedTargetWsId) return [];
+    const allowedWsIds = selectedIncludeSubtree
+      ? getSubtreeIds(state.workspaces, selectedTargetWsId)
+      : [selectedTargetWsId];
+    return state.projects.filter((p) => allowedWsIds.includes(p.workspaceId));
+  }, [state.workspaces, state.projects, selectedTargetWsId, selectedIncludeSubtree]);
+
+  const selectedPermissions = (Form.useWatch('permissions', form) as string[] | undefined) ?? [];
+
   const managerAllowedHere = useMemo(() => {
-    if (!activeWsId) return false;
-    return canManageWorkspaceUser(state, currentUser.id, activeWsId, 'MANAGER').allowed;
-  }, [state, currentUser.id, activeWsId]);
+    if (!selectedTargetWsId) return false;
+    return canManageWorkspaceUser(state, currentUser.id, selectedTargetWsId, 'MANAGER').allowed;
+  }, [state, currentUser.id, selectedTargetWsId]);
 
   const ownerAllowedHere = useMemo(() => {
-    if (!activeWsId) return false;
-    return canManageWorkspaceUser(state, currentUser.id, activeWsId, 'OWNER').allowed;
-  }, [state, currentUser.id, activeWsId]);
+    if (!selectedTargetWsId) return false;
+    return canManageWorkspaceUser(state, currentUser.id, selectedTargetWsId, 'OWNER').allowed;
+  }, [state, currentUser.id, selectedTargetWsId]);
 
   const handleInviteSubmit = async () => {
-    if (!activeWsId) return;
     const values = await form.validateFields();
-    const check = canManageWorkspaceUser(state, currentUser.id, activeWsId, values.role);
+    const targetWsId = values.workspaceId ?? activeWsId;
+    if (!targetWsId) return;
+    const check = canManageWorkspaceUser(state, currentUser.id, targetWsId, values.role);
     if (!check.allowed) {
       message.error(check.reason);
       return;
     }
     const defaultSubtree = values.role === 'OWNER' || values.role === 'MANAGER';
-    onAddWorkspaceUser(
-      values.userId,
-      activeWsId,
+    const targetWs = state.workspaces.find((w) => w.id === targetWsId);
+    onInviteWorkspaceEmails(
+      values.emails,
+      targetWsId,
       values.role,
       values.includeSubtree ?? defaultSubtree,
+      values.dashboardType ?? 'default',
+      values.permissions ?? getDefaultPermissionsForRole(values.role),
+      values.assignedProjectIds ?? [],
     );
     form.resetFields();
     setInviteOpen(false);
-    message.success(`Invited member to ${activeWs?.name}`);
+    message.success(`Sent invitation to ${targetWs?.name ?? 'workspace'}`);
   };
 
   if (isProjectOnlyUser) {
@@ -163,8 +214,13 @@ export default function UsersTab({
                 disabled={!canInviteHere}
                 onClick={() => {
                   form.setFieldsValue({
+                    emails: [],
+                    workspaceId: activeWsId ?? invitableWorkspaces[0]?.id,
                     role: 'EDITOR',
                     includeSubtree: false,
+                    dashboardType: 'default',
+                    permissions: getDefaultPermissionsForRole('EDITOR'),
+                    assignedProjectIds: [],
                   });
                   setInviteOpen(true);
                 }}
@@ -205,16 +261,34 @@ export default function UsersTab({
               title: 'Role',
               dataIndex: 'role',
               key: 'role',
-              render: (role: RoleLevel, record: WorkspaceUser) => (
-                <div className="flex items-center gap-1.5">
-                  <Tag color={ROLE_TAG_COLOR[role]} className="!m-0">
-                    {role}
-                  </Tag>
-                  {!record.includeSubtree && childBranchCount > 0 && (
-                    <span className="text-[11px] text-slate-400">This workspace only</span>
-                  )}
-                </div>
-              ),
+              render: (role: RoleLevel, record: WorkspaceUser) => {
+                const dash = DASHBOARD_TYPES.find((d) => d.id === record.dashboardType);
+                return (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Tag color={ROLE_TAG_COLOR[role]} className="!m-0">
+                      {role}
+                    </Tag>
+                    {dash && (
+                      <Tag className="!m-0 !border-slate-200 !bg-slate-50 !text-slate-600">
+                        {dash.name}
+                      </Tag>
+                    )}
+                    {record.permissions && record.permissions.length > 0 && (
+                      <Tag className="!m-0 !border-slate-200 !bg-slate-50 !text-slate-600">
+                        {record.permissions.length} perms
+                      </Tag>
+                    )}
+                    {record.assignedProjectIds && record.assignedProjectIds.length > 0 && (
+                      <Tag color="cyan" className="!m-0">
+                        {record.assignedProjectIds.length} project(s)
+                      </Tag>
+                    )}
+                    {!record.includeSubtree && childBranchCount > 0 && (
+                      <span className="text-[11px] text-slate-400">This workspace only</span>
+                    )}
+                  </div>
+                );
+              },
             },
             {
               title: 'Actions',
@@ -314,33 +388,73 @@ export default function UsersTab({
         />
       </Card>
 
-      {/* Invite Member Modal (Strictly for current workspace) */}
+      {/* Invite Users Modal */}
       <Modal
-        title={`Invite Member to ${activeWs?.name ?? 'Workspace'}`}
+        title={<span className="text-lg font-semibold text-slate-900">Invite Users</span>}
         open={inviteOpen}
-        onOk={handleInviteSubmit}
         onCancel={() => setInviteOpen(false)}
-        okText="Send Invite"
+        footer={null}
+        width={640}
       >
-        <Form form={form} layout="vertical" className="mt-3">
+        <Form form={form} layout="vertical" className="mt-4">
           <Form.Item
-            name="userId"
-            label="User"
-            rules={[{ required: true, message: 'Select a user' }]}
+            name="emails"
+            label={<span className="font-medium text-slate-800">Email Address</span>}
+            rules={[
+              { required: true, message: 'Enter at least one email address' },
+              {
+                validator: (_, value: string[] = []) => {
+                  const invalid = value.filter(
+                    (e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()),
+                  );
+                  if (invalid.length > 0) {
+                    return Promise.reject(
+                      new Error(`Invalid email: ${invalid.join(', ')}`),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
           >
             <Select
-              placeholder="Choose user"
+              mode="tags"
+              tokenSeparators={[',', ' ']}
+              placeholder="Enter email and press enter to add more ..."
               options={state.users.map((u) => ({
-                value: u.id,
+                value: u.email,
                 label: `${u.name} (${u.email})`,
               }))}
             />
           </Form.Item>
 
-          <Form.Item name="role" label="Role" rules={[{ required: true }]}>
+          <Form.Item
+            name="workspaceId"
+            label={<span className="font-medium text-slate-800">Invite to Workspace</span>}
+            rules={[{ required: true, message: 'Select a workspace' }]}
+          >
             <Select
+              placeholder="Choose workspace"
+              onChange={() => {
+                form.setFieldValue('assignedProjectIds', []);
+              }}
+              options={invitableWorkspaces.map((ws) => ({
+                value: ws.id,
+                label: `${'— '.repeat(ws.depth)}${ws.name}`,
+              }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="role"
+            label={<span className="font-medium text-slate-800">Assign Role</span>}
+            rules={[{ required: true, message: 'Choose role' }]}
+          >
+            <Select
+              placeholder="Choose role"
               onChange={(role: RoleLevel) => {
                 form.setFieldValue('includeSubtree', role === 'OWNER' || role === 'MANAGER');
+                form.setFieldValue('permissions', getDefaultPermissionsForRole(role));
               }}
               options={[
                 {
@@ -361,14 +475,20 @@ export default function UsersTab({
             />
           </Form.Item>
 
-          {childBranchCount > 0 && (
+          {targetChildBranchCount > 0 && (
             <>
               <Form.Item
                 name="includeSubtree"
                 label="Also grant access to sub-branches"
                 valuePropName="checked"
               >
-                <Switch checkedChildren="Yes" unCheckedChildren="No" />
+                <Switch
+                  checkedChildren="Yes"
+                  unCheckedChildren="No"
+                  onChange={() => {
+                    form.setFieldValue('assignedProjectIds', []);
+                  }}
+                />
               </Form.Item>
 
               {selectedIncludeSubtree &&
@@ -376,11 +496,154 @@ export default function UsersTab({
                   <Alert
                     type="warning"
                     showIcon
-                    message={`This ${selectedRole.toLowerCase()} will also have access to ${childBranchCount} sub-branch(es).`}
+                    className="mb-4"
+                    message={`This ${selectedRole.toLowerCase()} will also have access to ${targetChildBranchCount} sub-branch(es).`}
                   />
                 )}
             </>
           )}
+
+          {/* Granular Permissions (Checkboxes) */}
+          <Form.Item
+            name="permissions"
+            label={
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="font-medium text-slate-800">
+                  Permissions ({selectedPermissions.length}/{GRANULAR_PERMISSIONS.length})
+                </span>
+                <span className="flex items-center gap-2 text-xs font-normal">
+                  <button
+                    type="button"
+                    className="cursor-pointer text-teal-700 hover:underline"
+                    onClick={() =>
+                      form.setFieldValue(
+                        'permissions',
+                        GRANULAR_PERMISSIONS.map((p) => p.code),
+                      )
+                    }
+                  >
+                    Select All
+                  </button>
+                  <span className="text-slate-300">|</span>
+                  <button
+                    type="button"
+                    className="cursor-pointer text-slate-500 hover:underline"
+                    onClick={() => form.setFieldValue('permissions', [])}
+                  >
+                    Clear
+                  </button>
+                </span>
+              </div>
+            }
+            rules={[
+              {
+                validator: (_, val: string[] = []) =>
+                  val.length > 0
+                    ? Promise.resolve()
+                    : Promise.reject(new Error('Select at least one permission')),
+              },
+            ]}
+          >
+            <Checkbox.Group className="w-full">
+              <div className="grid w-full grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3 sm:grid-cols-3">
+                {GRANULAR_PERMISSIONS.map((perm) => (
+                  <Checkbox key={perm.code} value={perm.code} className="!m-0 !text-xs">
+                    <span className="text-slate-700">{perm.label}</span>
+                  </Checkbox>
+                ))}
+              </div>
+            </Checkbox.Group>
+          </Form.Item>
+
+          {/* Assign Specific Projects (Scoped to selected workspace / subtree) */}
+          <Form.Item
+            name="assignedProjectIds"
+            label={<span className="font-medium text-slate-800">Assign Projects</span>}
+            extra={
+              <span className="text-[11px] text-slate-500">
+                Only projects in the selected workspace scope are shown (not all projects are
+                visible to child branches). Leave empty to grant all projects in scope.
+              </span>
+            }
+          >
+            <Select
+              mode="multiple"
+              allowClear
+              placeholder={
+                availableProjectsForTarget.length > 0
+                  ? 'All projects in scope (or pick specific projects...)'
+                  : 'No projects in this workspace scope'
+              }
+              disabled={availableProjectsForTarget.length === 0}
+              options={availableProjectsForTarget.map((proj) => {
+                const ws = state.workspaces.find((w) => w.id === proj.workspaceId);
+                return {
+                  value: proj.id,
+                  label: `${proj.name}${ws ? ` (${ws.name})` : ''}`,
+                };
+              })}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="dashboardType"
+            label={<span className="font-medium text-slate-800">Dashboard Type</span>}
+            rules={[{ required: true, message: 'Select a dashboard type' }]}
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {DASHBOARD_TYPES.map((dt) => {
+                const isSelected = selectedDashboardType === dt.id;
+                return (
+                  <button
+                    key={dt.id}
+                    type="button"
+                    onClick={() => form.setFieldValue('dashboardType', dt.id)}
+                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border text-left transition-all ${
+                      isSelected
+                        ? 'border-teal-700 bg-teal-50/50 ring-1 ring-teal-700'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                    }`}
+                  >
+                    <div className="relative h-24 w-full overflow-hidden border-b border-slate-100 bg-slate-50">
+                      <img
+                        src={dt.image}
+                        alt={dt.name}
+                        className="h-full w-full object-cover"
+                      />
+                      {isSelected && (
+                        <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-teal-700 text-white shadow-xs">
+                          <Check className="h-3 w-3 stroke-[2.5]" />
+                        </span>
+                      )}
+                    </div>
+                    <div className="px-3 py-2">
+                      <span
+                        className={`block text-xs font-semibold ${
+                          isSelected ? 'text-teal-900' : 'text-slate-800'
+                        }`}
+                      >
+                        {dt.name}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                        {dt.description}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </Form.Item>
+
+          <div className="mt-5 flex justify-center">
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleInviteSubmit}
+              className="!h-10 !rounded-md !bg-[#167d5b] !px-6 !font-medium hover:!bg-[#12664a]"
+            >
+              Send Invitation
+            </Button>
+          </div>
         </Form>
       </Modal>
     </div>
