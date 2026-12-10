@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V1 Default Dashboard — DASTAA</title>
+  <link rel="stylesheet" href="../shared.css" />
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge" style="background:#417ec9;">V1 UI</span>
+      <span>Default DASTAA Workspace (Standard V1 Interface)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="./index.html">V1 Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link active" href="./default-dashboard.html">Default Dashboard</a>
+      <a class="proto-link" href="./invite-member.html">Invite Member (V1)</a>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="brand-mark">D</span>
+      <span>DASTAA</span>
+      <span class="pill pill-neutral" style="font-size:11px;">Kathmandu Metro</span>
+    </div>
+    <nav class="nav-items">
+      <a class="nav-item active" href="#">Home</a>
+      <a class="nav-item" href="#">Projects</a>
+      <a class="nav-item" href="#">Data Catalogue</a>
+      <a class="nav-item" href="#">Maps</a>
+      <a class="nav-item" href="#">Risk Assessment</a>
+      <a class="nav-item" href="#">Weather</a>
+      <a class="nav-item" href="./invite-member.html">Settings &amp; Members</a>
+    </nav>
+    <div class="nav-user">
+      <span class="pill pill-green">Root (path: 1)</span>
+      <span class="avatar">KM</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Welcome to Kathmandu Metro</h1>
+        <p class="page-subtitle">Standard V1 DASTAA dashboard — every user gets this same workspace interface gated by their assigned modules &amp; project permissions.</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-outline" href="./invite-member.html">Invite Member</a>
+        <button class="btn btn-primary" type="button">+ Create Project</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="stat-label">Projects</div>
+        <div class="stat-value">6</div>
+        <div class="stat-meta">Active in workspace</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Datasets Uploaded</div>
+        <div class="stat-value">24</div>
+        <div class="stat-meta">Vector, raster &amp; tabular</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Assessments Run</div>
+        <div class="stat-value">14</div>
+        <div class="stat-meta">MCVRA models</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Workspace Members</div>
+        <div class="stat-value">5</div>
+        <div class="stat-meta">Across hierarchy tree</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Projects</h2>
+        <span class="pill pill-neutral">V1 Standard View</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Project Name</th>
+              <th>Created By</th>
+              <th>Modules Enabled</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Municipality Hospital Risk 2026</strong></td>
+              <td>Health Department (1.1)</td>
+              <td>Data, Maps, Assessment</td>
+              <td><span class="pill pill-green">Active</span></td>
+            </tr>
+            <tr>
+              <td><strong>School Safety MCVRA 2026</strong></td>
+              <td>Education Department (1.2)</td>
+              <td>Data, Maps, Assessment, Weather</td>
+              <td><span class="pill pill-green">Active</span></td>
+            </tr>
+            <tr>
+              <td><strong>Monsoon Flood Preparedness</strong></td>
+              <td>Health Department (1.1)</td>
+              <td>Data, Maps, Weather</td>
+              <td><span class="pill pill-green">Active</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="../switcher.js"></script>
+</body>
+</html>

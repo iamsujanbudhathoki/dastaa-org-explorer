@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impact / Donor Dashboard — Partner View</title>
+  <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 700px) { .photo-grid { grid-template-columns: 1fr; } }
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .photo-visual {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .log-item {
+      border-left: 3px solid var(--primary);
+      padding: 6px 0 6px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V2.0 PRD Prototype</span>
+      <span>Persona: Donor / Partner Invited by Superadmin (dashboard_type: impact · View-Only)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="./index.html">Overview Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link" href="./default-dashboard.html">Default</a>
+      <a class="proto-link" href="./custom-dashboard.html">Custom</a>
+      <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
+      <a class="proto-link active" href="./impact-dashboard.html">Impact / Donor</a>
+      <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
+      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Row-Scope</a>
+    </div>
+  </div>
+
+  <!-- Clean Executive Header (No Navbar Menus — Single-Page View-Only Portal) -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="brand-mark">D</span>
+      <span>DASTAA Impact Portal</span>
+      <span class="pill pill-amber" style="font-size:11px;">View-Only Partner</span>
+    </div>
+    <div class="nav-user">
+      <button class="btn btn-primary btn-sm" type="button">Download Executive Brief (PDF)</button>
+      <span class="avatar">UN</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="scope-banner">
+      <div>
+        <strong style="color:var(--ink-strong);">Impact Dashboard — Kathmandu Metro (Invited by Superadmin)</strong>
+        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
+          Always <strong>View-only</strong> (<span class="code-chip">allow_subtree: false</span>) · Shows overall workspace analytics + reports, photos, and logs published by Superadmin.
+        </span>
+      </div>
+      <a class="btn btn-outline btn-sm" href="./superadmin-dashboard.html">Open Superadmin Upload View &rarr;</a>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Kathmandu Metro — Impact &amp; Progress Overview</h1>
+        <p class="page-subtitle">Live workspace-wide analytics combined with curated Superadmin reports, field photos, and progress logs.</p>
+      </div>
+      <span class="pill pill-green">Synced Live with Workspace DB</span>
+    </div>
+
+    <!-- Overall Workspace Analytics KPIs -->
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="stat-label">Total Projects</div>
+        <div class="stat-value">6</div>
+        <div class="stat-meta">4 active · 2 completed</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Assessments Made</div>
+        <div class="stat-value">14</div>
+        <div class="stat-meta">MCVRA seismic, flood &amp; heatwave</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Risk Scorecards Made</div>
+        <div class="stat-value" style="color:var(--primary);">50</div>
+        <div class="stat-meta">Avg risk score: 0.51 (Medium)</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Adaptation Plans Generated</div>
+        <div class="stat-value" style="color:var(--secondary);">9</div>
+        <div class="stat-meta">AI-assisted &amp; reviewed plans</div>
+      </div>
+    </div>
+
+    <!-- Reports + Progress Logs -->
+    <div class="grid-main-side" style="margin-bottom:20px;">
+      <div id="reports-section" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Reports &amp; Documents (Published by Superadmin)</h2>
+            <p class="page-subtitle">Official donor briefs, audit sheets, and resilience documentation.</p>
+          </div>
+          <span class="pill pill-neutral">View / Download Only</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Category</th>
+                <th>Published</th>
+                <th>Size</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Q4 2026 Donor Impact Brief.pdf</strong></td>
+                <td><span class="pill pill-green">Impact Report</span></td>
+                <td>Dec 9, 2026</td>
+                <td>2.4 MB</td>
+                <td style="text-align:right;"><button class="btn btn-outline btn-sm" type="button">View / Download</button></td>
+              </tr>
+              <tr>
+                <td><strong>Hospital Adaptation Plan Summary.pdf</strong></td>
+                <td><span class="pill pill-blue">Adaptation Plan</span></td>
+                <td>Dec 4, 2026</td>
+                <td>4.1 MB</td>
+                <td style="text-align:right;"><button class="btn btn-outline btn-sm" type="button">View / Download</button></td>
+              </tr>
+              <tr>
+                <td><strong>Monsoon Preparedness Field Audit.xlsx</strong></td>
+                <td><span class="pill pill-neutral">Audit Sheet</span></td>
+                <td>Nov 28, 2026</td>
+                <td>820 KB</td>
+                <td style="text-align:right;"><button class="btn btn-outline btn-sm" type="button">View / Download</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Progress Logs from Superadmin -->
+      <div id="logs-section" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Progress Logs</h2>
+          <span class="pill pill-green">Live Feed</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="log-item">
+            <div style="font-size:11px;font-weight:600;color:var(--primary);">Dec 9, 2026 · Superadmin</div>
+            <div style="font-size:13px;color:var(--ink-strong);margin-top:2px;">Finalized 50 hospital risk scorecards and generated 9 adaptation plans for Kathmandu Metro.</div>
+          </div>
+          <div class="log-item">
+            <div style="font-size:11px;font-weight:600;color:var(--primary);">Dec 2, 2026 · Superadmin</div>
+            <div style="font-size:13px;color:var(--ink-strong);margin-top:2px;">Verified monsoon early-warning linkages across 18 flood-prone health posts.</div>
+          </div>
+          <div class="log-item">
+            <div style="font-size:11px;font-weight:600;color:var(--primary);">Nov 21, 2026 · Superadmin</div>
+            <div style="font-size:13px;color:var(--ink-strong);margin-top:2px;">Completed Ward 4–16 field data validation with Health Department engineers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Field Photos Gallery from Superadmin -->
+    <div id="photos-section" class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Field Photos &amp; Verification Gallery</h2>
+          <p class="page-subtitle">Uploaded by Superadmin under <strong>Updates &amp; Progress</strong>.</p>
+        </div>
+        <span class="pill pill-neutral">3 Photos</span>
+      </div>
+      <div class="photo-grid">
+        <div class="photo-card">
+          <div class="photo-visual" style="background:#e9f3f0;color:#208661;">Bir Hospital Structural Inspection Photo</div>
+          <div style="padding:10px 12px;">
+            <strong style="font-size:13px;">Bir Hospital ER Retrofit Audit</strong>
+            <div class="stat-meta">Ward 4 · Uploaded Dec 8, 2026</div>
+          </div>
+        </div>
+        <div class="photo-card">
+          <div class="photo-visual" style="background:#ecf3fa;color:#417ec9;">Flood Sensor Installation Photo</div>
+          <div style="padding:10px 12px;">
+            <strong style="font-size:13px;">Ward 4 Early-Warning Sensor</strong>
+            <div class="stat-meta">Bagmati Corridor · Uploaded Dec 3, 2026</div>
+          </div>
+        </div>
+        <div class="photo-card">
+          <div class="photo-visual" style="background:#fff8ec;color:#b45309;">Community Preparedness Drill Photo</div>
+          <div style="padding:10px 12px;">
+            <strong style="font-size:13px;">Health Post Emergency Drill</strong>
+            <div class="stat-meta">Ward 14 · Uploaded Nov 26, 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="../switcher.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DASTAA V1 UI — Default Workspace &amp; Superadmin</title>
+  <link rel="stylesheet" href="../shared.css" />
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge" style="background:#417ec9;">V1 UI</span>
+      <span>DASTAA V1 — Default Workspace &amp; Superadmin Only</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link active" href="./index.html">V1 Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
+      <a class="proto-link" href="./invite-member.html">Invite Member (V1)</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">DASTAA V1 — Standard Modular IAM UI</h1>
+        <p class="page-subtitle">
+          Baseline DASTAA experience with only <strong>Superadmin Console</strong> and the <strong>Default Workspace Dashboard</strong> — no multi-dashboard types (Custom, Individual Scoped, Impact, Analytics-Only) and no row-level data scoping. Use the floating bottom-right dropdown anytime to switch to <strong>V2</strong>.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="./default-dashboard.html">Open Default Dashboard &rarr;</a>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill pill-blue">V1 Superadmin</span>
+            <span class="code-chip">Platform Admin</span>
+          </div>
+          <h2 class="card-title">1. Superadmin Dashboard</h2>
+          <p class="page-subtitle">
+            Approve user signups by selecting modules, manage system Modules &amp; Categories, and view Workspaces — without Impact Dashboard invites or Updates &amp; Progress publishing.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="./superadmin-dashboard.html">Open V1 Superadmin &rarr;</a>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill pill-green">V1 Workspace</span>
+            <span class="code-chip">Default Shell</span>
+          </div>
+          <h2 class="card-title">2. Default DASTAA Dashboard</h2>
+          <p class="page-subtitle">
+            Standard workspace interface for all approved users and invited members, with Projects, Data Catalogue, Maps, Risk Assessment, Weather, and Settings → Members.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="./default-dashboard.html">Open Default Dashboard &rarr;</a>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill pill-neutral">V1 Members Invite</span>
+            <span class="code-chip">WPMPMTU</span>
+          </div>
+          <h2 class="card-title">3. Standard Invite Member</h2>
+          <p class="page-subtitle">
+            Clean V1 Modular IAM invite flow: Name, Sub-label, Email, Allow Subtree, and Module-only / Project-only / Module+Project permissions (no dashboard-type picker or row-scope).
+          </p>
+        </div>
+        <a class="btn btn-primary" href="./invite-member.html">Open V1 Invite Flow &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="../switcher.js"></script>
+</body>
+</html>

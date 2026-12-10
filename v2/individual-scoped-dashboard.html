@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Individual Scoped Dashboard — Bir Hospital (User C)</title>
+  <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .gauge-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V2.0 PRD Prototype</span>
+      <span>Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped Dashboard)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="./index.html">Overview Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link" href="./default-dashboard.html">Default</a>
+      <a class="proto-link" href="./custom-dashboard.html">Custom</a>
+      <a class="proto-link active" href="./individual-scoped-dashboard.html">Individual Scoped</a>
+      <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
+      <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
+      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Row-Scope</a>
+    </div>
+  </div>
+
+  <!-- Dedicated Individual Scoped Portal Navbar (shows only granted items) -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="brand-mark" style="background:var(--secondary);">BH</span>
+      <span>Bir Hospital Portal</span>
+      <span class="pill pill-blue" style="font-size:11px;">Individual Scoped Dashboard</span>
+    </div>
+    <nav class="nav-items">
+      <a class="nav-item active" href="#">My Facility Risk</a>
+      <a class="nav-item" href="#scoped-data">My Data Row</a>
+      <a class="nav-item" href="#projects-section" onclick="switchTab('own', document.getElementById('btnTabOwn'))">My Own Projects (1)</a>
+    </nav>
+    <div class="nav-user">
+      <span class="pill pill-amber">facility_name = Bir Hospital</span>
+      <span class="avatar" style="background:var(--secondary-soft);color:var(--secondary);border-color:#bfd6f2;">BH</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Scope Transparency Banner -->
+    <div class="scope-banner scope-banner-blue">
+      <div>
+        <strong style="color:var(--ink-strong);">Individual Scoped Dashboard — Live View-Only Row Scope</strong>
+        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
+          Shared Project: <strong>Municipality Hospital Risk 2026</strong> (<span class="code-chip">facility_name IN ["Bir Hospital"]</span>) · Auto-updates whenever Health Dept (B) re-runs the assessment.
+        </span>
+      </div>
+      <span class="pill pill-amber">Other 49 Hospitals Hidden by DB Scope</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Bir Hospital — Facility Risk &amp; Scorecard</h1>
+        <p class="page-subtitle">Dedicated entity portal showing only Bir Hospital's live municipal risk scorecard &amp; assessment, plus Bir Hospital's own independent projects.</p>
+      </div>
+      <div class="tabs">
+        <button id="btnTabShared" class="tab-btn active" type="button" onclick="switchTab('shared', this)">Live Shared View (From Health Dept)</button>
+        <button id="btnTabOwn" class="tab-btn" type="button" onclick="switchTab('own', this)">My Own Projects (Bir Hospital)</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIVE ROW-SCOPED VIEW FROM B -->
+    <section id="tab-shared">
+      <div class="grid-main-side" style="margin-bottom:18px;">
+        <!-- Live Risk Scorecard -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Risk Index &amp; Interpretation — Bir Hospital</h2>
+              <p class="page-subtitle">Live from Health Dept's <strong>Municipality Hospital Risk 2026</strong> (no cloning — always up to date)</p>
+            </div>
+            <span class="pill pill-amber">View-Only · Scoped</span>
+          </div>
+
+          <div class="grid-2" style="align-items:center;">
+            <div class="gauge-box">
+              <svg width="210" height="125" viewBox="0 0 210 125" aria-label="Risk gauge 0.62">
+                <path d="M 25 105 A 80 80 0 0 1 78 30" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round"/>
+                <path d="M 84 28 A 80 80 0 0 1 132 30" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+                <path d="M 138 33 A 80 80 0 0 1 185 105" fill="none" stroke="#dc2626" stroke-width="14" stroke-linecap="round"/>
+                <line x1="105" y1="105" x2="146" y2="54" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="105" cy="105" r="7" fill="#ffffff" stroke="#111827" stroke-width="4"/>
+              </svg>
+              <div style="font-size:28px;font-weight:800;color:var(--ink-strong);margin-top:-6px;">0.62</div>
+              <span class="pill pill-amber" style="margin-top:4px;">Medium-High Risk</span>
+              <div class="stat-meta" style="margin-top:6px;">Low 0–0.33 · Med 0.33–0.66 · High 0.66–1.00</div>
+            </div>
+
+            <div>
+              <p style="margin:0 0 12px;color:var(--ink);font-size:13.5px;line-height:1.6;">
+                At <strong>0.62 (Medium-High)</strong>, the overall risk for <strong>Bir Hospital</strong> (Ward 4, Kathmandu Metro) is primarily driven by <strong>Structural Exposure (0.71)</strong> and <strong>Backup Power Capacity (0.58)</strong>.
+              </p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                    <span>Hazard Exposure</span><span>0.71</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill red" style="width:71%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                    <span>Vulnerability</span><span>0.58</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill amber" style="width:58%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+                    <span>Coping Capacity Gap</span><span>0.54</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:54%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Facility Quick Profile -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Assigned Facility Profile</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="muted-box" style="display:flex;justify-content:space-between;">
+              <span style="color:var(--ink-secondary);">Facility Name</span>
+              <strong>Bir Hospital</strong>
+            </div>
+            <div class="muted-box" style="display:flex;justify-content:space-between;">
+              <span style="color:var(--ink-secondary);">Ward</span>
+              <strong>Ward 4</strong>
+            </div>
+            <div class="muted-box" style="display:flex;justify-content:space-between;">
+              <span style="color:var(--ink-secondary);">Bed Capacity</span>
+              <strong>450 beds</strong>
+            </div>
+            <div class="muted-box" style="display:flex;justify-content:space-between;">
+              <span style="color:var(--ink-secondary);">Last Model Run</span>
+              <strong>Dec 10, 2026 (by Health Dept)</strong>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm" style="flex:1;" type="button">Export Scorecard PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row-Scoped Data Catalog Table -->
+      <div id="scoped-data" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Data Catalogue — Hospitals_Survey.xlsx (Row-Scoped)</h2>
+            <p class="page-subtitle">Backend applied <span class="code-chip">WHERE facility_name IN ('Bir Hospital')</span> · Showing 1 of 50 total rows in Health Dept's dataset.</p>
+          </div>
+          <span class="pill pill-green">1 Authorized Row</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>_id</th>
+                <th>facility_name</th>
+                <th>ward_no</th>
+                <th>beds</th>
+                <th>backup_power_hrs</th>
+                <th>risk_score</th>
+                <th>risk_category</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><strong>Bir Hospital</strong></td>
+                <td>4</td>
+                <td>450</td>
+                <td>18 hrs</td>
+                <td><strong>0.62</strong></td>
+                <td><span class="pill pill-amber">Medium-High</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BIR HOSPITAL'S OWN INDEPENDENT PROJECTS -->
+    <section id="tab-own" style="display:none;">
+      <div class="card" id="projects-section">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bir Hospital's Own Projects &amp; Survey Data</h2>
+            <p class="page-subtitle">Full create/edit access using Bir Hospital's workspace-level modules (<span class="code-chip">assessment</span>, <span class="code-chip">data</span>, <span class="code-chip">map</span>). Visible to Health Dept &amp; Municipality via ancestor roll-up; hidden from sibling hospitals.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button">+ Create Own Project</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Project Name</th>
+                <th>Own Dataset</th>
+                <th>Assessments</th>
+                <th>Visibility</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bir Hospital Internal ER Audit</strong></td>
+                <td>ER_Equipment_Survey_2026.xlsx (12 wards)</td>
+                <td>1 MCVRA Model (Draft)</td>
+                <td><span class="pill pill-green">Bir Hospital + Ancestors (B, A)</span></td>
+                <td><button class="btn btn-outline btn-sm" type="button">Open &amp; Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-shared').style.display = tab === 'shared' ? 'block' : 'none';
+      document.getElementById('tab-own').style.display = tab === 'own' ? 'block' : 'none';
+    }
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>

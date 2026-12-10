@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V1 Invite Member — Standard Modular IAM</title>
+  <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .check-row:hover { background: var(--surface-subtle); }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge" style="background:#417ec9;">V1 UI</span>
+      <span>V1 Invite Member (No Multi-Dashboard Picker · No Row Scope)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="./index.html">V1 Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
+      <a class="proto-link active" href="./invite-member.html">Invite Member (V1)</a>
+    </div>
+  </div>
+
+  <main class="container" style="max-width:860px;">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Invite Member (V1)</h1>
+        <p class="page-subtitle">Standard Modular IAM invite — assigns Default DASTAA UI with Module-level, Project-level, or Module + Project permissions.</p>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <strong>Invite Member under Kathmandu Metro</strong>
+        <span class="pill pill-green">Default DASTAA UI</span>
+      </div>
+
+      <div style="padding:20px 22px;display:flex;flex-direction:column;gap:18px;">
+        <div class="grid-3">
+          <div>
+            <label class="field-label">Name *</label>
+            <input class="input" placeholder="Person or department name" value="Health Department" />
+          </div>
+          <div>
+            <label class="field-label">Sub-label</label>
+            <input class="input" placeholder="Designation or ministry" value="Ministry of Health" />
+          </div>
+          <div>
+            <label class="field-label">Email *</label>
+            <input class="input" type="email" value="health@ktm.gov.np" />
+          </div>
+        </div>
+
+        <div class="muted-box">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" checked />
+            <span>
+              <strong style="font-size:13px;">Allow subtree</strong>
+              <span class="stat-meta" style="display:block;margin:0;">Can invite and manage sub-members.</span>
+            </span>
+          </label>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <label class="field-label" style="margin:0;">Access Scope</label>
+            <div class="tabs">
+              <button class="tab-btn active" type="button" onclick="setV1Scope('module_only', this)">Module-level Only</button>
+              <button class="tab-btn" type="button" onclick="setV1Scope('project_only', this)">Project-level Only</button>
+              <button class="tab-btn" type="button" onclick="setV1Scope('both', this)">Module + Project</button>
+            </div>
+          </div>
+
+          <div id="v1-mods" class="muted-box" style="margin-bottom:12px;">
+            <strong style="font-size:12px;display:block;margin-bottom:8px;">Workspace Modules</strong>
+            <div class="grid-3">
+              <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+              <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+              <label class="check-row"><input type="checkbox" checked /> Risk Assessment</label>
+              <label class="check-row"><input type="checkbox" /> Weather Monitoring</label>
+              <label class="check-row"><input type="checkbox" /> Risk Communication</label>
+            </div>
+          </div>
+
+          <div id="v1-projs" class="card" style="padding:14px;display:none;">
+            <strong style="font-size:13px;display:block;margin-bottom:8px;">Project: Municipality Hospital Risk 2026</strong>
+            <div class="grid-3">
+              <label class="check-row"><input type="checkbox" checked /> assessment:view</label>
+              <label class="check-row"><input type="checkbox" checked /> assessment:edit</label>
+              <label class="check-row"><input type="checkbox" checked /> scorecard:view</label>
+              <label class="check-row"><input type="checkbox" /> scorecard:edit</label>
+              <label class="check-row"><input type="checkbox" checked /> data:view</label>
+              <label class="check-row"><input type="checkbox" checked /> data:export</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-outline" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="alert('V1 Member Invited!')">Invite Member</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function setV1Scope(scope, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('v1-mods').style.display = (scope === 'module_only' || scope === 'both') ? 'block' : 'none';
+      document.getElementById('v1-projs').style.display = (scope === 'project_only' || scope === 'both') ? 'block' : 'none';
+    }
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>

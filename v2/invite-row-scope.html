@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unified Members &amp; Row-Scope Invite Flow — DASTAA V2.0</title>
+  <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .dash-card {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: #ffffff;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dash-card:hover { background: var(--surface-subtle); }
+    .dash-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .payload-pre {
+      background: #14221d;
+      color: #e6f4ef;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .check-row:hover { background: var(--surface-subtle); }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V2.0 PRD Prototype</span>
+      <span>Interactive Invite Member + Row-Scope Configurator (/settings/workspace/members)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="./index.html">Overview Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link" href="./default-dashboard.html">Default</a>
+      <a class="proto-link" href="./custom-dashboard.html">Custom</a>
+      <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
+      <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
+      <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
+      <a class="proto-link active" href="./invite-row-scope.html">Invite &amp; Row-Scope</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Invite Member — Interactive Access &amp; Scope Configurator</h1>
+        <p class="page-subtitle">Switch <strong>Inviter</strong> and <strong>Dashboard Type</strong> to see each dashboard's exact access controls. (<strong>Impact / Donor</strong> users are invited from <a href="./superadmin-dashboard.html" style="color:var(--primary);font-weight:600;">Superadmin</a>.)</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" type="button" id="btnInviterRoot" onclick="setInviter('root')">Inviter: Root User (path: 1)</button>
+        <button class="tab-btn" type="button" id="btnInviterChild" onclick="setInviter('child')">Inviter: Health Dept (path: 1.1)</button>
+      </div>
+    </div>
+
+    <div class="grid-main-side">
+      <!-- Left: Interactive Invite Form -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <strong>Invite Member</strong>
+          <span id="parentPill" class="pill pill-green">Parent: Kathmandu Metro (Root · 1)</span>
+        </div>
+
+        <div style="padding:20px 22px;display:flex;flex-direction:column;gap:18px;">
+          <!-- Identity -->
+          <div class="grid-3">
+            <div>
+              <label class="field-label">Name *</label>
+              <input id="inpName" class="input" value="Bir Hospital" oninput="renderPreview()" />
+            </div>
+            <div>
+              <label class="field-label">Sub-label</label>
+              <input id="inpSub" class="input" value="Ward 4 Referral Hospital" oninput="renderPreview()" />
+            </div>
+            <div>
+              <label class="field-label">Email *</label>
+              <input id="inpEmail" class="input" value="admin@birhospital.gov.np" oninput="renderPreview()" />
+            </div>
+          </div>
+
+          <!-- Step 1: Dashboard Type -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-wrap:wrap;gap:6px;">
+              <label class="field-label" style="margin:0;">Dashboard Type (UI Shell)</label>
+              <span id="analyticsHint" class="stat-meta" style="margin:0;">Analytics-Only visible because inviter is Workspace Root (1)</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;" id="dashGrid">
+              <div class="dash-card" data-type="default" onclick="selectDash('default')">
+                <strong style="font-size:13px;">Default</strong>
+                <div class="stat-meta">Standard DASTAA workspace</div>
+              </div>
+              <div class="dash-card" data-type="custom" onclick="selectDash('custom')">
+                <strong style="font-size:13px;">Custom</strong>
+                <div class="stat-meta">Default UI + Builder homepage</div>
+              </div>
+              <div class="dash-card selected" data-type="individual_scoped" onclick="selectDash('individual_scoped')">
+                <strong style="font-size:13px;">Individual Scoped</strong>
+                <div class="stat-meta">Scoped Data + Module-only</div>
+              </div>
+              <div class="dash-card" id="cardAnalytics" data-type="view_analytics" onclick="selectDash('view_analytics')">
+                <strong style="font-size:13px;">Analytics-Only</strong>
+                <div class="stat-meta">Root-only · Read-only BI</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Allow Subtree -->
+          <div id="subtreeBox" class="muted-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input id="chkSubtree" type="checkbox" onchange="renderPreview()" />
+              <span>
+                <strong style="font-size:13px;">Allow subtree</strong>
+                <span class="stat-meta" style="display:block;margin:0;">Can invite and manage sub-members under this node.</span>
+              </span>
+            </label>
+            <span id="subtreeNote" class="pill pill-neutral" style="display:none;">Disabled for Analytics-Only</span>
+          </div>
+
+          <!-- BLOCK A: INDIVIDUAL SCOPED DASHBOARD (SCOPED DATA COMPULSORY + OPTIONAL MODULES) -->
+          <div id="individualScopedBlock">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+              <label class="field-label" style="margin:0;">Individual Scoped Access</label>
+              <div class="tabs">
+                <button class="tab-btn" type="button" id="btnIndScopedOnly" onclick="setIndividualMode('scoped_only')">Scoped Data Only</button>
+                <button class="tab-btn active" type="button" id="btnIndScopedModules" onclick="setIndividualMode('scoped_plus_modules')">Scoped Data + Modules</button>
+              </div>
+            </div>
+
+            <!-- Compulsory Scoped Data Panel (Always Shown for Individual Scoped Dashboard) -->
+            <div id="indScopedPanel" class="muted-box" style="border-color:var(--primary-border);background:#f9fcfb;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+                <strong style="font-size:12px;color:var(--primary);">Live Row-Level Scoped Data <span style="color:var(--danger);">*</span> (Compulsory)</strong>
+                <span class="pill pill-amber" style="font-size:11px;">Always View-Only · Auto-Updates on Re-run</span>
+              </div>
+
+              <div class="grid-3" style="margin-bottom:10px;">
+                <div>
+                  <label class="field-label">Shared Project *</label>
+                  <select id="selIndProject" class="select" onchange="renderPreview()">
+                    <option value="Municipality Hospital Risk 2026">Municipality Hospital Risk 2026</option>
+                    <option value="Monsoon Flood Preparedness">Monsoon Flood Preparedness</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Dataset / Assessment *</label>
+                  <select id="selDataset" class="select" onchange="renderPreview()">
+                    <option value="Hospitals_Survey.xlsx">Hospitals_Survey.xlsx (50 rows)</option>
+                    <option value="Monsoon_Health_Posts.xlsx">Monsoon_Health_Posts.xlsx (18 rows)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Filter Column (From DB) *</label>
+                  <select id="selColumn" class="select" onchange="updateValueOptions()">
+                    <option value="facility_name">facility_name</option>
+                    <option value="ward_no">ward_no</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Allowed Values (Distinct Values From DB) *</label>
+                <div id="valuesContainer" class="grid-3"></div>
+              </div>
+            </div>
+
+            <!-- Optional Module-Level Panel (Shown only in "Scoped Data + Modules") -->
+            <div id="indModulesPanel" class="muted-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                <strong style="font-size:12px;">Module-Level Permissions (Optional — For Own Projects Only)</strong>
+                <span class="pill pill-neutral" style="font-size:11px;">Project-level &amp; Module+Project disabled here</span>
+              </div>
+              <div class="grid-3">
+                <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
+                <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
+                <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOCK B: ANALYTICS-ONLY ACCESS SCOPE (ROOT ONLY, NO MODULES, NO ROW SCOPE) -->
+          <div id="analyticsScopeBlock" style="display:none;">
+            <label class="field-label">Analytics Access Scope (Read-Only)</label>
+            <div class="tabs" style="margin-bottom:12px;">
+              <button class="tab-btn active" type="button" id="btnAnaWorkspace" onclick="setAnalyticsScope('entire_workspace')">Entire Workspace</button>
+              <button class="tab-btn" type="button" id="btnAnaProjects" onclick="setAnalyticsScope('selected_projects')">Selected Project(s) Only</button>
+            </div>
+
+            <div id="anaEntireNote" class="muted-box" style="font-size:13px;">
+              Read-only analytics across <strong>all projects</strong> in <strong>Kathmandu Metro</strong>. No module selection or row-level scoping.
+            </div>
+
+            <div id="anaProjectsBox" class="muted-box" style="display:none;">
+              <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Select Project(s) for Read-Only Analytics</div>
+              <div class="grid-2">
+                <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+                  <input type="checkbox" class="ana-proj-chk" value="Municipality Hospital Risk 2026" checked onchange="renderPreview()" />
+                  <span>Municipality Hospital Risk 2026</span>
+                </label>
+                <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+                  <input type="checkbox" class="ana-proj-chk" value="Monsoon Flood Preparedness" onchange="renderPreview()" />
+                  <span>Monsoon Flood Preparedness</span>
+                </label>
+                <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+                  <input type="checkbox" class="ana-proj-chk" value="School Safety MCVRA 2026" onchange="renderPreview()" />
+                  <span>School Safety MCVRA 2026</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOCK C: STANDARD ACCESS SCOPE (DEFAULT & CUSTOM ONLY — NO ROW-SCOPED DATA TAB) -->
+          <div id="standardScopeBlock" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+              <label class="field-label" style="margin:0;">Access Scope (WPMPMTU)</label>
+              <div class="tabs" id="scopeTabs">
+                <button class="tab-btn" type="button" data-scope="module_only" onclick="selectScope('module_only')">Module-level Only</button>
+                <button class="tab-btn" type="button" data-scope="project_only" onclick="selectScope('project_only')">Project-level Only</button>
+                <button class="tab-btn active" type="button" data-scope="both" onclick="selectScope('both')">Module + Project</button>
+              </div>
+            </div>
+
+            <div id="moduleSection" class="muted-box" style="margin-bottom:12px;">
+              <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Workspace Modules</div>
+              <div class="grid-3">
+                <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                <label class="check-row"><input type="checkbox" class="mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
+                <label class="check-row"><input type="checkbox" class="mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
+                <label class="check-row"><input type="checkbox" class="mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
+              </div>
+            </div>
+
+            <div id="projectSection" class="card" style="padding:14px;">
+              <strong style="font-size:13px;display:block;margin-bottom:8px;">Project: Municipality Hospital Risk 2026 (Granular Permissions)</strong>
+              <div class="grid-3">
+                <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:view" checked onchange="renderPreview()" /> assessment:view</label>
+                <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:edit" checked onchange="renderPreview()" /> assessment:edit</label>
+                <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:view" checked onchange="renderPreview()" /> scorecard:view</label>
+                <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:edit" onchange="renderPreview()" /> scorecard:edit</label>
+                <label class="check-row"><input type="checkbox" class="std-perm" value="data:view" checked onchange="renderPreview()" /> data:view</label>
+                <label class="check-row"><input type="checkbox" class="std-perm" value="data:export" checked onchange="renderPreview()" /> data:export</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Footer -->
+        <div style="padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <span id="footerSummary" style="font-size:12px;font-weight:600;color:var(--ink-secondary);"></span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" type="button">Cancel</button>
+            <button class="btn btn-primary" type="button" onclick="alert('Invitation payload ready — see Live Backend Payload preview on the right!')">Invite Member</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live DB / API Payload Preview -->
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card-header" style="margin-bottom:0;">
+          <h2 class="card-title">Live Backend Payload Preview</h2>
+          <span class="pill pill-green">DB Source of Truth</span>
+        </div>
+        <p class="page-subtitle" style="margin:0;">
+          Exact V2.0 records created in <span class="code-chip">WorkspaceUser</span>, <span class="code-chip">WPMPMTU</span>, and <span class="code-chip">WorkspaceUserDataScope</span>:
+        </p>
+        <pre id="payloadPreview" class="payload-pre"></pre>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let inviterMode = 'root';
+    let dashType = 'individual_scoped';
+    let individualMode = 'scoped_plus_modules';
+    let accessScope = 'both';
+    let analyticsScope = 'entire_workspace';
+
+    const VALUE_OPTIONS = {
+      facility_name: ['Bir Hospital', 'Patan Hospital', 'Trauma Center', 'Teaching Hospital', 'Kanti Children Hospital'],
+      ward_no: ['Ward 4', 'Ward 5', 'Ward 10', 'Ward 14', 'Ward 16']
+    };
+
+    function setInviter(mode) {
+      inviterMode = mode;
+      document.getElementById('btnInviterRoot').classList.toggle('active', mode === 'root');
+      document.getElementById('btnInviterChild').classList.toggle('active', mode === 'child');
+
+      const isRoot = mode === 'root';
+      document.getElementById('parentPill').textContent = isRoot
+        ? 'Parent: Kathmandu Metro (Root · 1)'
+        : 'Parent: Health Department (Sub-node · 1.1)';
+      document.getElementById('cardAnalytics').style.display = isRoot ? 'block' : 'none';
+      document.getElementById('analyticsHint').textContent = isRoot
+        ? 'Analytics-Only visible because inviter is Workspace Root (1)'
+        : 'Analytics-Only hidden — only Workspace Root (1) can invite Analytics-Only users';
+
+      if (!isRoot && dashType === 'view_analytics') {
+        selectDash('individual_scoped');
+      } else {
+        renderPreview();
+      }
+    }
+
+    function selectDash(type) {
+      dashType = type;
+      document.querySelectorAll('#dashGrid .dash-card').forEach(el => {
+        el.classList.toggle('selected', el.dataset.type === type);
+      });
+
+      const isAnalytics = type === 'view_analytics';
+      const isIndividual = type === 'individual_scoped';
+      const chk = document.getElementById('chkSubtree');
+      const note = document.getElementById('subtreeNote');
+
+      document.getElementById('individualScopedBlock').style.display = isIndividual ? 'block' : 'none';
+      document.getElementById('analyticsScopeBlock').style.display = isAnalytics ? 'block' : 'none';
+      document.getElementById('standardScopeBlock').style.display = (!isIndividual && !isAnalytics) ? 'block' : 'none';
+
+      if (isAnalytics) {
+        chk.checked = false;
+        chk.disabled = true;
+        note.style.display = 'inline-flex';
+      } else {
+        chk.disabled = false;
+        note.style.display = 'none';
+      }
+      renderPreview();
+    }
+
+    function setIndividualMode(mode) {
+      individualMode = mode;
+      document.getElementById('btnIndScopedOnly').classList.toggle('active', mode === 'scoped_only');
+      document.getElementById('btnIndScopedModules').classList.toggle('active', mode === 'scoped_plus_modules');
+      document.getElementById('indModulesPanel').style.display = mode === 'scoped_plus_modules' ? 'block' : 'none';
+      renderPreview();
+    }
+
+    function setAnalyticsScope(scope) {
+      analyticsScope = scope;
+      document.getElementById('btnAnaWorkspace').classList.toggle('active', scope === 'entire_workspace');
+      document.getElementById('btnAnaProjects').classList.toggle('active', scope === 'selected_projects');
+      document.getElementById('anaEntireNote').style.display = scope === 'entire_workspace' ? 'block' : 'none';
+      document.getElementById('anaProjectsBox').style.display = scope === 'selected_projects' ? 'block' : 'none';
+      renderPreview();
+    }
+
+    function selectScope(scope) {
+      accessScope = scope;
+      document.querySelectorAll('#scopeTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scope === scope);
+      });
+      document.getElementById('moduleSection').style.display = (scope === 'module_only' || scope === 'both') ? 'block' : 'none';
+      document.getElementById('projectSection').style.display = (scope === 'project_only' || scope === 'both') ? 'block' : 'none';
+      renderPreview();
+    }
+
+    function updateValueOptions() {
+      const col = document.getElementById('selColumn').value;
+      const container = document.getElementById('valuesContainer');
+      const vals = VALUE_OPTIONS[col] || [];
+      container.innerHTML = vals.map((v, i) => `
+        <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+          <input type="checkbox" class="val-chk" value="${v}" ${i === 0 ? 'checked' : ''} onchange="renderPreview()" />
+          <span>${v}</span>
+        </label>
+      `).join('');
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const parentPath = inviterMode === 'root' ? '1' : '1.1';
+      const assignedPath = inviterMode === 'root' ? '1.3' : '1.1.1';
+
+      if (dashType === 'view_analytics') {
+        const selectedProjects = Array.from(document.querySelectorAll('.ana-proj-chk:checked')).map(c => c.value);
+        const payload = {
+          workspace_user: {
+            parent_path: parentPath,
+            assigned_path: assignedPath,
+            label: document.getElementById('inpName').value,
+            sub_label: document.getElementById('inpSub').value,
+            email: document.getElementById('inpEmail').value,
+            dashboard_type: 'view_analytics',
+            allow_subtree: false
+          },
+          analytics_access_scope: analyticsScope === 'entire_workspace'
+            ? { scope: 'entire_workspace', permissions: ['analytics:view', 'analytics:export'] }
+            : { scope: 'selected_projects', projects: selectedProjects, permissions: ['analytics:view', 'analytics:export'] },
+          workspace_user_data_scope: []
+        };
+        document.getElementById('payloadPreview').textContent = JSON.stringify(payload, null, 2);
+        document.getElementById('footerSummary').textContent =
+          analyticsScope === 'entire_workspace'
+            ? 'Analytics-Only · Entire Workspace (Read-Only)'
+            : `Analytics-Only · ${selectedProjects.length} project(s) selected (Read-Only)`;
+        return;
+      }
+
+      if (dashType === 'individual_scoped') {
+        const includeModules = individualMode === 'scoped_plus_modules';
+        const indMods = ['core', 'data', 'map'];
+        if (includeModules) {
+          document.querySelectorAll('.ind-mod-chk:checked').forEach(c => indMods.push(c.value));
+        }
+        const selectedVals = Array.from(document.querySelectorAll('.val-chk:checked')).map(c => c.value);
+        const col = document.getElementById('selColumn').value;
+        const dataset = document.getElementById('selDataset').value;
+        const projName = document.getElementById('selIndProject').value;
+
+        const payload = {
+          workspace_user: {
+            parent_path: parentPath,
+            assigned_path: assignedPath,
+            label: document.getElementById('inpName').value,
+            sub_label: document.getElementById('inpSub').value,
+            email: document.getElementById('inpEmail').value,
+            dashboard_type: 'individual_scoped',
+            allow_subtree: document.getElementById('chkSubtree').checked
+          },
+          wpmpmtu_workspace_level: includeModules
+            ? { project_id: null, modules: indMods, mode: 'module_level_only' }
+            : null,
+          workspace_user_data_scope: [{
+            required: true,
+            project_name: projName,
+            data_source: dataset,
+            filter_column: col,
+            filter_values: selectedVals,
+            access_mode: 'read_only_live'
+          }]
+        };
+        document.getElementById('payloadPreview').textContent = JSON.stringify(payload, null, 2);
+        document.getElementById('footerSummary').textContent = includeModules
+          ? `Individual Scoped · ${col}: ${selectedVals.length} value(s) (Required) + ${indMods.length} optional modules`
+          : `Individual Scoped · ${col}: ${selectedVals.length} value(s) (Scoped Data Only · View-only)`;
+        return;
+      }
+
+      // Default or Custom Dashboard (standard WPMPMTU, no row-scoped data)
+      const mods = ['core', 'data', 'map'];
+      if (accessScope === 'module_only' || accessScope === 'both') {
+        document.querySelectorAll('.mod-chk:checked').forEach(c => mods.push(c.value));
+      }
+      const stdPerms = Array.from(document.querySelectorAll('.std-perm:checked')).map(c => c.value);
+
+      const payload = {
+        workspace_user: {
+          parent_path: parentPath,
+          assigned_path: assignedPath,
+          label: document.getElementById('inpName').value,
+          sub_label: document.getElementById('inpSub').value,
+          email: document.getElementById('inpEmail').value,
+          dashboard_type: dashType,
+          allow_subtree: document.getElementById('chkSubtree').checked
+        },
+        wpmpmtu_workspace_level: (accessScope === 'module_only' || accessScope === 'both')
+          ? { project_id: null, modules: mods, mode: 'full_module_permissions' }
+          : null,
+        wpmpmtu_project_level: (accessScope === 'project_only' || accessScope === 'both')
+          ? { project_id: 12, project_name: 'Municipality Hospital Risk 2026', permissions: stdPerms }
+          : null,
+        workspace_user_data_scope: []
+      };
+      document.getElementById('payloadPreview').textContent = JSON.stringify(payload, null, 2);
+      const parts = [`Shell: ${dashType}`];
+      if (payload.wpmpmtu_workspace_level) parts.push(`${mods.length} modules`);
+      if (payload.wpmpmtu_project_level) parts.push(`1 project (${stdPerms.length} permissions)`);
+      document.getElementById('footerSummary').textContent = parts.join(' · ');
+    }
+
+    updateValueOptions();
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>
