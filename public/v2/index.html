@@ -15,24 +15,23 @@
     <div class="proto-links">
       <a class="proto-link active" href="./index.html">Overview Hub</a>
       <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
-      <a class="proto-link" href="./default-dashboard.html">Default</a>
-      <a class="proto-link" href="./custom-dashboard.html">Custom</a>
+      <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
       <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
       <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
       <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
-      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Row-Scope</a>
+      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Scenarios</a>
     </div>
   </div>
 
   <div class="container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">DASTAA V2.0 — Multi-Dashboard &amp; Row-Scope Visualizer</h1>
+        <h1 class="page-title">DASTAA V2.0 — 4 Dashboard Types &amp; Row-Scope Visualizer</h1>
         <p class="page-subtitle">
-          Interactive HTML mockups showing how <strong>Dashboard Type (UI Shell)</strong>, <strong>WPMPMTU (Module &amp; Project Permissions)</strong>, and <strong>WorkspaceUserDataScope (Live Row-Level Filtering)</strong> work together across the hierarchy.
+          Interactive HTML mockups showing how <strong>Dashboard Type (UI Shell)</strong>, <strong>User Homepage Personalization (Default vs. Dashboard Builder)</strong>, <strong>WPMPMTU (Module &amp; Project Permissions)</strong>, and <strong>WorkspaceUserDataScope (Live Row-Level Filtering)</strong> work together.
         </p>
       </div>
-      <a class="btn btn-primary" href="./invite-row-scope.html">Try Interactive Invite + Row-Scope Modal &rarr;</a>
+      <a class="btn btn-primary" href="./invite-row-scope.html">Try Interactive Invite &amp; Scenarios &rarr;</a>
     </div>
 
     <!-- Hierarchy Visual -->
@@ -48,7 +47,7 @@
             <span class="code-chip">path: 1</span>
           </div>
           <p class="stat-meta">Root Owner · <span class="code-chip">allow_subtree: true</span></p>
-          <p class="stat-meta">Sees all descendant projects &amp; assessments via ancestor roll-up.</p>
+          <p class="stat-meta">Can assign Default, Individual Scoped &amp; Analytics-Only. Sees all descendant work.</p>
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -56,7 +55,7 @@
             <span class="code-chip">path: 1.1</span>
           </div>
           <p class="stat-meta">Default Dashboard · <span class="code-chip">allow_subtree: true</span></p>
-          <p class="stat-meta">Runs 50-hospital MCVRA assessment &amp; delegates row-scoped views.</p>
+          <p class="stat-meta">Can personalize own homepage (Default / Builder) &amp; invite scoped facilities.</p>
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -64,20 +63,20 @@
             <span class="code-chip">path: 1.1.1</span>
           </div>
           <p class="stat-meta">Individual Scoped · <span class="code-chip">facility_name = Bir Hospital</span></p>
-          <p class="stat-meta">Live View-only of B's Bir Hospital scorecard + owns its own projects.</p>
+          <p class="stat-meta">Live View-only of B's Bir Hospital scorecard + optional own workspace modules.</p>
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>D · UN Donor / Ward 4</strong>
-            <span class="code-chip">path: 1.2 / 1.1.2</span>
+            <strong>D · UN Donor / City Analyst</strong>
+            <span class="code-chip">1.2 / External</span>
           </div>
-          <p class="stat-meta">Impact / Analytics · <span class="code-chip">allow_subtree: false</span></p>
-          <p class="stat-meta">Read-only reporting &amp; analytics scoped strictly to assigned projects/rows.</p>
+          <p class="stat-meta">Impact (Superadmin) / Analytics-Only (Root)</p>
+          <p class="stat-meta">No navbar menus · Read-only reporting &amp; analytics (<span class="code-chip">allow_subtree: false</span>).</p>
         </div>
       </div>
     </div>
 
-    <!-- 5 Screen Cards -->
+    <!-- 6 Screen Cards -->
     <div class="grid-3" style="margin-bottom: 20px;">
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:var(--primary-border);">
         <div>
@@ -85,7 +84,7 @@
             <span class="pill pill-green">Superadmin Console</span>
             <span class="code-chip">Platform Admin</span>
           </div>
-          <h3 class="card-title">0. Superadmin Dashboard</h3>
+          <h3 class="card-title">1. Superadmin Dashboard</h3>
           <p class="page-subtitle">
             Workspaces list with <strong>Invite User for Impact Dashboard</strong> (always View-only) + single <strong>Updates &amp; Progress</strong> sidebar menu to upload reports, documents, photos, and logs.
           </p>
@@ -99,40 +98,12 @@
             <span class="pill pill-green">dashboard_type: default</span>
             <span class="code-chip">User B (1.1)</span>
           </div>
-          <h3 class="card-title">1. Default Dashboard</h3>
+          <h3 class="card-title">2. Default Dashboard (Personalizable Homepage)</h3>
           <p class="page-subtitle">
-            Standard DASTAA workspace for Health Department. Full interactive access to assigned modules, 50-hospital assessment management, and sub-member delegation.
+            Standard DASTAA workspace. Users owning this dashboard can switch their homepage between <strong>DASTAA Default Homepage</strong> and their own <strong>Custom Dashboard (Dashboard Builder)</strong>.
           </p>
         </div>
         <a class="btn btn-primary" href="./default-dashboard.html">Open Default Dashboard &rarr;</a>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:var(--primary-border);">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="pill pill-green">Superadmin Console</span>
-            <span class="code-chip">Platform Admin</span>
-          </div>
-          <h3 class="card-title">0. Superadmin Dashboard</h3>
-          <p class="page-subtitle">
-            Workspaces list with <strong>Invite User for Impact Dashboard</strong> (always View-only) + single <strong>Updates &amp; Progress</strong> sidebar menu to upload reports, documents, photos, and logs.
-          </p>
-        </div>
-        <a class="btn btn-primary" href="./superadmin-dashboard.html">Open Superadmin Dashboard &rarr;</a>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="pill pill-green">dashboard_type: custom</span>
-            <span class="code-chip">Education Dept (1.2)</span>
-          </div>
-          <h3 class="card-title">2. Custom Dashboard</h3>
-          <p class="page-subtitle">
-            Same full DASTAA navbar &amp; module interface as Default Dashboard, except the <strong>Homepage</strong> renders a custom dashboard built via <strong>Dashboard Builder</strong>.
-          </p>
-        </div>
-        <a class="btn btn-primary" href="./custom-dashboard.html">Open Custom Dashboard &rarr;</a>
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
@@ -143,24 +114,10 @@
           </div>
           <h3 class="card-title">3. Individual Scoped Dashboard</h3>
           <p class="page-subtitle">
-            Dedicated portal for an individual facility (Bir Hospital): live View-only row-scoped scorecard &amp; assessment from Health Dept + own independent projects.
+            Dedicated single-entity portal: live View-only row-scoped scorecard &amp; assessment from Health Dept (compulsory) + optional own projects via workspace modules.
           </p>
         </div>
         <a class="btn btn-primary" href="./individual-scoped-dashboard.html">Open Individual Scoped &rarr;</a>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:var(--primary-border);">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="pill pill-green">Superadmin Console</span>
-            <span class="code-chip">Platform Admin</span>
-          </div>
-          <h3 class="card-title">0. Superadmin Dashboard</h3>
-          <p class="page-subtitle">
-            Workspaces list with <strong>Invite User for Impact Dashboard</strong> (always View-only) + single <strong>Updates &amp; Progress</strong> sidebar menu to upload reports, documents, photos, and logs.
-          </p>
-        </div>
-        <a class="btn btn-primary" href="./superadmin-dashboard.html">Open Superadmin Dashboard &rarr;</a>
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
@@ -169,63 +126,47 @@
             <span class="pill pill-amber">dashboard_type: impact</span>
             <span class="code-chip">Partner / Donor</span>
           </div>
-          <h3 class="card-title">3. Impact / Donor Dashboard</h3>
+          <h3 class="card-title">4. Impact / Donor Dashboard</h3>
           <p class="page-subtitle">
-            View-only partner shell invited by Superadmin. Shows overall workspace analytics (projects, assessments, scorecards, adaptation plans) + Superadmin reports, photos, and progress logs.
+            Invited by <strong>Superadmin only</strong> (no navbar menus, always View-only). Shows overall workspace analytics (projects, assessments, scorecards, adaptation plans) + Superadmin reports, photos &amp; logs.
           </p>
         </div>
         <a class="btn btn-primary" href="./impact-dashboard.html">Open Impact Dashboard &rarr;</a>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:var(--primary-border);">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="pill pill-green">Superadmin Console</span>
-            <span class="code-chip">Platform Admin</span>
-          </div>
-          <h3 class="card-title">0. Superadmin Dashboard</h3>
-          <p class="page-subtitle">
-            Workspaces list with <strong>Invite User for Impact Dashboard</strong> (always View-only) + single <strong>Updates &amp; Progress</strong> sidebar menu to upload reports, documents, photos, and logs.
-          </p>
-        </div>
-        <a class="btn btn-primary" href="./superadmin-dashboard.html">Open Superadmin Dashboard &rarr;</a>
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="pill pill-neutral">dashboard_type: view_analytics</span>
-            <span class="code-chip">Ward 4 Analyst</span>
+            <span class="code-chip">Root-Only</span>
           </div>
-          <h3 class="card-title">4. Analytics-Only Dashboard</h3>
+          <h3 class="card-title">5. Analytics-Only Dashboard</h3>
           <p class="page-subtitle">
-            Read-only BI &amp; chart shell scoped to <span class="code-chip">ward_no = 4</span> (Bir Hospital &amp; Trauma Center only). Pillar comparisons, distributions, and CSV/PDF export.
+            Invited by <strong>Workspace Root (1) only</strong> (no navbar menus, always Read-only). Scoped to Entire Workspace or Selected Project(s) — no modules or row-level scoping.
           </p>
         </div>
         <a class="btn btn-primary" href="./analytics-dashboard.html">Open Analytics Dashboard &rarr;</a>
       </div>
 
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px; border-color: var(--primary-border);">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:var(--primary-border);">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="pill pill-green">Interactive Configurator</span>
             <span class="code-chip">/settings/workspace/members</span>
           </div>
-          <h3 class="card-title">5. Unified Members + Row-Scope Invite Modal</h3>
+          <h3 class="card-title">6. Invite Member &amp; Multi-Case Scenarios</h3>
           <p class="page-subtitle">
-            Interactive prototype of how User B invites User C (Bir Hospital) or a Donor: pick <strong>Dashboard Type</strong>, pick <strong>Access Scope</strong>, toggle <strong>Full Project Data vs. Scoped Data (View-only)</strong>, choose <strong>Filter Column</strong> &amp; <strong>Allowed Values</strong> from DB, and see the live generated <span class="code-chip">WPMPMTU</span> + <span class="code-chip">WorkspaceUserDataScope</span> payload.
+            Interactive Invite modal + Multi-Case Scenario Plotter showing Root vs. Sub-node vs. Individual Scoped delegation rules and live <span class="code-chip">WPMPMTU</span> + <span class="code-chip">WorkspaceUserDataScope</span> payloads.
           </p>
         </div>
-        <div>
-          <a class="btn btn-primary" href="./invite-row-scope.html">Open Interactive Invite Flow &rarr;</a>
-        </div>
+        <a class="btn btn-primary" href="./invite-row-scope.html">Open Invite &amp; Scenarios &rarr;</a>
       </div>
     </div>
 
     <!-- Matrix Table -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">How Dashboard Type, WPMPMTU &amp; Row Scope Combine</h2>
+        <h2 class="card-title">4 Dashboard Types — Summary Matrix</h2>
       </div>
       <div class="table-wrap">
         <table>
@@ -233,22 +174,17 @@
             <tr>
               <th>Dashboard Type</th>
               <th>UI Shell &amp; Homepage</th>
+              <th>Who Can Invite</th>
               <th>Allow Subtree</th>
-              <th>WPMPMTU Access</th>
+              <th>Access Scope Allowed</th>
               <th>Row Scope Support</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Default</strong> (<span class="code-chip">default</span>)</td>
-              <td>Standard DASTAA workspace &amp; full module navigation</td>
-              <td>Optional (Yes / No)</td>
-              <td>Module-only, Project-only, or Both (full granular)</td>
-              <td>Not shown</td>
-            </tr>
-            <tr>
-              <td><strong>Custom</strong> (<span class="code-chip">custom</span>)</td>
-              <td>Same interface &amp; navbar as Default, with Dashboard Builder homepage</td>
+              <td>Full DASTAA navbar; user chooses <strong>DASTAA Default Homepage</strong> or <strong>Custom Dashboard (Builder)</strong></td>
+              <td>Root (<span class="code-chip">1</span>) or any <span class="code-chip">default</span> node with <span class="code-chip">allow_subtree=true</span></td>
               <td>Optional (Yes / No)</td>
               <td>Module-only, Project-only, or Both (full granular)</td>
               <td>Not shown</td>
@@ -256,23 +192,26 @@
             <tr>
               <td><strong>Individual Scoped</strong> (<span class="code-chip">individual_scoped</span>)</td>
               <td>Dedicated single-facility portal (live scoped scorecard, data row, own projects)</td>
+              <td>Root (<span class="code-chip">1</span>), <span class="code-chip">default</span>, or <span class="code-chip">individual_scoped</span> (with <span class="code-chip">allow_subtree=true</span>)</td>
               <td>Optional (Yes / No)</td>
               <td><strong>Scoped Data Only</strong> or <strong>Scoped Data + Modules</strong> (no Project-level / Module+Project)</td>
               <td><strong>Compulsory</strong> (View-only live rows); Modules optional</td>
             </tr>
             <tr>
-              <td><strong>Impact / Donor</strong> (<span class="code-chip">impact</span>)</td>
-              <td>No navbar menus · Workspace analytics + Superadmin reports, photos &amp; logs</td>
-              <td>Always Disabled</td>
-              <td>Invited by <strong>Superadmin only</strong> (always View-only)</td>
-              <td>Workspace-wide</td>
-            </tr>
-            <tr>
               <td><strong>Analytics-Only</strong> (<span class="code-chip">view_analytics</span>)</td>
               <td>No navbar menus · BI charts, pillar breakdowns, filters &amp; exports</td>
+              <td><strong>Workspace Root (<span class="code-chip">path: 1</span>) only</strong></td>
               <td>Always Disabled</td>
-              <td>Invited by <strong>Workspace Root (1) only</strong> · Entire Workspace or Selected Project(s) (no modules)</td>
-              <td>No row-level scope</td>
+              <td>Entire Workspace or Selected Project(s) Only (Read-Only, no modules)</td>
+              <td>Not shown</td>
+            </tr>
+            <tr>
+              <td><strong>Impact / Donor</strong> (<span class="code-chip">impact</span>)</td>
+              <td>No navbar menus · Workspace analytics + Superadmin reports, photos &amp; logs</td>
+              <td><strong>Superadmin only</strong> (from Workspaces list)</td>
+              <td>Always Disabled</td>
+              <td>Always View-Only (workspace analytics &amp; Superadmin updates)</td>
+              <td>Workspace-wide</td>
             </tr>
           </tbody>
         </table>

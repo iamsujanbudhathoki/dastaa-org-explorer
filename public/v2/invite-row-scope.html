@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unified Members &amp; Row-Scope Invite Flow — DASTAA V2.0</title>
+  <title>Unified Members, Row-Scope &amp; Multi-Case Scenarios — DASTAA V2.0</title>
   <link rel="stylesheet" href="../shared.css" />
   <style>
     .dash-card {
@@ -40,257 +40,463 @@
       font-size: 13px;
     }
     .check-row:hover { background: var(--surface-subtle); }
+
+    /* Multi-Case Scenario Plotter Styles */
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scenario-btn:hover { background: var(--surface-subtle); }
+    .scenario-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .tree-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      padding: 18px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .tree-node {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 16px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-xs);
+    }
+    .tree-node.highlight {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(32, 134, 97, 0.12);
+    }
+    .tree-connector {
+      width: 2px;
+      height: 22px;
+      background: var(--border-strong);
+    }
+    .tree-children {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>Interactive Invite Member + Row-Scope Configurator (/settings/workspace/members)</span>
+      <span>Invite Member, Row-Scope &amp; Multi-Case Delegation Plotter</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">Overview Hub</a>
       <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
-      <a class="proto-link" href="./default-dashboard.html">Default</a>
-      <a class="proto-link" href="./custom-dashboard.html">Custom</a>
+      <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
       <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
       <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
       <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
-      <a class="proto-link active" href="./invite-row-scope.html">Invite &amp; Row-Scope</a>
+      <a class="proto-link active" href="./invite-row-scope.html">Invite &amp; Scenarios</a>
     </div>
   </div>
 
   <main class="container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Invite Member — Interactive Access &amp; Scope Configurator</h1>
-        <p class="page-subtitle">Switch <strong>Inviter</strong> and <strong>Dashboard Type</strong> to see each dashboard's exact access controls. (<strong>Impact / Donor</strong> users are invited from <a href="./superadmin-dashboard.html" style="color:var(--primary);font-weight:600;">Superadmin</a>.)</p>
+        <h1 class="page-title">Invite Member &amp; Multi-Case Delegation Scenarios</h1>
+        <p class="page-subtitle">Test live invite rules across the <strong>4 Dashboard Types</strong> or plot multi-level delegation scenarios across the workspace hierarchy.</p>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" type="button" id="btnInviterRoot" onclick="setInviter('root')">Inviter: Root User (path: 1)</button>
-        <button class="tab-btn" type="button" id="btnInviterChild" onclick="setInviter('child')">Inviter: Health Dept (path: 1.1)</button>
+        <button class="tab-btn active" type="button" id="topTabConfig" onclick="switchTopTab('config')">Interactive Invite Configurator</button>
+        <button class="tab-btn" type="button" id="topTabScenarios" onclick="switchTopTab('scenarios')">Multi-Case Scenario Plotter</button>
       </div>
     </div>
 
-    <div class="grid-main-side">
-      <!-- Left: Interactive Invite Form -->
-      <div class="card" style="padding:0;overflow:hidden;">
-        <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-          <strong>Invite Member</strong>
-          <span id="parentPill" class="pill pill-green">Parent: Kathmandu Metro (Root · 1)</span>
+    <!-- ========================================================= -->
+    <!-- TOP TAB 1: INTERACTIVE INVITE CONFIGURATOR                -->
+    <!-- ========================================================= -->
+    <section id="panel-config">
+      <div class="scope-banner" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="color:var(--ink-strong);">Simulate Inviter Context:</strong>
+          <select id="selInviterProfile" class="select" style="width:auto;" onchange="applyInviterProfile()">
+            <option value="root_default">Root User · Kathmandu Metro (path: 1 · Default Dashboard)</option>
+            <option value="child_default">Sub-node · Health Dept (path: 1.1 · Default Dashboard)</option>
+            <option value="child_individual">Sub-node · Ward 4 Health (path: 1.1.1 · Individual Scoped)</option>
+          </select>
         </div>
+        <span id="inviterRuleBadge" class="pill pill-green">Can assign: Default, Individual Scoped, Analytics-Only</span>
+      </div>
 
-        <div style="padding:20px 22px;display:flex;flex-direction:column;gap:18px;">
-          <!-- Identity -->
-          <div class="grid-3">
-            <div>
-              <label class="field-label">Name *</label>
-              <input id="inpName" class="input" value="Bir Hospital" oninput="renderPreview()" />
-            </div>
-            <div>
-              <label class="field-label">Sub-label</label>
-              <input id="inpSub" class="input" value="Ward 4 Referral Hospital" oninput="renderPreview()" />
-            </div>
-            <div>
-              <label class="field-label">Email *</label>
-              <input id="inpEmail" class="input" value="admin@birhospital.gov.np" oninput="renderPreview()" />
-            </div>
+      <div class="grid-main-side">
+        <!-- Left: Interactive Invite Form -->
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <strong>Invite Member</strong>
+            <span id="parentPill" class="pill pill-green">Parent: Kathmandu Metro (Root · 1)</span>
           </div>
 
-          <!-- Step 1: Dashboard Type -->
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-wrap:wrap;gap:6px;">
-              <label class="field-label" style="margin:0;">Dashboard Type (UI Shell)</label>
-              <span id="analyticsHint" class="stat-meta" style="margin:0;">Analytics-Only visible because inviter is Workspace Root (1)</span>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;" id="dashGrid">
-              <div class="dash-card" data-type="default" onclick="selectDash('default')">
-                <strong style="font-size:13px;">Default</strong>
-                <div class="stat-meta">Standard DASTAA workspace</div>
-              </div>
-              <div class="dash-card" data-type="custom" onclick="selectDash('custom')">
-                <strong style="font-size:13px;">Custom</strong>
-                <div class="stat-meta">Default UI + Builder homepage</div>
-              </div>
-              <div class="dash-card selected" data-type="individual_scoped" onclick="selectDash('individual_scoped')">
-                <strong style="font-size:13px;">Individual Scoped</strong>
-                <div class="stat-meta">Scoped Data + Module-only</div>
-              </div>
-              <div class="dash-card" id="cardAnalytics" data-type="view_analytics" onclick="selectDash('view_analytics')">
-                <strong style="font-size:13px;">Analytics-Only</strong>
-                <div class="stat-meta">Root-only · Read-only BI</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Allow Subtree -->
-          <div id="subtreeBox" class="muted-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-              <input id="chkSubtree" type="checkbox" onchange="renderPreview()" />
-              <span>
-                <strong style="font-size:13px;">Allow subtree</strong>
-                <span class="stat-meta" style="display:block;margin:0;">Can invite and manage sub-members under this node.</span>
-              </span>
-            </label>
-            <span id="subtreeNote" class="pill pill-neutral" style="display:none;">Disabled for Analytics-Only</span>
-          </div>
-
-          <!-- BLOCK A: INDIVIDUAL SCOPED DASHBOARD (SCOPED DATA COMPULSORY + OPTIONAL MODULES) -->
-          <div id="individualScopedBlock">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-              <label class="field-label" style="margin:0;">Individual Scoped Access</label>
-              <div class="tabs">
-                <button class="tab-btn" type="button" id="btnIndScopedOnly" onclick="setIndividualMode('scoped_only')">Scoped Data Only</button>
-                <button class="tab-btn active" type="button" id="btnIndScopedModules" onclick="setIndividualMode('scoped_plus_modules')">Scoped Data + Modules</button>
-              </div>
-            </div>
-
-            <!-- Compulsory Scoped Data Panel (Always Shown for Individual Scoped Dashboard) -->
-            <div id="indScopedPanel" class="muted-box" style="border-color:var(--primary-border);background:#f9fcfb;margin-bottom:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
-                <strong style="font-size:12px;color:var(--primary);">Live Row-Level Scoped Data <span style="color:var(--danger);">*</span> (Compulsory)</strong>
-                <span class="pill pill-amber" style="font-size:11px;">Always View-Only · Auto-Updates on Re-run</span>
-              </div>
-
-              <div class="grid-3" style="margin-bottom:10px;">
-                <div>
-                  <label class="field-label">Shared Project *</label>
-                  <select id="selIndProject" class="select" onchange="renderPreview()">
-                    <option value="Municipality Hospital Risk 2026">Municipality Hospital Risk 2026</option>
-                    <option value="Monsoon Flood Preparedness">Monsoon Flood Preparedness</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label">Dataset / Assessment *</label>
-                  <select id="selDataset" class="select" onchange="renderPreview()">
-                    <option value="Hospitals_Survey.xlsx">Hospitals_Survey.xlsx (50 rows)</option>
-                    <option value="Monsoon_Health_Posts.xlsx">Monsoon_Health_Posts.xlsx (18 rows)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label">Filter Column (From DB) *</label>
-                  <select id="selColumn" class="select" onchange="updateValueOptions()">
-                    <option value="facility_name">facility_name</option>
-                    <option value="ward_no">ward_no</option>
-                  </select>
-                </div>
-              </div>
-
+          <div style="padding:20px 22px;display:flex;flex-direction:column;gap:18px;">
+            <!-- Identity -->
+            <div class="grid-3">
               <div>
-                <label class="field-label">Allowed Values (Distinct Values From DB) *</label>
-                <div id="valuesContainer" class="grid-3"></div>
+                <label class="field-label">Name *</label>
+                <input id="inpName" class="input" value="Bir Hospital" oninput="renderPreview()" />
+              </div>
+              <div>
+                <label class="field-label">Sub-label</label>
+                <input id="inpSub" class="input" value="Ward 4 Referral Hospital" oninput="renderPreview()" />
+              </div>
+              <div>
+                <label class="field-label">Email *</label>
+                <input id="inpEmail" class="input" value="admin@birhospital.gov.np" oninput="renderPreview()" />
               </div>
             </div>
 
-            <!-- Optional Module-Level Panel (Shown only in "Scoped Data + Modules") -->
-            <div id="indModulesPanel" class="muted-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                <strong style="font-size:12px;">Module-Level Permissions (Optional — For Own Projects Only)</strong>
-                <span class="pill pill-neutral" style="font-size:11px;">Project-level &amp; Module+Project disabled here</span>
+            <!-- Step 1: Dashboard Type (3 Workspace Types; Impact is Superadmin-Only) -->
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-wrap:wrap;gap:6px;">
+                <label class="field-label" style="margin:0;">Dashboard Type (UI Shell)</label>
+                <span id="dashRuleHint" class="stat-meta" style="margin:0;">Analytics-Only is strictly Root-only (path: 1); Impact is Superadmin-only.</span>
               </div>
-              <div class="grid-3">
-                <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
-                <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
-                <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;" id="dashGrid">
+                <div class="dash-card" id="cardDefault" data-type="default" onclick="selectDash('default')">
+                  <strong style="font-size:13px;">Default Dashboard</strong>
+                  <div class="stat-meta">Full DASTAA UI (user can personalize homepage with Builder)</div>
+                </div>
+                <div class="dash-card selected" id="cardIndividual" data-type="individual_scoped" onclick="selectDash('individual_scoped')">
+                  <strong style="font-size:13px;">Individual Scoped</strong>
+                  <div class="stat-meta">Compulsory Scoped Data + optional Modules</div>
+                </div>
+                <div class="dash-card" id="cardAnalytics" data-type="view_analytics" onclick="selectDash('view_analytics')">
+                  <strong style="font-size:13px;">Analytics-Only</strong>
+                  <div class="stat-meta">Root-only · Read-only BI (no navbar menus)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Allow Subtree -->
+            <div id="subtreeBox" class="muted-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input id="chkSubtree" type="checkbox" onchange="renderPreview()" />
+                <span>
+                  <strong style="font-size:13px;">Allow subtree</strong>
+                  <span class="stat-meta" style="display:block;margin:0;">Can invite and manage sub-members under this node.</span>
+                </span>
+              </label>
+              <span id="subtreeNote" class="pill pill-neutral" style="display:none;">Disabled for Analytics-Only</span>
+            </div>
+
+            <!-- BLOCK A: INDIVIDUAL SCOPED DASHBOARD -->
+            <div id="individualScopedBlock">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                <label class="field-label" style="margin:0;">Individual Scoped Access</label>
+                <div class="tabs">
+                  <button class="tab-btn" type="button" id="btnIndScopedOnly" onclick="setIndividualMode('scoped_only')">Scoped Data Only</button>
+                  <button class="tab-btn active" type="button" id="btnIndScopedModules" onclick="setIndividualMode('scoped_plus_modules')">Scoped Data + Modules</button>
+                </div>
+              </div>
+
+              <div id="indScopedPanel" class="muted-box" style="border-color:var(--primary-border);background:#f9fcfb;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+                  <strong style="font-size:12px;color:var(--primary);">Live Row-Level Scoped Data <span style="color:var(--danger);">*</span> (Compulsory)</strong>
+                  <span class="pill pill-amber" style="font-size:11px;">Always View-Only · Auto-Updates on Re-run</span>
+                </div>
+
+                <div class="grid-3" style="margin-bottom:10px;">
+                  <div>
+                    <label class="field-label">Shared Project *</label>
+                    <select id="selIndProject" class="select" onchange="renderPreview()">
+                      <option value="Municipality Hospital Risk 2026">Municipality Hospital Risk 2026</option>
+                      <option value="Monsoon Flood Preparedness">Monsoon Flood Preparedness</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Dataset / Assessment *</label>
+                    <select id="selDataset" class="select" onchange="renderPreview()">
+                      <option value="Hospitals_Survey.xlsx">Hospitals_Survey.xlsx (50 rows)</option>
+                      <option value="Monsoon_Health_Posts.xlsx">Monsoon_Health_Posts.xlsx (18 rows)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Filter Column (From DB) *</label>
+                    <select id="selColumn" class="select" onchange="updateValueOptions()">
+                      <option value="facility_name">facility_name</option>
+                      <option value="ward_no">ward_no</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">Allowed Values (Distinct Values From DB) *</label>
+                  <div id="valuesContainer" class="grid-3"></div>
+                </div>
+              </div>
+
+              <div id="indModulesPanel" class="muted-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <strong style="font-size:12px;">Module-Level Permissions (Optional — For Own Projects Only)</strong>
+                  <span class="pill pill-neutral" style="font-size:11px;">Project-level &amp; Module+Project disabled here</span>
+                </div>
+                <div class="grid-3">
+                  <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                  <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                  <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
+                  <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
+                  <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCK B: ANALYTICS-ONLY ACCESS SCOPE (ROOT-ONLY) -->
+            <div id="analyticsScopeBlock" style="display:none;">
+              <label class="field-label">Analytics Access Scope (Read-Only · Root-Only)</label>
+              <div class="tabs" style="margin-bottom:12px;">
+                <button class="tab-btn active" type="button" id="btnAnaWorkspace" onclick="setAnalyticsScope('entire_workspace')">Entire Workspace</button>
+                <button class="tab-btn" type="button" id="btnAnaProjects" onclick="setAnalyticsScope('selected_projects')">Selected Project(s) Only</button>
+              </div>
+
+              <div id="anaEntireNote" class="muted-box" style="font-size:13px;">
+                Read-only analytics across <strong>all projects</strong> in this workspace. No module selection or row-level scoping.
+              </div>
+
+              <div id="anaProjectsBox" class="muted-box" style="display:none;">
+                <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Select Project(s) for Read-Only Analytics</div>
+                <div class="grid-2">
+                  <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+                    <input type="checkbox" class="ana-proj-chk" value="Municipality Hospital Risk 2026" checked onchange="renderPreview()" />
+                    <span>Municipality Hospital Risk 2026</span>
+                  </label>
+                  <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+                    <input type="checkbox" class="ana-proj-chk" value="Monsoon Flood Preparedness" onchange="renderPreview()" />
+                    <span>Monsoon Flood Preparedness</span>
+                  </label>
+                  <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+                    <input type="checkbox" class="ana-proj-chk" value="School Safety MCVRA 2026" onchange="renderPreview()" />
+                    <span>School Safety MCVRA 2026</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCK C: DEFAULT DASHBOARD ACCESS SCOPE -->
+            <div id="standardScopeBlock" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                <label class="field-label" style="margin:0;">Access Scope (WPMPMTU)</label>
+                <div class="tabs" id="scopeTabs">
+                  <button class="tab-btn" type="button" data-scope="module_only" onclick="selectScope('module_only')">Module-level Only</button>
+                  <button class="tab-btn" type="button" data-scope="project_only" onclick="selectScope('project_only')">Project-level Only</button>
+                  <button class="tab-btn active" type="button" data-scope="both" onclick="selectScope('both')">Module + Project</button>
+                </div>
+              </div>
+
+              <div id="moduleSection" class="muted-box" style="margin-bottom:12px;">
+                <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Workspace Modules (Assigning Dashboard Builder lets user personalize their own homepage)</div>
+                <div class="grid-3">
+                  <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                  <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
+                  <label class="check-row"><input type="checkbox" class="mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
+                  <label class="check-row"><input type="checkbox" class="mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
+                  <label class="check-row"><input type="checkbox" class="mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
+                  <label class="check-row"><input type="checkbox" class="mod-chk" value="dashboard-builder" checked onchange="renderPreview()" /> Dashboard Builder</label>
+                </div>
+              </div>
+
+              <div id="projectSection" class="card" style="padding:14px;">
+                <strong style="font-size:13px;display:block;margin-bottom:8px;">Project: Municipality Hospital Risk 2026 (Granular Permissions)</strong>
+                <div class="grid-3">
+                  <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:view" checked onchange="renderPreview()" /> assessment:view</label>
+                  <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:edit" checked onchange="renderPreview()" /> assessment:edit</label>
+                  <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:view" checked onchange="renderPreview()" /> scorecard:view</label>
+                  <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:edit" onchange="renderPreview()" /> scorecard:edit</label>
+                  <label class="check-row"><input type="checkbox" class="std-perm" value="data:view" checked onchange="renderPreview()" /> data:view</label>
+                  <label class="check-row"><input type="checkbox" class="std-perm" value="data:export" checked onchange="renderPreview()" /> data:export</label>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- BLOCK B: ANALYTICS-ONLY ACCESS SCOPE (ROOT ONLY, NO MODULES, NO ROW SCOPE) -->
-          <div id="analyticsScopeBlock" style="display:none;">
-            <label class="field-label">Analytics Access Scope (Read-Only)</label>
-            <div class="tabs" style="margin-bottom:12px;">
-              <button class="tab-btn active" type="button" id="btnAnaWorkspace" onclick="setAnalyticsScope('entire_workspace')">Entire Workspace</button>
-              <button class="tab-btn" type="button" id="btnAnaProjects" onclick="setAnalyticsScope('selected_projects')">Selected Project(s) Only</button>
-            </div>
-
-            <div id="anaEntireNote" class="muted-box" style="font-size:13px;">
-              Read-only analytics across <strong>all projects</strong> in <strong>Kathmandu Metro</strong>. No module selection or row-level scoping.
-            </div>
-
-            <div id="anaProjectsBox" class="muted-box" style="display:none;">
-              <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Select Project(s) for Read-Only Analytics</div>
-              <div class="grid-2">
-                <label class="check-row" style="background:#fff;border:1px solid var(--border);">
-                  <input type="checkbox" class="ana-proj-chk" value="Municipality Hospital Risk 2026" checked onchange="renderPreview()" />
-                  <span>Municipality Hospital Risk 2026</span>
-                </label>
-                <label class="check-row" style="background:#fff;border:1px solid var(--border);">
-                  <input type="checkbox" class="ana-proj-chk" value="Monsoon Flood Preparedness" onchange="renderPreview()" />
-                  <span>Monsoon Flood Preparedness</span>
-                </label>
-                <label class="check-row" style="background:#fff;border:1px solid var(--border);">
-                  <input type="checkbox" class="ana-proj-chk" value="School Safety MCVRA 2026" onchange="renderPreview()" />
-                  <span>School Safety MCVRA 2026</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- BLOCK C: STANDARD ACCESS SCOPE (DEFAULT & CUSTOM ONLY — NO ROW-SCOPED DATA TAB) -->
-          <div id="standardScopeBlock" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-              <label class="field-label" style="margin:0;">Access Scope (WPMPMTU)</label>
-              <div class="tabs" id="scopeTabs">
-                <button class="tab-btn" type="button" data-scope="module_only" onclick="selectScope('module_only')">Module-level Only</button>
-                <button class="tab-btn" type="button" data-scope="project_only" onclick="selectScope('project_only')">Project-level Only</button>
-                <button class="tab-btn active" type="button" data-scope="both" onclick="selectScope('both')">Module + Project</button>
-              </div>
-            </div>
-
-            <div id="moduleSection" class="muted-box" style="margin-bottom:12px;">
-              <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Workspace Modules</div>
-              <div class="grid-3">
-                <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                <label class="check-row"><input type="checkbox" class="mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
-                <label class="check-row"><input type="checkbox" class="mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
-                <label class="check-row"><input type="checkbox" class="mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
-              </div>
-            </div>
-
-            <div id="projectSection" class="card" style="padding:14px;">
-              <strong style="font-size:13px;display:block;margin-bottom:8px;">Project: Municipality Hospital Risk 2026 (Granular Permissions)</strong>
-              <div class="grid-3">
-                <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:view" checked onchange="renderPreview()" /> assessment:view</label>
-                <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:edit" checked onchange="renderPreview()" /> assessment:edit</label>
-                <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:view" checked onchange="renderPreview()" /> scorecard:view</label>
-                <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:edit" onchange="renderPreview()" /> scorecard:edit</label>
-                <label class="check-row"><input type="checkbox" class="std-perm" value="data:view" checked onchange="renderPreview()" /> data:view</label>
-                <label class="check-row"><input type="checkbox" class="std-perm" value="data:export" checked onchange="renderPreview()" /> data:export</label>
-              </div>
+          <div style="padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span id="footerSummary" style="font-size:12px;font-weight:600;color:var(--ink-secondary);"></span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline" type="button">Cancel</button>
+              <button class="btn btn-primary" type="button" onclick="alert('Invitation payload ready — see Live Backend Payload preview on the right!')">Invite Member</button>
             </div>
           </div>
         </div>
 
-        <!-- Sticky Footer -->
-        <div style="padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <span id="footerSummary" style="font-size:12px;font-weight:600;color:var(--ink-secondary);"></span>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-outline" type="button">Cancel</button>
-            <button class="btn btn-primary" type="button" onclick="alert('Invitation payload ready — see Live Backend Payload preview on the right!')">Invite Member</button>
+        <!-- Right: Live DB / API Payload Preview -->
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <h2 class="card-title">Live Backend Payload Preview</h2>
+            <span class="pill pill-green">DB Source of Truth</span>
           </div>
+          <p class="page-subtitle" style="margin:0;">
+            Exact V2.0 records created in <span class="code-chip">WorkspaceUser</span>, <span class="code-chip">WPMPMTU</span>, and <span class="code-chip">WorkspaceUserDataScope</span>:
+          </p>
+          <pre id="payloadPreview" class="payload-pre"></pre>
         </div>
       </div>
+    </section>
 
-      <!-- Right: Live DB / API Payload Preview -->
-      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="card-header" style="margin-bottom:0;">
-          <h2 class="card-title">Live Backend Payload Preview</h2>
-          <span class="pill pill-green">DB Source of Truth</span>
+    <!-- ========================================================= -->
+    <!-- TOP TAB 2: MULTI-CASE SCENARIO PLOTTER                    -->
+    <!-- ========================================================= -->
+    <section id="panel-scenarios" style="display:none;">
+      <div class="grid-main-side" style="grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.85fr);">
+        <!-- Left: Scenario Selector -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Delegation Scenarios</h2>
+            <span class="pill pill-blue">5 Cases</span>
+          </div>
+          <div class="scenario-list" id="scenarioList">
+            <button class="scenario-btn active" type="button" onclick="plotScenario('root_full', this)">
+              <strong style="font-size:13px;display:block;">Case 1 · Municipality Root (path: 1)</strong>
+              <span class="stat-meta">Only Root can assign Analytics-Only, plus Default &amp; Individual Scoped</span>
+            </button>
+            <button class="scenario-btn" type="button" onclick="plotScenario('default_homepage', this)">
+              <strong style="font-size:13px;display:block;">Case 2 · Default User Personalizes Own Homepage</strong>
+              <span class="stat-meta">Health Dept switches between DASTAA Default Homepage &amp; Custom Dashboard (Builder)</span>
+            </button>
+            <button class="scenario-btn" type="button" onclick="plotScenario('health_default_bir', this)">
+              <strong style="font-size:13px;display:block;">Case 3 · Health Dept (1.1) &rarr; Bir Hospital (Individual Scoped)</strong>
+              <span class="stat-meta">Analytics-Only hidden · Grants compulsory Scoped Data + optional Modules</span>
+            </button>
+            <button class="scenario-btn" type="button" onclick="plotScenario('bir_narrowing', this)">
+              <strong style="font-size:13px;display:block;">Case 4 · Individual Scoped &rarr; Sub-unit Narrowing</strong>
+              <span class="stat-meta">Monotonic narrowing: child stays Individual Scoped with subset of rows</span>
+            </button>
+            <button class="scenario-btn" type="button" onclick="plotScenario('superadmin_impact', this)">
+              <strong style="font-size:13px;display:block;">Case 5 · Superadmin &rarr; Donor Impact Dashboard</strong>
+              <span class="stat-meta">Exclusive to Superadmin · Always View-Only, no navbar menus, allow_subtree=false</span>
+            </button>
+          </div>
         </div>
-        <p class="page-subtitle" style="margin:0;">
-          Exact V2.0 records created in <span class="code-chip">WorkspaceUser</span>, <span class="code-chip">WPMPMTU</span>, and <span class="code-chip">WorkspaceUserDataScope</span>:
-        </p>
-        <pre id="payloadPreview" class="payload-pre"></pre>
+
+        <!-- Right: Plotted Scenario Visual Tree + Rules -->
+        <div class="card" id="scenarioCanvas"></div>
       </div>
-    </div>
+
+      <!-- Delegation Matrix Summary -->
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <h2 class="card-title">4 Dashboard Types — Delegation &amp; Personalization Matrix</h2>
+          <span class="pill pill-green">Enforced in Backend &amp; UI</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Inviter Role / Dashboard Type</th>
+                <th>Allowed Child Dashboard Types</th>
+                <th>Blocked / Hidden Dashboard Types</th>
+                <th>Key Constraint</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Superadmin</strong> (Platform)</td>
+                <td><span class="pill pill-amber">Impact / Donor</span> (on Workspaces list)</td>
+                <td>Workspace invites happen inside the workspace</td>
+                <td>Always View-only, no navbar menus, <span class="code-chip">allow_subtree = false</span></td>
+              </tr>
+              <tr>
+                <td><strong>Workspace Root</strong> (<span class="code-chip">path: 1</span> · Default)</td>
+                <td>
+                  <span class="pill pill-green">Default</span>
+                  <span class="pill pill-blue">Individual Scoped</span>
+                  <span class="pill pill-neutral">Analytics-Only</span>
+                </td>
+                <td><span class="pill pill-red">Impact / Donor</span></td>
+                <td><strong>Root-only</strong> authority for Analytics-Only</td>
+              </tr>
+              <tr>
+                <td><strong>Sub-node with Default</strong> (<span class="code-chip">1.1</span> · Default)</td>
+                <td>
+                  <span class="pill pill-green">Default</span>
+                  <span class="pill pill-blue">Individual Scoped</span>
+                </td>
+                <td>
+                  <span class="pill pill-red">Analytics-Only</span>
+                  <span class="pill pill-red">Impact / Donor</span>
+                </td>
+                <td>User owning Default dashboard personalizes their own homepage (Default vs. Builder)</td>
+              </tr>
+              <tr>
+                <td><strong>Sub-node with Individual Scoped</strong> (<span class="code-chip">1.1.1</span>)</td>
+                <td><span class="pill pill-blue">Individual Scoped</span></td>
+                <td>
+                  <span class="pill pill-red">Default</span>
+                  <span class="pill pill-red">Analytics-Only</span>
+                  <span class="pill pill-red">Impact / Donor</span>
+                </td>
+                <td>Monotonic row-scope narrowing only (requires <span class="code-chip">allow_subtree = true</span>)</td>
+              </tr>
+              <tr>
+                <td><strong>Analytics-Only / Impact</strong></td>
+                <td><span class="pill pill-neutral">None</span></td>
+                <td>All</td>
+                <td><span class="code-chip">allow_subtree</span> is always <span class="code-chip">false</span>; no navbar menus</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
-    let inviterMode = 'root';
+    function switchTopTab(tab) {
+      document.getElementById('topTabConfig').classList.toggle('active', tab === 'config');
+      document.getElementById('topTabScenarios').classList.toggle('active', tab === 'scenarios');
+      document.getElementById('panel-config').style.display = tab === 'config' ? 'block' : 'none';
+      document.getElementById('panel-scenarios').style.display = tab === 'scenarios' ? 'block' : 'none';
+    }
+
+    const INVITER_PROFILES = {
+      root_default: {
+        parentLabel: 'Parent: Kathmandu Metro (Root · 1 · Default)',
+        parentPath: '1',
+        assignedPath: '1.3',
+        allowedTypes: ['default', 'individual_scoped', 'view_analytics'],
+        badge: 'Can assign: Default, Individual Scoped, Analytics-Only',
+        hint: 'Workspace Root (1) can assign Default, Individual Scoped, and Analytics-Only (Root-only).'
+      },
+      child_default: {
+        parentLabel: 'Parent: Health Dept (1.1 · Default)',
+        parentPath: '1.1',
+        assignedPath: '1.1.1',
+        allowedTypes: ['default', 'individual_scoped'],
+        badge: 'Can assign: Default & Individual Scoped (Analytics-Only hidden — Root only)',
+        hint: 'Non-root nodes cannot see or assign Analytics-Only.'
+      },
+      child_individual: {
+        parentLabel: 'Parent: Ward 4 Health (1.1.1 · Individual Scoped)',
+        parentPath: '1.1.1',
+        assignedPath: '1.1.1.1',
+        allowedTypes: ['individual_scoped'],
+        badge: 'Can assign ONLY: Individual Scoped (narrowed subset)',
+        hint: 'Individual Scoped holders can only delegate Individual Scoped with a subset of their rows.'
+      }
+    };
+
+    let inviterKey = 'root_default';
     let dashType = 'individual_scoped';
     let individualMode = 'scoped_plus_modules';
     let accessScope = 'both';
@@ -301,22 +507,24 @@
       ward_no: ['Ward 4', 'Ward 5', 'Ward 10', 'Ward 14', 'Ward 16']
     };
 
-    function setInviter(mode) {
-      inviterMode = mode;
-      document.getElementById('btnInviterRoot').classList.toggle('active', mode === 'root');
-      document.getElementById('btnInviterChild').classList.toggle('active', mode === 'child');
+    function applyInviterProfile() {
+      inviterKey = document.getElementById('selInviterProfile').value;
+      const prof = INVITER_PROFILES[inviterKey];
+      document.getElementById('parentPill').textContent = prof.parentLabel;
+      document.getElementById('inviterRuleBadge').textContent = prof.badge;
+      document.getElementById('dashRuleHint').textContent = prof.hint;
 
-      const isRoot = mode === 'root';
-      document.getElementById('parentPill').textContent = isRoot
-        ? 'Parent: Kathmandu Metro (Root · 1)'
-        : 'Parent: Health Department (Sub-node · 1.1)';
-      document.getElementById('cardAnalytics').style.display = isRoot ? 'block' : 'none';
-      document.getElementById('analyticsHint').textContent = isRoot
-        ? 'Analytics-Only visible because inviter is Workspace Root (1)'
-        : 'Analytics-Only hidden — only Workspace Root (1) can invite Analytics-Only users';
+      const cardMap = {
+        default: 'cardDefault',
+        individual_scoped: 'cardIndividual',
+        view_analytics: 'cardAnalytics'
+      };
+      Object.entries(cardMap).forEach(([type, id]) => {
+        document.getElementById(id).style.display = prof.allowedTypes.includes(type) ? 'block' : 'none';
+      });
 
-      if (!isRoot && dashType === 'view_analytics') {
-        selectDash('individual_scoped');
+      if (!prof.allowedTypes.includes(dashType)) {
+        selectDash(prof.allowedTypes[0]);
       } else {
         renderPreview();
       }
@@ -389,8 +597,9 @@
     }
 
     function renderPreview() {
-      const parentPath = inviterMode === 'root' ? '1' : '1.1';
-      const assignedPath = inviterMode === 'root' ? '1.3' : '1.1.1';
+      const prof = INVITER_PROFILES[inviterKey];
+      const parentPath = prof.parentPath;
+      const assignedPath = prof.assignedPath;
 
       if (dashType === 'view_analytics') {
         const selectedProjects = Array.from(document.querySelectorAll('.ana-proj-chk:checked')).map(c => c.value);
@@ -457,7 +666,6 @@
         return;
       }
 
-      // Default or Custom Dashboard (standard WPMPMTU, no row-scoped data)
       const mods = ['core', 'data', 'map'];
       if (accessScope === 'module_only' || accessScope === 'both') {
         document.querySelectorAll('.mod-chk:checked').forEach(c => mods.push(c.value));
@@ -471,7 +679,8 @@
           label: document.getElementById('inpName').value,
           sub_label: document.getElementById('inpSub').value,
           email: document.getElementById('inpEmail').value,
-          dashboard_type: dashType,
+          dashboard_type: 'default',
+          homepage_mode: 'dastaa_default (user can personalize)',
           allow_subtree: document.getElementById('chkSubtree').checked
         },
         wpmpmtu_workspace_level: (accessScope === 'module_only' || accessScope === 'both')
@@ -483,13 +692,161 @@
         workspace_user_data_scope: []
       };
       document.getElementById('payloadPreview').textContent = JSON.stringify(payload, null, 2);
-      const parts = [`Shell: ${dashType}`];
+      const parts = ['Shell: default (user personalizable)'];
       if (payload.wpmpmtu_workspace_level) parts.push(`${mods.length} modules`);
       if (payload.wpmpmtu_project_level) parts.push(`1 project (${stdPerms.length} permissions)`);
       document.getElementById('footerSummary').textContent = parts.join(' · ');
     }
 
+    const SCENARIOS = {
+      root_full: {
+        title: 'Case 1 · Municipality Root (path: 1 · Default Dashboard)',
+        subtitle: 'Only Workspace Root can assign Analytics-Only (Root-only), plus Default and Individual Scoped dashboards.',
+        parent: { name: 'Superadmin Console', path: 'Platform', dash: 'Approves Root Modules', note: 'Seeds root workspace with paid + default modules' },
+        actor: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', subtree: 'allow_subtree: true (always)' },
+        allowed: ['Default Dashboard', 'Individual Scoped', 'Analytics-Only (Root-Only)'],
+        blocked: ['Impact / Donor Dashboard (Superadmin only)'],
+        children: [
+          { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', scope: 'Module + Project · allow_subtree: true (can personalize own homepage)', ok: true },
+          { name: 'City Risk Analyst', path: '1.2', dash: 'Analytics-Only', scope: 'Entire Workspace or Selected Project(s) · Read-Only, no navbar', ok: true },
+          { name: 'Bir Hospital (Direct)', path: '1.3', dash: 'Individual Scoped', scope: 'Scoped Data (Required) + optional Modules', ok: true }
+        ],
+        tryProfile: 'root_default'
+      },
+      default_homepage: {
+        title: 'Case 2 · Default Dashboard Owner Personalizes Homepage',
+        subtitle: 'No separate Custom Dashboard type — any Default user (with Dashboard Builder module) switches their own homepage between DASTAA Default and their Custom Dashboard.',
+        parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: 'Invites Health Dept with Default Dashboard + Dashboard Builder module' },
+        actor: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', subtree: 'homepage_mode: dastaa_default | custom_dashboard' },
+        allowed: ['Edit Own Homepage Layout', 'Default Dashboard (to children)', 'Individual Scoped (to children)'],
+        blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
+        children: [
+          { name: 'Option A: DASTAA Default Homepage', path: 'User Choice', dash: 'Standard Analytics Home', scope: 'Same navbar, KPIs, projects & recent scorecards', ok: true },
+          { name: 'Option B: My Custom Dashboard', path: 'User Choice', dash: 'Dashboard Builder Layout', scope: 'Same navbar & WPMPMTU permissions; homepage widgets built by user', ok: true }
+        ],
+        tryProfile: 'child_default',
+        tryUrl: './default-dashboard.html'
+      },
+      health_default_bir: {
+        title: 'Case 3 · Health Dept (1.1) &rarr; Bir Hospital (Individual Scoped)',
+        subtitle: 'Health Dept (sub-node with Default) cannot see Analytics-Only; invites Bir Hospital with live row-scoped View-only access (no cloning).',
+        parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: 'Sees both Health Dept & Bir Hospital projects via roll-up' },
+        actor: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', subtree: 'allow_subtree: true' },
+        allowed: ['Default Dashboard', 'Individual Scoped'],
+        blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
+        children: [
+          { name: 'Bir Hospital (Scoped Data Only)', path: '1.1.1', dash: 'Individual Scoped', scope: 'Compulsory: facility_name = Bir Hospital (View-Only)', ok: true },
+          { name: 'Patan Hospital (Scoped + Modules)', path: '1.1.2', dash: 'Individual Scoped', scope: 'facility_name = Patan Hospital + optional Assessment/Data modules', ok: true },
+          { name: 'Attempt: Analytics-Only', path: 'Blocked', dash: 'Hidden in UI · 403 in API', scope: 'Only Root (path: 1) can invite Analytics-Only users', ok: false }
+        ],
+        tryProfile: 'child_default'
+      },
+      bir_narrowing: {
+        title: 'Case 4 · Individual Scoped Monotonic Narrowing',
+        subtitle: 'If a scoped node (e.g., Ward 4 Health with 3 hospitals) has allow_subtree=true, it can only delegate Individual Scoped to a strict subset of its own allowed rows.',
+        parent: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', note: 'Scoped Ward 4 Health to ward_no = 4 (3 hospitals)' },
+        actor: { name: 'Ward 4 Health Office', path: '1.1.1', dash: 'Individual Scoped', subtree: 'allow_subtree: true' },
+        allowed: ['Individual Scoped (Subset of Ward 4 rows only)'],
+        blocked: ['Default', 'Analytics-Only', 'Any Ward 5+ rows'],
+        children: [
+          { name: 'Bir Hospital', path: '1.1.1.1', dash: 'Individual Scoped', scope: 'Narrowed to facility_name = Bir Hospital (1 row)', ok: true },
+          { name: 'Attempt: Patan Hospital (Ward 5)', path: 'Blocked', dash: '403 Forbidden', scope: 'Outside parent Ward 4 row scope', ok: false }
+        ],
+        tryProfile: 'child_individual'
+      },
+      superadmin_impact: {
+        title: 'Case 5 · Superadmin &rarr; Donor / Partner Impact Dashboard',
+        subtitle: 'Impact users are invited exclusively from Superadmin Workspaces list, receive View-Only access with no navbar menus, and view workspace KPIs + Superadmin Updates & Progress.',
+        parent: { name: 'Superadmin Console', path: 'Platform', dash: 'Workspaces + Updates & Progress', note: 'Uploads reports, documents, field photos & logs' },
+        actor: { name: 'UNDP Partner (Donor)', path: 'Impact Viewer', dash: 'Impact / Donor Dashboard', subtree: 'allow_subtree: false (locked)' },
+        allowed: ['View Workspace Analytics', 'View/Download Reports, Photos & Logs'],
+        blocked: ['Invite Any User', 'Edit/Create Projects', 'Navbar Menus'],
+        children: [
+          { name: 'Workspace KPIs', path: 'Live DB', dash: 'Read-Only', scope: 'Total Projects, Assessments, Risk Scorecards, Adaptation Plans', ok: true },
+          { name: 'Superadmin Updates Feed', path: 'Live DB', dash: 'Read-Only', scope: 'Documents, Reports, Field Photos & Progress Logs', ok: true }
+        ],
+        tryProfile: null
+      }
+    };
+
+    function plotScenario(key, btn) {
+      if (btn) {
+        document.querySelectorAll('#scenarioList .scenario-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const s = SCENARIOS[key];
+      const canvas = document.getElementById('scenarioCanvas');
+
+      const cta = s.tryUrl
+        ? `<a class="btn btn-primary btn-sm" href="${s.tryUrl}">Try Homepage Switcher &rarr;</a>`
+        : s.tryProfile
+          ? `<button class="btn btn-primary btn-sm" type="button" onclick="loadInConfigurator('${s.tryProfile}')">Test in Configurator &rarr;</button>`
+          : `<a class="btn btn-primary btn-sm" href="./superadmin-dashboard.html">Open Superadmin &rarr;</a>`;
+
+      canvas.innerHTML = `
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${s.title}</h2>
+            <p class="page-subtitle">${s.subtitle}</p>
+          </div>
+          ${cta}
+        </div>
+
+        <div class="tree-flow">
+          <div class="tree-node">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${s.parent.name}</strong>
+              <span class="code-chip">${s.parent.path}</span>
+            </div>
+            <div class="stat-meta">${s.parent.dash} · ${s.parent.note}</div>
+          </div>
+
+          <div class="tree-connector"></div>
+
+          <div class="tree-node highlight">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>Active Actor: ${s.actor.name}</strong>
+              <span class="code-chip">${s.actor.path}</span>
+            </div>
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill pill-green">${s.actor.dash}</span>
+              <span class="pill pill-neutral">${s.actor.subtree}</span>
+            </div>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:12px;">
+              <div><strong>Allowed:</strong> ${s.allowed.map(a => `<span class="pill pill-green" style="font-size:11px;margin:2px;">${a}</span>`).join('')}</div>
+              <div><strong>Blocked / Hidden:</strong> ${s.blocked.map(b => `<span class="pill pill-red" style="font-size:11px;margin:2px;">${b}</span>`).join('')}</div>
+            </div>
+          </div>
+
+          <div class="tree-connector"></div>
+
+          <div class="tree-children">
+            ${s.children.map(c => `
+              <div class="tree-node" style="max-width:none;border-color:${c.ok ? 'var(--primary-border)' : 'var(--danger-border)'};background:${c.ok ? '#ffffff' : 'var(--danger-bg)'};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong style="font-size:13px;">${c.name}</strong>
+                  <span class="code-chip">${c.path}</span>
+                </div>
+                <div style="margin-top:6px;">
+                  <span class="pill ${c.ok ? 'pill-blue' : 'pill-red'}" style="font-size:11px;">${c.dash}</span>
+                </div>
+                <div class="stat-meta" style="margin-top:6px;">${c.scope}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function loadInConfigurator(profileKey) {
+      document.getElementById('selInviterProfile').value = profileKey;
+      applyInviterProfile();
+      switchTopTab('config');
+    }
+
     updateValueOptions();
+    applyInviterProfile();
+    plotScenario('root_full');
   </script>
   <script src="../switcher.js"></script>
 </body>

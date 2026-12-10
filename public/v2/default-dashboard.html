@@ -3,24 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Default Dashboard — Health Department (User B)</title>
+  <title>Default Dashboard (With Homepage Personalization) — Health Department (User B)</title>
   <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .builder-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .builder-mode .builder-banner { display: flex; }
+    .builder-mode .widget-card { border: 2px dashed var(--primary); }
+    .widget-handle {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .builder-mode .widget-handle { display: inline-flex; }
+  </style>
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>Persona: User B · Health Department (path: 1.1)</span>
+      <span>Persona: User B · Health Department (path: 1.1 · Default Dashboard)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">Overview Hub</a>
       <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
-      <a class="proto-link active" href="./default-dashboard.html">Default</a>
-      <a class="proto-link" href="./custom-dashboard.html">Custom</a>
+      <a class="proto-link active" href="./default-dashboard.html">Default Dashboard</a>
       <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
       <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
       <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
-      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Row-Scope</a>
+      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Scenarios</a>
     </div>
   </div>
 
@@ -46,12 +71,12 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="defaultRoot" class="container">
     <div class="scope-banner">
       <div>
-        <strong style="color:var(--ink-strong);">Default Dashboard Shell</strong>
+        <strong style="color:var(--ink-strong);">Default Dashboard Shell + Personal Homepage Switcher</strong>
         <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
-          Unscoped workspace-level access to <span class="code-chip">core</span> <span class="code-chip">data</span> <span class="code-chip">map</span> <span class="code-chip">assessment</span> <span class="code-chip">weather</span> · Can invite sub-members &amp; assign row-scoped views.
+          Same workspace &amp; permissions (<span class="code-chip">WPMPMTU</span>). The user owning this dashboard can personalize their homepage between <strong>DASTAA Default</strong> and their <strong>Custom Dashboard (Dashboard Builder)</strong>.
         </span>
       </div>
       <a class="btn btn-primary btn-sm" href="./invite-row-scope.html">+ Invite Sub-member</a>
@@ -60,122 +85,262 @@
     <div class="page-header">
       <div>
         <h1 class="page-title">Health Department Workspace</h1>
-        <p class="page-subtitle">Manage municipality health facility assessments, scorecards, and subordinate hospitals.</p>
+        <p class="page-subtitle">Personalize your homepage layout or manage municipality health assessments and subordinate hospitals.</p>
       </div>
-      <div style="display:flex;gap:8px;">
-        <a class="btn btn-outline" href="./invite-row-scope.html">Manage Members (4)</a>
-        <button class="btn btn-primary" type="button">+ New Project</button>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <div class="tabs" aria-label="Homepage mode">
+          <button id="btnModeDefault" class="tab-btn active" type="button" onclick="setHomepageMode('default')">DASTAA Default Homepage</button>
+          <button id="btnModeCustom" class="tab-btn" type="button" onclick="setHomepageMode('custom')">My Custom Dashboard</button>
+        </div>
+        <button id="btnEditBuilder" class="btn btn-outline btn-sm" style="display:none;" type="button" onclick="toggleBuilderEdit()">Edit in Dashboard Builder</button>
       </div>
     </div>
 
-    <!-- KPI Strip -->
-    <div class="grid-4" style="margin-bottom:20px;">
-      <div class="card">
-        <div class="stat-label">Active Projects</div>
-        <div class="stat-value">4</div>
-        <div class="stat-meta">2 own · 2 descendant roll-up</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">Facilities Assessed</div>
-        <div class="stat-value">50</div>
-        <div class="stat-meta">Hospitals &amp; clinics in dataset</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">Subordinate Nodes</div>
-        <div class="stat-value">4</div>
-        <div class="stat-meta">Bir Hospital, Trauma Center, Ward 4...</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">Average Risk Index</div>
-        <div class="stat-value" style="color:var(--warning);">0.51</div>
-        <div class="stat-meta">Medium risk across 50 facilities</div>
-      </div>
-    </div>
-
-    <div class="grid-main-side">
-      <!-- Left: Projects & Assessments Table -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Health Risk Projects &amp; Live Assessments</h2>
-          <span class="pill pill-neutral">Includes Descendant Roll-up</span>
+    <!-- ========================================================= -->
+    <!-- HOMEPAGE MODE 1: DASTAA DEFAULT HOMEPAGE                  -->
+    <!-- ========================================================= -->
+    <section id="home-default">
+      <!-- KPI Strip -->
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="stat-label">Active Projects</div>
+          <div class="stat-value">4</div>
+          <div class="stat-meta">2 own · 2 descendant roll-up</div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Project</th>
-                <th>Owner Node</th>
-                <th>Dataset Rows</th>
-                <th>Shared Scopes</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Municipality Hospital Risk 2026</strong></td>
-                <td>Health Dept <span class="code-chip">1.1</span></td>
-                <td>50 hospitals</td>
-                <td>
-                  <span class="pill pill-blue" style="font-size:11px;">Bir Hospital (1 row)</span>
-                  <span class="pill pill-neutral" style="font-size:11px;">Ward 4 (2 rows)</span>
-                </td>
-                <td><span class="pill pill-green">Active</span></td>
-              </tr>
-              <tr>
-                <td><strong>Monsoon Flood Preparedness</strong></td>
-                <td>Health Dept <span class="code-chip">1.1</span></td>
-                <td>18 health posts</td>
-                <td><span class="pill pill-amber" style="font-size:11px;">UN Donor (View-only)</span></td>
-                <td><span class="pill pill-green">Active</span></td>
-              </tr>
-              <tr>
-                <td><strong>Bir Hospital Internal ER Audit</strong></td>
-                <td>Bir Hospital <span class="code-chip">1.1.1</span></td>
-                <td>12 departments</td>
-                <td><span class="pill pill-neutral" style="font-size:11px;">Visible via Ancestor Roll-up</span></td>
-                <td><span class="pill pill-green">Live</span></td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="card">
+          <div class="stat-label">Facilities Assessed</div>
+          <div class="stat-value">50</div>
+          <div class="stat-meta">Hospitals &amp; clinics in dataset</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Subordinate Nodes</div>
+          <div class="stat-value">4</div>
+          <div class="stat-meta">Bir Hospital, Trauma Center, Ward 4...</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Average Risk Index</div>
+          <div class="stat-value" style="color:var(--warning);">0.51</div>
+          <div class="stat-meta">Medium risk across 50 facilities</div>
         </div>
       </div>
 
-      <!-- Right: Quick Actions & Recent Scorecards -->
-      <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="grid-main-side">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Recent Risk Scorecards</h2>
-            <span class="pill pill-neutral">Live Templates</span>
+            <h2 class="card-title">Health Risk Projects &amp; Live Assessments</h2>
+            <span class="pill pill-neutral">Includes Descendant Roll-up</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Owner Node</th>
+                  <th>Dataset Rows</th>
+                  <th>Shared Scopes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Municipality Hospital Risk 2026</strong></td>
+                  <td>Health Dept <span class="code-chip">1.1</span></td>
+                  <td>50 hospitals</td>
+                  <td>
+                    <span class="pill pill-blue" style="font-size:11px;">Bir Hospital (1 row)</span>
+                    <span class="pill pill-neutral" style="font-size:11px;">Ward 4 (2 rows)</span>
+                  </td>
+                  <td><span class="pill pill-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Monsoon Flood Preparedness</strong></td>
+                  <td>Health Dept <span class="code-chip">1.1</span></td>
+                  <td>18 health posts</td>
+                  <td><span class="pill pill-amber" style="font-size:11px;">UN Donor (View-only)</span></td>
+                  <td><span class="pill pill-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Bir Hospital Internal ER Audit</strong></td>
+                  <td>Bir Hospital <span class="code-chip">1.1.1</span></td>
+                  <td>12 departments</td>
+                  <td><span class="pill pill-neutral" style="font-size:11px;">Visible via Ancestor Roll-up</span></td>
+                  <td><span class="pill pill-green">Live</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Risk Scorecards</h2>
+              <span class="pill pill-neutral">Live Templates</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong>Hospital Seismic &amp; Flood Card</strong>
+                  <div class="stat-meta">v3 · Mustache template · 50 facilities</div>
+                </div>
+                <span class="pill pill-amber">0.51 Med</span>
+              </div>
+              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong>Bir Hospital (Row-Scoped View)</strong>
+                  <div class="stat-meta">Auto-updates whenever B re-runs</div>
+                </div>
+                <a class="btn btn-outline btn-sm" href="./individual-scoped-dashboard.html">Preview as C</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Personalize Homepage</h2>
+            </div>
+            <p class="page-subtitle" style="margin-top:0;margin-bottom:10px;">
+              Prefer your own Dashboard Builder layout on login? Switch to <strong>My Custom Dashboard</strong> at the top anytime.
+            </p>
+            <button class="btn btn-outline btn-sm" type="button" onclick="setHomepageMode('custom')">Switch to My Custom Dashboard &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HOMEPAGE MODE 2: USER'S PERSONALIZED CUSTOM DASHBOARD     -->
+    <!-- ========================================================= -->
+    <section id="home-custom" style="display:none;">
+      <div class="muted-box" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Active Custom Homepage:</strong>
+          <select class="select" style="width:auto;">
+            <option>Health Operations Center (Saved in Dashboard Builder)</option>
+            <option>Monsoon Hospital Readiness Board</option>
+          </select>
+          <span class="pill pill-green">Bounded by WPMPMTU</span>
+        </div>
+        <span class="stat-meta" style="margin:0;">Stored on <span class="code-chip">WorkspaceUser.homepage_mode = custom_dashboard</span></span>
+      </div>
+
+      <div class="builder-banner">
+        <div>
+          <strong style="color:var(--ink-strong);">Dashboard Builder Mode</strong>
+          <span style="color:var(--ink-secondary); margin-left:8px; font-size:12px;">
+            Rearrange or add widgets for your personal homepage. Only modules you hold in <span class="code-chip">WPMPMTU</span> are available.
+          </span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" type="button" onclick="alert('Widget library opens with Map, Risk Scorecard, Weather Alert, and KPI widgets.')">+ Add Widget</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="toggleBuilderEdit()">Save Homepage Layout</button>
+        </div>
+      </div>
+
+      <div class="grid-main-side" style="margin-bottom:18px;">
+        <div class="card widget-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Widget 1 · Hospital Risk Story Map</h2>
+              <p class="page-subtitle">Pinned from Maps module · 50 hospitals overlaid with seismic &amp; flood zones</p>
+            </div>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div style="height:220px;border-radius:10px;border:1px solid var(--border);background:linear-gradient(135deg,#e9f3f0 0%,#ecf3fa 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+            <strong style="color:var(--ink-strong);">Interactive Story Map Embed (50 Hospitals)</strong>
+            <span class="pill pill-green">8 High Risk · 24 Medium · 18 Low</span>
+          </div>
+        </div>
+
+        <div class="card widget-card">
+          <div class="card-header">
+            <h2 class="card-title">Widget 2 · Live Weather Alerts</h2>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="muted-box" style="border-left:3px solid var(--warning);">
+              <strong>Heavy Rainfall Advisory</strong>
+              <div class="stat-meta">Bagmati Basin · 38mm / 3h · 6 health posts alerted</div>
+            </div>
+            <div class="muted-box" style="border-left:3px solid var(--primary);">
+              <strong>Heatwave Index Normal</strong>
+              <div class="stat-meta">Kathmandu Valley · 29°C · Standard protocol</div>
+            </div>
+            <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Active Weather Stations</span>
+              <strong>12 / 12 Online</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card widget-card">
+          <div class="card-header">
+            <h2 class="card-title">Widget 3 · High-Risk Hospitals Watchlist</h2>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Hospital</th><th>Ward</th><th>Risk Score</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Bir Hospital</strong></td><td>Ward 4</td><td><strong>0.62</strong></td><td><span class="pill pill-amber">Medium-High</span></td></tr>
+                <tr><td><strong>Trauma Center</strong></td><td>Ward 4</td><td><strong>0.58</strong></td><td><span class="pill pill-amber">Medium-High</span></td></tr>
+                <tr><td><strong>Patan Hospital</strong></td><td>Ward 5</td><td><strong>0.41</strong></td><td><span class="pill pill-amber">Medium</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card widget-card">
+          <div class="card-header">
+            <h2 class="card-title">Widget 4 · Pinned Scorecards</h2>
+            <span class="widget-handle">Drag / Resize</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <strong>Hospital Seismic &amp; Flood Card</strong>
-                <div class="stat-meta">v3 · Mustache template · 50 facilities</div>
+                <div class="stat-meta">Updated Dec 10, 2026 · Mustache template</div>
               </div>
               <span class="pill pill-amber">0.51 Med</span>
             </div>
             <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
               <div>
-                <strong>Bir Hospital (Row-Scoped View)</strong>
-                <div class="stat-meta">Auto-updates whenever B re-runs</div>
+                <strong>Bir Hospital Live Row Scorecard</strong>
+                <div class="stat-meta">Shared View-only with Bir Hospital</div>
               </div>
-              <a class="btn btn-outline btn-sm" href="./individual-scoped-dashboard.html">Preview as C</a>
+              <a class="btn btn-outline btn-sm" href="./individual-scoped-dashboard.html">View</a>
             </div>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Hierarchy Visibility</h2>
-          </div>
-          <p class="page-subtitle" style="margin-top:0;">
-            Re-running <strong>Municipality Hospital Risk 2026</strong> updates Bir Hospital's and Ward 4's live views automatically — zero cloning required.
-          </p>
-        </div>
       </div>
-    </div>
+    </section>
   </main>
+
+  <script>
+    function setHomepageMode(mode) {
+      const isCustom = mode === 'custom';
+      document.getElementById('home-default').style.display = isCustom ? 'none' : 'block';
+      document.getElementById('home-custom').style.display = isCustom ? 'block' : 'none';
+      document.getElementById('btnModeDefault').classList.toggle('active', !isCustom);
+      document.getElementById('btnModeCustom').classList.toggle('active', isCustom);
+      document.getElementById('btnEditBuilder').style.display = isCustom ? 'inline-flex' : 'none';
+      if (!isCustom) {
+        document.getElementById('defaultRoot').classList.remove('builder-mode');
+        document.getElementById('btnEditBuilder').textContent = 'Edit in Dashboard Builder';
+      }
+    }
+
+    function toggleBuilderEdit() {
+      const root = document.getElementById('defaultRoot');
+      root.classList.toggle('builder-mode');
+      document.getElementById('btnEditBuilder').textContent =
+        root.classList.contains('builder-mode') ? 'Exit Builder' : 'Edit in Dashboard Builder';
+    }
+  </script>
   <script src="../switcher.js"></script>
 </body>
 </html>
