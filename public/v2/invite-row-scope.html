@@ -137,7 +137,6 @@
           <select id="selInviterProfile" class="select" style="width:auto;" onchange="applyInviterProfile()">
             <option value="root_default">Root User · Kathmandu Metro (path: 1 · Default Dashboard)</option>
             <option value="child_default">Sub-node · Health Dept (path: 1.1 · Default Dashboard)</option>
-            <option value="child_individual">Sub-node · Ward 4 Health (path: 1.1.1 · Individual Scoped)</option>
           </select>
         </div>
         <span id="inviterRuleBadge" class="pill pill-green">Can assign: Default, Individual Scoped, Analytics-Only</span>
@@ -214,8 +213,8 @@
 
               <div id="indScopedPanel" class="muted-box" style="border-color:var(--primary-border);background:#f9fcfb;margin-bottom:12px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
-                  <strong style="font-size:12px;color:var(--primary);">Live Row-Level Scoped Data <span style="color:var(--danger);">*</span> (Compulsory)</strong>
-                  <span class="pill pill-amber" style="font-size:11px;">Always View-Only · Auto-Updates on Re-run</span>
+                  <strong style="font-size:12px;color:var(--primary);">Live Immediate-Parent Scope &amp; Default Scorecard <span style="color:var(--danger);">*</span> (Compulsory)</strong>
+                  <span class="pill pill-amber" style="font-size:11px;">View-Only · Live Parent Scorecard &amp; Assessment</span>
                 </div>
 
                 <div class="grid-3" style="margin-bottom:10px;">
@@ -250,7 +249,7 @@
 
               <div id="indModulesPanel" class="muted-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                  <strong style="font-size:12px;">Module-Level Permissions (Optional — For Own Projects Only)</strong>
+                  <strong style="font-size:12px;">Module-Level Permissions (Optional — Own Projects &amp; Duplicate Template)</strong>
                   <span class="pill pill-neutral" style="font-size:11px;">Project-level &amp; Module+Project disabled here</span>
                 </div>
                 <div id="indModulesContainer"></div>
@@ -271,18 +270,18 @@
 
               <div id="anaProjectsBox" class="muted-box" style="display:none;">
                 <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Select Project(s) for Read-Only Analytics</div>
-                <div class="grid-2">
+                <div class="grid-2" id="anaProjectsGrid">
                   <label class="check-row" style="background:#fff;border:1px solid var(--border);">
                     <input type="checkbox" class="ana-proj-chk" value="Municipality Hospital Risk 2026" checked onchange="renderPreview()" />
-                    <span>Municipality Hospital Risk 2026</span>
+                    <span data-ctx-health="Municipality Hospital Risk 2026" data-ctx-edu="School Safety MCVRA 2026">Municipality Hospital Risk 2026</span>
                   </label>
                   <label class="check-row" style="background:#fff;border:1px solid var(--border);">
                     <input type="checkbox" class="ana-proj-chk" value="Monsoon Flood Preparedness" onchange="renderPreview()" />
                     <span>Monsoon Flood Preparedness</span>
                   </label>
                   <label class="check-row" style="background:#fff;border:1px solid var(--border);">
-                    <input type="checkbox" class="ana-proj-chk" value="School Safety MCVRA 2026" onchange="renderPreview()" />
-                    <span>School Safety MCVRA 2026</span>
+                    <input type="checkbox" class="ana-proj-chk" value="Emergency Preparedness Audit 2026" onchange="renderPreview()" />
+                    <span data-ctx-health="Ward Clinic Seismic Audit" data-ctx-edu="Community School Retrofit Plan">Ward Clinic Seismic Audit</span>
                   </label>
                 </div>
               </div>
@@ -306,7 +305,7 @@
 
               <div id="projectSection" class="card" style="padding:14px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-                  <strong style="font-size:13px;">Project: Municipality Hospital Risk 2026 (All 172 Granular Permissions)</strong>
+                  <strong id="stdProjectTitle" style="font-size:13px;" data-ctx-health="Project: Municipality Hospital Risk 2026 (All 172 Granular Permissions)" data-ctx-edu="Project: School Safety MCVRA 2026 (All 172 Granular Permissions)">Project: Municipality Hospital Risk 2026 (All 172 Granular Permissions)</strong>
                   <span class="pill pill-green" style="font-size:11px;">Categorized by Module</span>
                 </div>
                 <div id="stdProjectPermsContainer"></div>
@@ -349,23 +348,23 @@
             <span class="pill pill-blue">5 Cases</span>
           </div>
           <div class="scenario-list" id="scenarioList">
-            <button class="scenario-btn active" type="button" onclick="plotScenario('root_full', this)">
+            <button class="scenario-btn active" type="button" data-scen="root_full" onclick="plotScenario('root_full', this)">
               <strong style="font-size:13px;display:block;">Case 1 · Municipality Root (path: 1)</strong>
               <span class="stat-meta">Only Root can assign Analytics-Only, plus Default &amp; Individual Scoped</span>
             </button>
-            <button class="scenario-btn" type="button" onclick="plotScenario('default_homepage', this)">
+            <button class="scenario-btn" type="button" data-scen="default_homepage" onclick="plotScenario('default_homepage', this)">
               <strong style="font-size:13px;display:block;">Case 2 · Default User Personalizes Own Homepage</strong>
-              <span class="stat-meta">Health Dept switches between Default Homepage &amp; a dashboard built by themselves</span>
+              <span class="stat-meta" data-ctx-health="Health Dept switches between Default Homepage &amp; a dashboard built by themselves" data-ctx-edu="Education Dept switches between Default Homepage &amp; a dashboard built by themselves">Health Dept switches between Default Homepage &amp; a dashboard built by themselves</span>
             </button>
-            <button class="scenario-btn" type="button" onclick="plotScenario('health_default_bir', this)">
-              <strong style="font-size:13px;display:block;">Case 3 · Health Dept (1.1) &rarr; Bir Hospital (Individual Scoped)</strong>
+            <button class="scenario-btn" type="button" data-scen="health_default_bir" onclick="plotScenario('health_default_bir', this)">
+              <strong style="font-size:13px;display:block;" data-ctx-health="Case 3 · Health Dept (1.1) → Bir Hospital (Individual Scoped)" data-ctx-edu="Case 3 · Education Dept (1.1) → Ramjyoti School (Individual Scoped)">Case 3 · Health Dept (1.1) &rarr; Bir Hospital (Individual Scoped)</strong>
               <span class="stat-meta">Analytics-Only hidden · Grants compulsory Scoped Data + optional Modules</span>
             </button>
-            <button class="scenario-btn" type="button" onclick="plotScenario('bir_narrowing', this)">
-              <strong style="font-size:13px;display:block;">Case 4 · Individual Scoped &rarr; Sub-unit Narrowing</strong>
-              <span class="stat-meta">Monotonic narrowing: child stays Individual Scoped with subset of rows</span>
+            <button class="scenario-btn" type="button" data-scen="leaf_inheritance" onclick="plotScenario('leaf_inheritance', this)">
+              <strong style="font-size:13px;display:block;">Case 4 · Immediate Parent Sync + Optional Duplicate</strong>
+              <span class="stat-meta">Leaf-only (allow_subtree=false) · Live parent scorecard + optional duplicate-to-own</span>
             </button>
-            <button class="scenario-btn" type="button" onclick="plotScenario('superadmin_impact', this)">
+            <button class="scenario-btn" type="button" data-scen="superadmin_impact" onclick="plotScenario('superadmin_impact', this)">
               <strong style="font-size:13px;display:block;">Case 5 · Superadmin &rarr; Donor Impact Dashboard</strong>
               <span class="stat-meta">Exclusive to Superadmin · Always View-Only, no navbar menus, allow_subtree=false</span>
             </button>
@@ -423,13 +422,11 @@
               </tr>
               <tr>
                 <td><strong>Sub-node with Individual Scoped</strong> (<span class="code-chip">1.1.1</span>)</td>
-                <td><span class="pill pill-blue">Individual Scoped</span></td>
+                <td><span class="pill pill-neutral">None</span></td>
                 <td>
-                  <span class="pill pill-red">Default</span>
-                  <span class="pill pill-red">Analytics-Only</span>
-                  <span class="pill pill-red">Impact / Donor</span>
+                  <span class="pill pill-red">All (Leaf-only)</span>
                 </td>
-                <td>Monotonic row-scope narrowing only (requires <span class="code-chip">allow_subtree = true</span>)</td>
+                <td>Strictly Leaf-only (<span class="code-chip">allow_subtree = false</span>); derives live default scorecard &amp; assessment from immediate parent only</td>
               </tr>
               <tr>
                 <td><strong>Analytics-Only / Impact</strong></td>
@@ -453,47 +450,110 @@
       document.getElementById('panel-scenarios').style.display = tab === 'scenarios' ? 'block' : 'none';
     }
 
-    const INVITER_PROFILES = {
-      root_default: {
-        parentLabel: 'Parent: Kathmandu Metro (Root · 1 · Default)',
-        parentPath: '1',
-        assignedPath: '1.3',
-        allowedTypes: ['default', 'individual_scoped', 'view_analytics'],
-        badge: 'Can assign: Default, Individual Scoped, Analytics-Only',
-        hint: 'Workspace Root (1) can assign Default, Individual Scoped, and Analytics-Only (Root-only).'
+    const CONTEXT_CONFIG = {
+      health: {
+        deptName: 'Health Department',
+        deptShort: 'Health Dept',
+        wardName: 'Ward 4 Health',
+        wardOffice: 'Ward 4 Health Office',
+        wardCode: 'ward_no = 4 (3 hospitals)',
+        defaultInvite: {
+          name: 'Bir Hospital',
+          sub: 'Ward 4 Referral Hospital',
+          email: 'admin@birhospital.gov.np'
+        },
+        secondaryEntity: 'Patan Hospital',
+        secondaryNote: 'facility_name = Patan Hospital + optional Assessment/Data modules',
+        outsideEntity: 'Attempt: Patan Hospital (Ward 5)',
+        outsideNote: 'Outside parent Ward 4 row scope',
+        projects: ['Municipality Hospital Risk 2026', 'Monsoon Flood Preparedness'],
+        anaProjects: [
+          'Municipality Hospital Risk 2026',
+          'Monsoon Flood Preparedness',
+          'Ward Clinic Seismic Audit'
+        ],
+        datasets: [
+          { value: 'Hospitals_Survey.xlsx', label: 'Hospitals_Survey.xlsx (50 rows)' },
+          { value: 'Monsoon_Health_Posts.xlsx', label: 'Monsoon_Health_Posts.xlsx (18 rows)' }
+        ],
+        columns: ['facility_name', 'ward_no'],
+        primaryCol: 'facility_name',
+        primaryEntity: 'Bir Hospital',
+        values: {
+          facility_name: ['Bir Hospital', 'Patan Hospital', 'Trauma Center', 'Teaching Hospital', 'Kanti Children Hospital'],
+          ward_no: ['Ward 4', 'Ward 5', 'Ward 10', 'Ward 14', 'Ward 16']
+        }
       },
-      child_default: {
-        parentLabel: 'Parent: Health Dept (1.1 · Default)',
-        parentPath: '1.1',
-        assignedPath: '1.1.1',
-        allowedTypes: ['default', 'individual_scoped'],
-        badge: 'Can assign: Default & Individual Scoped (Analytics-Only hidden — Root only)',
-        hint: 'Non-root nodes cannot see or assign Analytics-Only.'
-      },
-      child_individual: {
-        parentLabel: 'Parent: Ward 4 Health (1.1.1 · Individual Scoped)',
-        parentPath: '1.1.1',
-        assignedPath: '1.1.1.1',
-        allowedTypes: ['individual_scoped'],
-        badge: 'Can assign ONLY: Individual Scoped (narrowed subset)',
-        hint: 'Individual Scoped holders can only delegate Individual Scoped with a subset of their rows.'
+      education: {
+        deptName: 'Education Department',
+        deptShort: 'Education Dept',
+        wardName: 'Ward 12 Education',
+        wardOffice: 'Ward 12 Education Office',
+        wardCode: 'ward_no = 12 (4 schools)',
+        defaultInvite: {
+          name: 'Ramjyoti Secondary School',
+          sub: 'Ward 12 Public School',
+          email: 'principal@ramjyotischool.edu.np'
+        },
+        secondaryEntity: 'Satyawati Secondary School',
+        secondaryNote: 'school_name = Satyawati Secondary School + optional Assessment/Data modules',
+        outsideEntity: 'Attempt: Durbar High School (Ward 27)',
+        outsideNote: 'Outside parent Ward 12 row scope',
+        projects: ['School Safety MCVRA 2026', 'Monsoon Flood Preparedness'],
+        anaProjects: [
+          'School Safety MCVRA 2026',
+          'Monsoon Flood Preparedness',
+          'Community School Retrofit Plan'
+        ],
+        datasets: [
+          { value: 'Schools_Survey.xlsx', label: 'Schools_Survey.xlsx (124 rows)' },
+          { value: 'Monsoon_Community_Schools.xlsx', label: 'Monsoon_Community_Schools.xlsx (24 rows)' }
+        ],
+        columns: ['school_name', 'ward_no'],
+        primaryCol: 'school_name',
+        primaryEntity: 'Ramjyoti Secondary School',
+        values: {
+          school_name: ['Ramjyoti Secondary School', 'Satyawati Secondary School', 'Hari Secondary School', 'Durbar High School', 'Padmodaya School'],
+          ward_no: ['Ward 12', 'Ward 4', 'Ward 10', 'Ward 14', 'Ward 27']
+        }
       }
     };
 
+    let activeCtx = 'health';
     let inviterKey = 'root_default';
     let dashType = 'individual_scoped';
     let individualMode = 'scoped_plus_modules';
     let accessScope = 'both';
     let analyticsScope = 'entire_workspace';
+    let activeScenarioKey = 'root_full';
 
-    const VALUE_OPTIONS = {
-      facility_name: ['Bir Hospital', 'Patan Hospital', 'Trauma Center', 'Teaching Hospital', 'Kanti Children Hospital'],
-      ward_no: ['Ward 4', 'Ward 5', 'Ward 10', 'Ward 14', 'Ward 16']
-    };
+    function getInviterProfiles() {
+      const c = CONTEXT_CONFIG[activeCtx];
+      return {
+        root_default: {
+          optLabel: 'Root User · Kathmandu Metro (path: 1 · Default Dashboard)',
+          parentLabel: 'Parent: Kathmandu Metro (Root · 1 · Default)',
+          parentPath: '1',
+          assignedPath: '1.3',
+          allowedTypes: ['default', 'individual_scoped', 'view_analytics'],
+          badge: 'Can assign: Default, Individual Scoped, Analytics-Only',
+          hint: 'Workspace Root (1) can assign Default, Individual Scoped, and Analytics-Only (Root-only).'
+        },
+        child_default: {
+          optLabel: `Sub-node · ${c.deptShort} (path: 1.1 · Default Dashboard)`,
+          parentLabel: `Parent: ${c.deptShort} (1.1 · Default)`,
+          parentPath: '1.1',
+          assignedPath: '1.1.1',
+          allowedTypes: ['default', 'individual_scoped'],
+          badge: 'Can assign: Default & Individual Scoped (Analytics-Only hidden — Root only)',
+          hint: 'Non-root Default nodes cannot see Analytics-Only. Individual Scoped children derive strictly from this immediate parent.'
+        }
+      };
+    }
 
     function applyInviterProfile() {
       inviterKey = document.getElementById('selInviterProfile').value;
-      const prof = INVITER_PROFILES[inviterKey];
+      const prof = getInviterProfiles()[inviterKey];
       document.getElementById('parentPill').textContent = prof.parentLabel;
       document.getElementById('inviterRuleBadge').textContent = prof.badge;
       document.getElementById('dashRuleHint').textContent = prof.hint;
@@ -529,10 +589,11 @@
       document.getElementById('analyticsScopeBlock').style.display = isAnalytics ? 'block' : 'none';
       document.getElementById('standardScopeBlock').style.display = (!isIndividual && !isAnalytics) ? 'block' : 'none';
 
-      if (isAnalytics) {
+      if (isAnalytics || isIndividual) {
         chk.checked = false;
         chk.disabled = true;
         note.style.display = 'inline-flex';
+        note.textContent = isAnalytics ? 'Disabled for Analytics-Only' : 'Disabled for Individual Scoped (Leaf-only)';
       } else {
         chk.disabled = false;
         note.style.display = 'none';
@@ -570,7 +631,7 @@
     function updateValueOptions() {
       const col = document.getElementById('selColumn').value;
       const container = document.getElementById('valuesContainer');
-      const vals = VALUE_OPTIONS[col] || [];
+      const vals = CONTEXT_CONFIG[activeCtx].values[col] || [];
       container.innerHTML = vals.map((v, i) => `
         <label class="check-row" style="background:#fff;border:1px solid var(--border);">
           <input type="checkbox" class="val-chk" value="${v}" ${i === 0 ? 'checked' : ''} onchange="renderPreview()" />
@@ -602,7 +663,8 @@
     }
 
     function renderPreview() {
-      const prof = INVITER_PROFILES[inviterKey];
+      const prof = getInviterProfiles()[inviterKey];
+      const c = CONTEXT_CONFIG[activeCtx];
       const parentPath = prof.parentPath;
       const assignedPath = prof.assignedPath;
 
@@ -647,24 +709,28 @@
             sub_label: document.getElementById('inpSub').value,
             email: document.getElementById('inpEmail').value,
             dashboard_type: 'individual_scoped',
-            allow_subtree: document.getElementById('chkSubtree').checked
+            derived_from: 'immediate_parent_only',
+            allow_subtree: false
           },
           wpmpmtu_workspace_level: includeModules
             ? { project_id: null, modules: indMods, mode: 'module_level_only' }
             : null,
           workspace_user_data_scope: [{
             required: true,
+            immediate_parent_path: parentPath,
             project_name: projName,
             data_source: dataset,
             filter_column: col,
             filter_values: selectedVals,
+            inherits_live: ['default_scorecard_template', 'latest_assessment_results', 'adaptation_plans_scoped'],
+            allow_duplicate_template: includeModules,
             access_mode: 'read_only_live'
           }]
         };
         document.getElementById('payloadPreview').textContent = JSON.stringify(payload, null, 2);
         document.getElementById('footerSummary').textContent = includeModules
-          ? `Individual Scoped · ${col}: ${selectedVals.length} value(s) (Required) + ${indMods.length} optional modules`
-          : `Individual Scoped · ${col}: ${selectedVals.length} value(s) (Scoped Data Only · View-only)`;
+          ? `Individual Scoped (Leaf) · ${col}: ${selectedVals.length} value(s) + ${indMods.length} modules (duplicate-to-own enabled)`
+          : `Individual Scoped (Leaf) · ${col}: ${selectedVals.length} value(s) (Live Immediate-Parent View Only)`;
         return;
       }
 
@@ -692,7 +758,7 @@
         wpmpmtu_project_level: (accessScope === 'project_only' || accessScope === 'both')
           ? {
               project_id: 12,
-              project_name: 'Municipality Hospital Risk 2026',
+              project_name: c.projects[0],
               total_selected_permissions: stdPerms.length,
               permissions: stdPerms
             }
@@ -706,83 +772,88 @@
       document.getElementById('footerSummary').textContent = parts.join(' · ');
     }
 
-    const SCENARIOS = {
-      root_full: {
-        title: 'Case 1 · Municipality Root (path: 1 · Default Dashboard)',
-        subtitle: 'Only Workspace Root can assign Analytics-Only (Root-only), plus Default and Individual Scoped dashboards.',
-        parent: { name: 'Superadmin Console', path: 'Platform', dash: 'Approves Root Modules', note: 'Seeds root workspace with paid + default modules' },
-        actor: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', subtree: 'allow_subtree: true (always)' },
-        allowed: ['Default Dashboard', 'Individual Scoped', 'Analytics-Only (Root-Only)'],
-        blocked: ['Impact / Donor Dashboard (Superadmin only)'],
-        children: [
-          { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', scope: 'Module + Project · allow_subtree: true (can personalize own homepage)', ok: true },
-          { name: 'City Risk Analyst', path: '1.2', dash: 'Analytics-Only', scope: 'Entire Workspace or Selected Project(s) · Read-Only, no navbar', ok: true },
-          { name: 'Bir Hospital (Direct)', path: '1.3', dash: 'Individual Scoped', scope: 'Scoped Data (Required) + optional Modules', ok: true }
-        ],
-        tryProfile: 'root_default'
-      },
-      default_homepage: {
-        title: 'Case 2 · Default Dashboard Owner Personalizes Homepage',
-        subtitle: 'Default Dashboard is the only standard type — any Default user (with Dashboard Builder module) switches their own homepage between Default Homepage and a dashboard created by themselves.',
-        parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: 'Invites Health Dept with Default Dashboard + Dashboard Builder module' },
-        actor: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', subtree: 'homepage_mode: default_homepage | self_built_dashboard' },
-        allowed: ['Edit Own Homepage Layout', 'Default Dashboard (to children)', 'Individual Scoped (to children)'],
-        blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
-        children: [
-          { name: 'Option A: Default Homepage', path: 'User Choice', dash: 'Standard DASTAA Home', scope: 'Same navbar, KPIs, projects & recent scorecards', ok: true },
-          { name: 'Option B: User-Built Homepage', path: 'User Choice', dash: 'Dashboard Builder Layout', scope: 'Same navbar & WPMPMTU permissions; homepage widgets built by user', ok: true }
-        ],
-        tryProfile: 'child_default',
-        tryUrl: './default-dashboard.html'
-      },
-      health_default_bir: {
-        title: 'Case 3 · Health Dept (1.1) &rarr; Bir Hospital (Individual Scoped)',
-        subtitle: 'Health Dept (sub-node with Default) cannot see Analytics-Only; invites Bir Hospital with live row-scoped View-only access (no cloning).',
-        parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: 'Sees both Health Dept & Bir Hospital projects via roll-up' },
-        actor: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', subtree: 'allow_subtree: true' },
-        allowed: ['Default Dashboard', 'Individual Scoped'],
-        blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
-        children: [
-          { name: 'Bir Hospital (Scoped Data Only)', path: '1.1.1', dash: 'Individual Scoped', scope: 'Compulsory: facility_name = Bir Hospital (View-Only)', ok: true },
-          { name: 'Patan Hospital (Scoped + Modules)', path: '1.1.2', dash: 'Individual Scoped', scope: 'facility_name = Patan Hospital + optional Assessment/Data modules', ok: true },
-          { name: 'Attempt: Analytics-Only', path: 'Blocked', dash: 'Hidden in UI · 403 in API', scope: 'Only Root (path: 1) can invite Analytics-Only users', ok: false }
-        ],
-        tryProfile: 'child_default'
-      },
-      bir_narrowing: {
-        title: 'Case 4 · Individual Scoped Monotonic Narrowing',
-        subtitle: 'If a scoped node (e.g., Ward 4 Health with 3 hospitals) has allow_subtree=true, it can only delegate Individual Scoped to a strict subset of its own allowed rows.',
-        parent: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', note: 'Scoped Ward 4 Health to ward_no = 4 (3 hospitals)' },
-        actor: { name: 'Ward 4 Health Office', path: '1.1.1', dash: 'Individual Scoped', subtree: 'allow_subtree: true' },
-        allowed: ['Individual Scoped (Subset of Ward 4 rows only)'],
-        blocked: ['Default', 'Analytics-Only', 'Any Ward 5+ rows'],
-        children: [
-          { name: 'Bir Hospital', path: '1.1.1.1', dash: 'Individual Scoped', scope: 'Narrowed to facility_name = Bir Hospital (1 row)', ok: true },
-          { name: 'Attempt: Patan Hospital (Ward 5)', path: 'Blocked', dash: '403 Forbidden', scope: 'Outside parent Ward 4 row scope', ok: false }
-        ],
-        tryProfile: 'child_individual'
-      },
-      superadmin_impact: {
-        title: 'Case 5 · Superadmin &rarr; Donor / Partner Impact Dashboard',
-        subtitle: 'Impact users are invited exclusively from Superadmin Workspaces list, receive View-Only access with no navbar menus, and view workspace KPIs + Superadmin Updates & Progress.',
-        parent: { name: 'Superadmin Console', path: 'Platform', dash: 'Workspaces + Updates & Progress', note: 'Uploads reports, documents, field photos & logs' },
-        actor: { name: 'UNDP Partner (Donor)', path: 'Impact Viewer', dash: 'Impact / Donor Dashboard', subtree: 'allow_subtree: false (locked)' },
-        allowed: ['View Workspace Analytics', 'View/Download Reports, Photos & Logs'],
-        blocked: ['Invite Any User', 'Edit/Create Projects', 'Navbar Menus'],
-        children: [
-          { name: 'Workspace KPIs', path: 'Live DB', dash: 'Read-Only', scope: 'Total Projects, Assessments, Risk Scorecards, Adaptation Plans', ok: true },
-          { name: 'Superadmin Updates Feed', path: 'Live DB', dash: 'Read-Only', scope: 'Documents, Reports, Field Photos & Progress Logs', ok: true }
-        ],
-        tryProfile: null
-      }
-    };
+    function getScenarios() {
+      const c = CONTEXT_CONFIG[activeCtx];
+      return {
+        root_full: {
+          title: 'Case 1 · Municipality Root (path: 1 · Default Dashboard)',
+          subtitle: 'Only Workspace Root can assign Analytics-Only (Root-only), plus Default and Individual Scoped dashboards.',
+          parent: { name: 'Superadmin Console', path: 'Platform', dash: 'Approves Root Modules', note: 'Seeds root workspace with paid + default modules' },
+          actor: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', subtree: 'allow_subtree: true (always)' },
+          allowed: ['Default Dashboard', 'Individual Scoped', 'Analytics-Only (Root-Only)'],
+          blocked: ['Impact / Donor Dashboard (Superadmin only)'],
+          children: [
+            { name: c.deptName, path: '1.1', dash: 'Default Dashboard', scope: 'Module + Project · allow_subtree: true (can personalize own homepage)', ok: true },
+            { name: 'City Risk Analyst', path: '1.2', dash: 'Analytics-Only', scope: 'Entire Workspace or Selected Project(s) · Read-Only, no navbar', ok: true },
+            { name: `${c.primaryEntity} (Direct)`, path: '1.3', dash: 'Individual Scoped', scope: 'Scoped Data (Required) + optional Modules', ok: true }
+          ],
+          tryProfile: 'root_default'
+        },
+        default_homepage: {
+          title: 'Case 2 · Default Dashboard Owner Personalizes Homepage',
+          subtitle: 'Default Dashboard is the only standard type — any Default user (with Dashboard Builder module) switches their own homepage between Default Homepage and a dashboard created by themselves.',
+          parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: `Invites ${c.deptShort} with Default Dashboard + Dashboard Builder module` },
+          actor: { name: c.deptName, path: '1.1', dash: 'Default Dashboard', subtree: 'homepage_mode: default_homepage | self_built_dashboard' },
+          allowed: ['Edit Own Homepage Layout', 'Default Dashboard (to children)', 'Individual Scoped (to children)'],
+          blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
+          children: [
+            { name: 'Option A: Default Homepage', path: 'User Choice', dash: 'Standard DASTAA Home', scope: 'Same navbar, KPIs, projects & recent scorecards', ok: true },
+            { name: 'Option B: User-Built Homepage', path: 'User Choice', dash: 'Dashboard Builder Layout', scope: 'Same navbar & WPMPMTU permissions; homepage widgets built by user', ok: true }
+          ],
+          tryProfile: 'child_default',
+          tryUrl: './default-dashboard.html'
+        },
+        health_default_bir: {
+          title: `Case 3 · ${c.deptShort} (1.1) &rarr; ${c.primaryEntity} (Individual Scoped)`,
+          subtitle: `${c.deptShort} (sub-node with Default) cannot see Analytics-Only; invites ${c.primaryEntity} with live row-scoped View-only access (no cloning).`,
+          parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: `Sees both ${c.deptShort} & ${c.primaryEntity} projects via roll-up` },
+          actor: { name: c.deptName, path: '1.1', dash: 'Default Dashboard', subtree: 'allow_subtree: true' },
+          allowed: ['Default Dashboard', 'Individual Scoped'],
+          blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
+          children: [
+            { name: `${c.primaryEntity} (Scoped Data Only)`, path: '1.1.1', dash: 'Individual Scoped', scope: `Compulsory: ${c.primaryCol} = ${c.primaryEntity} (View-Only)`, ok: true },
+            { name: `${c.secondaryEntity} (Scoped + Modules)`, path: '1.1.2', dash: 'Individual Scoped', scope: c.secondaryNote, ok: true },
+            { name: 'Attempt: Analytics-Only', path: 'Blocked', dash: 'Hidden in UI · 403 in API', scope: 'Only Root (path: 1) can invite Analytics-Only users', ok: false }
+          ],
+          tryProfile: 'child_default'
+        },
+        leaf_inheritance: {
+          title: 'Case 4 · Immediate Parent Live Sync + Optional Duplicate (Leaf-Only)',
+          subtitle: `${c.primaryEntity} derives its full scorecard, default template, and latest assessment strictly from immediate parent (${c.deptShort} · 1.1). Because allow_subtree=false, it cannot invite sub-nodes.`,
+          parent: { name: c.deptName, path: '1.1', dash: 'Default Dashboard', note: 'Creates survey assessment & default risk scorecard template' },
+          actor: { name: c.primaryEntity, path: '1.1.1', dash: 'Individual Scoped', subtree: 'allow_subtree: false (locked leaf)' },
+          allowed: ['View Live Parent Scorecard & Assessment', 'Duplicate Template to Own Project (if Modules enabled)'],
+          blocked: ['Invite Any Sub-node (allow_subtree=false)', 'View Peer Entities / Parent Aggregate', 'Skip to Top Root Scope'],
+          children: [
+            { name: 'Tab 1: Live Parent Scorecard', path: 'Syncs on Re-run', dash: 'Read-Only Live', scope: `Always reflects ${c.deptShort}'s latest scorecard template & assessment for ${c.primaryEntity}`, ok: true },
+            { name: 'Tab 2: Optional Own Copy', path: 'If Modules Granted', dash: 'Duplicate-to-Own', scope: 'Clones parent scorecard/assessment structure for internal survey without altering Tab 1', ok: true },
+            { name: 'Attempt: Invite Sub-unit', path: 'Blocked', dash: '403 / Disabled', scope: 'Individual Scoped is strictly leaf-only (allow_subtree=false)', ok: false }
+          ],
+          tryProfile: 'child_default',
+          tryUrl: './individual-scoped-dashboard.html'
+        },
+        superadmin_impact: {
+          title: 'Case 5 · Superadmin &rarr; Donor / Partner Impact Dashboard',
+          subtitle: 'Impact users are invited exclusively from Superadmin Workspaces list, receive View-Only access with no navbar menus, and view workspace KPIs + Superadmin Updates & Progress.',
+          parent: { name: 'Superadmin Console', path: 'Platform', dash: 'Workspaces + Updates & Progress', note: 'Uploads reports, documents, field photos & logs' },
+          actor: { name: 'UNDP Partner (Donor)', path: 'Impact Viewer', dash: 'Impact / Donor Dashboard', subtree: 'allow_subtree: false (locked)' },
+          allowed: ['View Workspace Analytics', 'View/Download Reports, Photos & Logs'],
+          blocked: ['Invite Any User', 'Edit/Create Projects', 'Navbar Menus'],
+          children: [
+            { name: 'Workspace KPIs', path: 'Live DB', dash: 'Read-Only', scope: 'Total Projects, Assessments, Risk Scorecards, Adaptation Plans', ok: true },
+            { name: 'Superadmin Updates Feed', path: 'Live DB', dash: 'Read-Only', scope: 'Documents, Reports, Field Photos & Progress Logs', ok: true }
+          ],
+          tryProfile: null
+        }
+      };
+    }
 
     function plotScenario(key, btn) {
-      if (btn) {
-        document.querySelectorAll('#scenarioList .scenario-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      }
-      const s = SCENARIOS[key];
+      activeScenarioKey = key;
+      document.querySelectorAll('#scenarioList .scenario-btn').forEach(b => {
+        b.classList.toggle('active', b === btn || b.dataset.scen === key);
+      });
+      const s = getScenarios()[key];
       const canvas = document.getElementById('scenarioCanvas');
 
       const cta = s.tryUrl
@@ -851,6 +922,48 @@
       applyInviterProfile();
       switchTopTab('config');
     }
+
+    function applyDomainContext(ctx) {
+      activeCtx = ctx === 'education' ? 'education' : 'health';
+      const c = CONTEXT_CONFIG[activeCtx];
+      const profiles = getInviterProfiles();
+
+      const inviterSel = document.getElementById('selInviterProfile');
+      Array.from(inviterSel.options).forEach(opt => {
+        if (profiles[opt.value]) opt.textContent = profiles[opt.value].optLabel;
+      });
+
+      document.getElementById('inpName').value = c.defaultInvite.name;
+      document.getElementById('inpSub').value = c.defaultInvite.sub;
+      document.getElementById('inpEmail').value = c.defaultInvite.email;
+
+      const projSel = document.getElementById('selIndProject');
+      projSel.innerHTML = c.projects.map(p => `<option value="${p}">${p}</option>`).join('');
+
+      const dsSel = document.getElementById('selDataset');
+      dsSel.innerHTML = c.datasets.map(d => `<option value="${d.value}">${d.label}</option>`).join('');
+
+      const colSel = document.getElementById('selColumn');
+      colSel.innerHTML = c.columns.map(col => `<option value="${col}">${col}</option>`).join('');
+
+      const anaGrid = document.getElementById('anaProjectsGrid');
+      if (anaGrid) {
+        anaGrid.innerHTML = c.anaProjects.map((proj, idx) => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);">
+            <input type="checkbox" class="ana-proj-chk" value="${proj}" ${idx === 0 ? 'checked' : ''} onchange="renderPreview()" />
+            <span>${proj}</span>
+          </label>
+        `).join('');
+      }
+
+      updateValueOptions();
+      applyInviterProfile();
+      plotScenario(activeScenarioKey);
+    }
+
+    window.onDastaaContextChange = function(ctx) {
+      applyDomainContext(ctx);
+    };
 
     initPermissionPickers();
     updateValueOptions();

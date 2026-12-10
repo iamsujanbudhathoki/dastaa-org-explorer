@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analytics-Only Dashboard — Ward 4 Health Analyst</title>
+  <title>Analytics-Only Dashboard — Root-Assigned BI View</title>
   <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>Persona: Ward 4 Analyst (dashboard_type: view_analytics · Row-Scoped: ward_no = 4)</span>
+      <span data-ctx-health="Persona: Root-Assigned Analyst · Health Sector (dashboard_type: view_analytics)" data-ctx-edu="Persona: Root-Assigned Analyst · Education Sector (dashboard_type: view_analytics)">Persona: Root-Assigned Analyst · Health Sector (dashboard_type: view_analytics)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">Overview Hub</a>
@@ -28,41 +28,42 @@
     <div class="nav-brand">
       <span class="brand-mark" style="background:#1f2937;">DA</span>
       <span>DASTAA Analytics</span>
-      <span class="pill pill-neutral" style="font-size:11px;">Ward 4 · Read-Only</span>
+      <span class="pill pill-neutral" style="font-size:11px;">Root-Assigned · Read-Only</span>
     </div>
     <div class="nav-user">
       <button class="btn btn-outline btn-sm" type="button">Export CSV</button>
       <button class="btn btn-primary btn-sm" type="button">Export Report PDF</button>
-      <span class="avatar">W4</span>
+      <span class="avatar" data-ctx-health="HA" data-ctx-edu="EA">HA</span>
     </div>
   </header>
 
   <main class="container">
     <div class="scope-banner scope-banner-blue">
       <div>
-        <strong style="color:var(--ink-strong);">Analytics-Only Shell + Ward-Level Row Scope</strong>
-        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
-          <span class="code-chip">allow_subtree: false</span> · All KPIs, charts, and tables below are filtered by <span class="code-chip">WHERE ward_no IN ('4')</span> at the backend analytics engine.
+        <strong style="color:var(--ink-strong);">Analytics-Only Shell (Invited by Workspace Root `path: 1` Only)</strong>
+        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;" data-ctx-health-html='<span class="code-chip">allow_subtree: false</span> · Read-only BI view for <strong>Entire Workspace</strong> or <strong>Selected Project(s)</strong> (no modules or row-level scoping).' data-ctx-edu-html='<span class="code-chip">allow_subtree: false</span> · Read-only BI view for <strong>Entire Workspace</strong> or <strong>Selected Project(s)</strong> (no modules or row-level scoping).'>
+          <span class="code-chip">allow_subtree: false</span> · Read-only BI view for <strong>Entire Workspace</strong> or <strong>Selected Project(s)</strong> (no modules or row-level scoping).
         </span>
       </div>
-      <span class="pill pill-green">2 of 50 Facilities in Scope</span>
+      <span class="pill pill-green" data-ctx-health="Scope: Selected Project (50 Hospitals)" data-ctx-edu="Scope: Selected Project (124 Schools)">Scope: Selected Project (50 Hospitals)</span>
     </div>
 
     <div class="page-header">
       <div>
-        <h1 class="page-title">Ward 4 Health Facility Risk Analytics</h1>
-        <p class="page-subtitle">Aggregated pillar scores and facility comparisons strictly within Ward 4.</p>
+        <h1 class="page-title" data-ctx-health="Municipality Hospital Risk Analytics" data-ctx-edu="Municipality School Safety Risk Analytics">Municipality Hospital Risk Analytics</h1>
+        <p class="page-subtitle" data-ctx-health="Aggregated pillar scores and facility comparisons across Kathmandu Metro hospitals." data-ctx-edu="Aggregated pillar scores and campus comparisons across Kathmandu Metro schools.">Aggregated pillar scores and facility comparisons across Kathmandu Metro hospitals.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select class="select" style="width:auto;" data-ctx-health-html="<option>Project: Municipality Hospital Risk 2026</option><option>Project: Monsoon Flood Preparedness</option><option>Entire Workspace</option>" data-ctx-edu-html="<option>Project: School Safety MCVRA 2026</option><option>Project: Safe School Commute &amp; Flood Drill</option><option>Entire Workspace</option>">
+          <option>Project: Municipality Hospital Risk 2026</option>
+          <option>Project: Monsoon Flood Preparedness</option>
+          <option>Entire Workspace</option>
+        </select>
         <select class="select" style="width:auto;">
           <option>Hazard: All Hazards</option>
           <option>Seismic</option>
           <option>Urban Flood</option>
           <option>Heatwave</option>
-        </select>
-        <select class="select" style="width:auto;">
-          <option>Model Run: Dec 10, 2026 (Latest)</option>
-          <option>Model Run: Oct 15, 2026</option>
         </select>
       </div>
     </div>
@@ -70,24 +71,24 @@
     <!-- KPI Strip -->
     <div class="grid-4" style="margin-bottom:20px;">
       <div class="card">
-        <div class="stat-label">Ward 4 Facilities</div>
-        <div class="stat-value">2</div>
-        <div class="stat-meta">Bir Hospital · Trauma Center</div>
+        <div class="stat-label" data-ctx-health="Total Hospitals" data-ctx-edu="Total Schools">Total Hospitals</div>
+        <div class="stat-value" data-ctx-health="50" data-ctx-edu="124">50</div>
+        <div class="stat-meta" data-ctx-health="Across 32 wards" data-ctx-edu="Across 32 wards">Across 32 wards</div>
       </div>
       <div class="card">
         <div class="stat-label">Mean Risk Score</div>
-        <div class="stat-value" style="color:var(--warning);">0.60</div>
-        <div class="stat-meta">Medium-High risk band</div>
+        <div class="stat-value" style="color:var(--warning);" data-ctx-health="0.51" data-ctx-edu="0.47">0.51</div>
+        <div class="stat-meta">Medium risk band</div>
       </div>
       <div class="card">
         <div class="stat-label">Highest Driver Pillar</div>
         <div class="stat-value" style="font-size:20px;">Exposure</div>
-        <div class="stat-meta">Avg 0.69 across Ward 4</div>
+        <div class="stat-meta" data-ctx-health="Avg 0.64 across hospitals" data-ctx-edu="Avg 0.61 across schools">Avg 0.64 across hospitals</div>
       </div>
       <div class="card">
-        <div class="stat-label">Total Bed Capacity</div>
-        <div class="stat-value">650</div>
-        <div class="stat-meta">450 Bir · 200 Trauma</div>
+        <div class="stat-label" data-ctx-health="Total Bed Capacity" data-ctx-edu="Students Covered">Total Bed Capacity</div>
+        <div class="stat-value" data-ctx-health="4,820" data-ctx-edu="38,400">4,820</div>
+        <div class="stat-meta">From latest verified assessment</div>
       </div>
     </div>
 
@@ -95,49 +96,45 @@
     <div class="grid-2" style="margin-bottom:20px;">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Pillar Score Comparison (Ward 4 Facilities)</h2>
+          <h2 class="card-title">Pillar Score Comparison</h2>
           <span class="pill pill-neutral">0.00 – 1.00 Scale</span>
         </div>
-        <svg viewBox="0 0 460 210" width="100%" height="210" role="img" aria-label="Bar chart comparing Bir Hospital and Trauma Center">
+        <svg viewBox="0 0 460 210" width="100%" height="210" role="img" aria-label="Pillar comparison chart">
           <line x1="45" y1="20" x2="45" y2="170" stroke="#d0d5dd" stroke-width="1"/>
           <line x1="45" y1="170" x2="440" y2="170" stroke="#d0d5dd" stroke-width="1"/>
           <text x="14" y="25" font-size="11" fill="#434343">1.0</text>
           <text x="14" y="98" font-size="11" fill="#434343">0.5</text>
           <text x="14" y="173" font-size="11" fill="#434343">0.0</text>
 
-          <!-- Exposure -->
           <rect x="80" y="63" width="32" height="107" rx="4" fill="#208661"/>
           <rect x="118" y="69" width="32" height="101" rx="4" fill="#417ec9"/>
           <text x="86" y="190" font-size="11" font-weight="600" fill="#262626">Exposure</text>
 
-          <!-- Vulnerability -->
           <rect x="205" y="83" width="32" height="87" rx="4" fill="#208661"/>
           <rect x="243" y="90" width="32" height="80" rx="4" fill="#417ec9"/>
           <text x="204" y="190" font-size="11" font-weight="600" fill="#262626">Vulnerability</text>
 
-          <!-- Coping Capacity -->
           <rect x="330" y="89" width="32" height="81" rx="4" fill="#208661"/>
           <rect x="368" y="95" width="32" height="75" rx="4" fill="#417ec9"/>
           <text x="322" y="190" font-size="11" font-weight="600" fill="#262626">Coping Gap</text>
 
-          <!-- Legend -->
-          <rect x="255" y="6" width="10" height="10" rx="2" fill="#208661"/>
-          <text x="270" y="15" font-size="11" fill="#262626">Bir Hospital</text>
+          <rect x="240" y="6" width="10" height="10" rx="2" fill="#208661"/>
+          <text id="svgLegend1" x="255" y="15" font-size="11" fill="#262626" data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti School">Bir Hospital</text>
           <rect x="348" y="6" width="10" height="10" rx="2" fill="#417ec9"/>
-          <text x="363" y="15" font-size="11" fill="#262626">Trauma Center</text>
+          <text id="svgLegend2" x="363" y="15" font-size="11" fill="#262626" data-ctx-health="Patan Hospital" data-ctx-edu="Satyawati School">Patan Hospital</text>
         </svg>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Ward 4 Facility Risk Table</h2>
-          <span class="pill pill-amber">Scoped · View-Only</span>
+          <h2 class="card-title" data-ctx-health="Top Assessed Hospitals" data-ctx-edu="Top Assessed Schools">Top Assessed Hospitals</h2>
+          <span class="pill pill-neutral">Project-Level View</span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Facility</th>
+                <th data-ctx-health="Facility" data-ctx-edu="School">Facility</th>
                 <th>Ward</th>
                 <th>Exposure</th>
                 <th>Vulnerability</th>
@@ -146,25 +143,29 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Bir Hospital</strong></td>
-                <td>4</td>
+                <td><strong data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti Secondary School">Bir Hospital</strong></td>
+                <td data-ctx-health="4" data-ctx-edu="7">4</td>
                 <td>0.71</td>
                 <td>0.58</td>
-                <td><span class="pill pill-amber">0.62</span></td>
+                <td><span class="pill pill-amber" data-ctx-health="0.62" data-ctx-edu="0.58">0.62</span></td>
               </tr>
               <tr>
-                <td><strong>Trauma Center</strong></td>
-                <td>4</td>
+                <td><strong data-ctx-health="Trauma Center" data-ctx-edu="Satyawati Basic School">Trauma Center</strong></td>
+                <td data-ctx-health="4" data-ctx-edu="12">4</td>
                 <td>0.67</td>
                 <td>0.53</td>
-                <td><span class="pill pill-amber">0.58</span></td>
+                <td><span class="pill pill-amber" data-ctx-health="0.58" data-ctx-edu="0.54">0.58</span></td>
+              </tr>
+              <tr>
+                <td><strong data-ctx-health="Patan Hospital" data-ctx-edu="Hari Secondary School">Patan Hospital</strong></td>
+                <td data-ctx-health="5" data-ctx-edu="4">5</td>
+                <td>0.45</td>
+                <td>0.38</td>
+                <td><span class="pill pill-green" data-ctx-health="0.41" data-ctx-edu="0.39">0.41</span></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="stat-meta" style="margin-top:12px;">
-          Note: Patan Hospital (Ward 5) and 47 other facilities are excluded by <span class="code-chip">WorkspaceUserDataScope</span> before aggregation.
-        </p>
       </div>
     </div>
   </main>

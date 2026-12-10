@@ -162,7 +162,7 @@
                   <td>isarojdahal@gmail.com</td>
                   <td><strong>6</strong></td>
                   <td><strong>14</strong></td>
-                  <td><strong>50</strong></td>
+                  <td data-ctx-health="50" data-ctx-edu="124"><strong>50</strong></td>
                   <td><strong>9</strong></td>
                   <td><span class="pill pill-blue">2 Donors</span></td>
                   <td style="text-align:right;">
@@ -250,7 +250,7 @@
           <div id="upload-photo" class="grid-3" style="display:none;align-items:end;">
             <div>
               <label class="field-label">Photo Caption / Location *</label>
-              <input class="input" placeholder="e.g. Bir Hospital Emergency Retrofit Inspection" />
+              <input id="inpPhotoCaption" class="input" placeholder="e.g. Bir Hospital Emergency Retrofit Inspection" />
             </div>
             <div>
               <label class="field-label">Upload Photos (JPG, PNG)</label>
@@ -264,7 +264,7 @@
           <div id="upload-log" class="grid-3" style="display:none;align-items:end;">
             <div style="grid-column:span 2;">
               <label class="field-label">Progress Log / Milestone Note *</label>
-              <input class="input" placeholder="e.g. Completed MCVRA field validation across all 50 hospitals in Ward 1–32." />
+              <input id="inpLogNote" class="input" placeholder="e.g. Completed MCVRA field validation across all 50 hospitals in Ward 1–32." />
             </div>
             <div>
               <button class="btn btn-primary" style="width:100%;" type="button" onclick="alert('Logged progress update to Kathmandu Metro Impact Dashboard!')">Post Log Entry</button>
@@ -289,7 +289,7 @@
               </div>
               <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
                 <div>
-                  <strong>Hospital Adaptation Plan Summary.pdf</strong>
+                  <strong data-ctx-health="Hospital Adaptation Plan Summary.pdf" data-ctx-edu="School Safety Adaptation Plan.pdf">Hospital Adaptation Plan Summary.pdf</strong>
                   <div class="stat-meta">Uploaded Dec 4, 2026 · 4.1 MB</div>
                 </div>
                 <span class="pill pill-neutral">Document</span>
@@ -312,7 +312,7 @@
             <div class="photo-grid" style="margin-bottom:14px;">
               <div class="photo-tile">
                 <div class="photo-thumb" style="background:#e9f3f0;color:#208661;">Field Photo 1</div>
-                <div style="padding:6px 8px;font-size:11px;font-weight:600;">Bir Hospital ER Audit</div>
+                <div style="padding:6px 8px;font-size:11px;font-weight:600;" data-ctx-health="Bir Hospital ER Audit" data-ctx-edu="Ramjyoti School Audit">Bir Hospital ER Audit</div>
               </div>
               <div class="photo-tile">
                 <div class="photo-thumb" style="background:#ecf3fa;color:#417ec9;">Field Photo 2</div>
@@ -324,8 +324,8 @@
               </div>
             </div>
             <div class="muted-box" style="font-size:12px;">
-              <strong>Dec 9, 2026:</strong> 50 hospital risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro.<br/>
-              <strong>Dec 2, 2026:</strong> Monsoon early-warning verification completed across 18 health posts.
+              <strong data-ctx-health="Dec 9, 2026: 50 hospital risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro." data-ctx-edu="Dec 9, 2026: 124 school risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro.">Dec 9, 2026: 50 hospital risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro.</strong><br/>
+              <span data-ctx-health="Dec 2, 2026: Monsoon early-warning verification completed across 18 health posts." data-ctx-edu="Dec 2, 2026: Monsoon early-warning verification completed across 24 community schools.">Dec 2, 2026: Monsoon early-warning verification completed across 18 health posts.</span>
             </div>
           </div>
         </div>
@@ -390,6 +390,21 @@
     function closeImpactModal() {
       document.getElementById('impactModal').classList.remove('open');
     }
+
+    window.onDastaaContextChange = function(ctx) {
+      const photo = document.getElementById('inpPhotoCaption');
+      const log = document.getElementById('inpLogNote');
+      if (photo) {
+        photo.placeholder = ctx === 'education'
+          ? 'e.g. Ramjyoti Secondary School Seismic Retrofit Inspection'
+          : 'e.g. Bir Hospital Emergency Retrofit Inspection';
+      }
+      if (log) {
+        log.placeholder = ctx === 'education'
+          ? 'e.g. Completed MCVRA field validation across all 124 schools in Ward 1–32.'
+          : 'e.g. Completed MCVRA field validation across all 50 hospitals in Ward 1–32.';
+      }
+    };
   </script>
   <script src="../switcher.js"></script>
 </body>

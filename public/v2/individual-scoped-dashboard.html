@@ -18,7 +18,7 @@
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped Dashboard)</span>
+      <span data-ctx-health="Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped Dashboard)" data-ctx-edu="Persona: User C · Ramjyoti Secondary School (path: 1.1.1 · Individual Scoped Dashboard)">Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped Dashboard)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">Overview Hub</a>
@@ -34,18 +34,18 @@
   <!-- Dedicated Individual Scoped Portal Navbar (shows only granted items) -->
   <header class="navbar">
     <div class="nav-brand">
-      <span class="brand-mark" style="background:var(--secondary);">BH</span>
-      <span>Bir Hospital Portal</span>
+      <span class="brand-mark" style="background:var(--secondary);" data-ctx-health="BH" data-ctx-edu="RS">BH</span>
+      <span data-ctx-health="Bir Hospital Portal" data-ctx-edu="Ramjyoti School Portal">Bir Hospital Portal</span>
       <span class="pill pill-blue" style="font-size:11px;">Individual Scoped Dashboard</span>
     </div>
     <nav class="nav-items">
-      <a class="nav-item active" href="#">My Facility Risk</a>
+      <a class="nav-item active" href="#">My Entity Risk</a>
       <a class="nav-item" href="#scoped-data">My Data Row</a>
       <a class="nav-item" href="#projects-section" onclick="switchTab('own', document.getElementById('btnTabOwn'))">My Own Projects (1)</a>
     </nav>
     <div class="nav-user">
-      <span class="pill pill-amber">facility_name = Bir Hospital</span>
-      <span class="avatar" style="background:var(--secondary-soft);color:var(--secondary);border-color:#bfd6f2;">BH</span>
+      <span class="pill pill-amber" data-ctx-health="facility_name = Bir Hospital" data-ctx-edu="school_name = Ramjyoti Secondary School">facility_name = Bir Hospital</span>
+      <span class="avatar" style="background:var(--secondary-soft);color:var(--secondary);border-color:#bfd6f2;" data-ctx-health="BH" data-ctx-edu="RS">BH</span>
     </div>
   </header>
 
@@ -53,22 +53,22 @@
     <!-- Scope Transparency Banner -->
     <div class="scope-banner scope-banner-blue">
       <div>
-        <strong style="color:var(--ink-strong);">Individual Scoped Dashboard — Live View-Only Row Scope</strong>
-        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
-          Shared Project: <strong>Municipality Hospital Risk 2026</strong> (<span class="code-chip">facility_name IN ["Bir Hospital"]</span>) · Auto-updates whenever Health Dept (B) re-runs the assessment.
+        <strong style="color:var(--ink-strong);">Individual Scoped Dashboard — Immediate Parent Live Sync (Leaf-Only)</strong>
+        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;" data-ctx-health-html='Immediate Parent: <strong>Health Dept (path: 1.1)</strong> · Project: <strong>Municipality Hospital Risk 2026</strong> (<span class="code-chip">facility_name IN ["Bir Hospital"]</span> · <span class="code-chip">allow_subtree: false</span>) · Auto-updates when parent updates template or re-runs.' data-ctx-edu-html='Immediate Parent: <strong>Education Dept (path: 1.1)</strong> · Project: <strong>School Safety MCVRA 2026</strong> (<span class="code-chip">school_name IN ["Ramjyoti Secondary School"]</span> · <span class="code-chip">allow_subtree: false</span>) · Auto-updates when parent updates template or re-runs.'>
+          Immediate Parent: <strong>Health Dept (path: 1.1)</strong> · Project: <strong>Municipality Hospital Risk 2026</strong> (<span class="code-chip">facility_name IN ["Bir Hospital"]</span> · <span class="code-chip">allow_subtree: false</span>) · Auto-updates when parent updates template or re-runs.
         </span>
       </div>
-      <span class="pill pill-amber">Other 49 Hospitals Hidden by DB Scope</span>
+      <span class="pill pill-amber" data-ctx-health="Own Full Scorecard Only · Peer &amp; Aggregate Hidden" data-ctx-edu="Own Full Scorecard Only · Peer &amp; Aggregate Hidden">Own Full Scorecard Only · Peer &amp; Aggregate Hidden</span>
     </div>
 
     <div class="page-header">
       <div>
-        <h1 class="page-title">Bir Hospital — Facility Risk &amp; Scorecard</h1>
-        <p class="page-subtitle">Dedicated entity portal showing only Bir Hospital's live municipal risk scorecard &amp; assessment, plus Bir Hospital's own independent projects.</p>
+        <h1 class="page-title" data-ctx-health="Bir Hospital — Facility Risk &amp; Scorecard" data-ctx-edu="Ramjyoti Secondary School — School Risk &amp; Scorecard">Bir Hospital — Facility Risk &amp; Scorecard</h1>
+        <p class="page-subtitle" data-ctx-health="Dedicated entity portal showing only Bir Hospital's live municipal risk scorecard &amp; assessment, plus Bir Hospital's own independent projects." data-ctx-edu="Dedicated school portal showing only Ramjyoti Secondary School's live municipal risk scorecard &amp; assessment, plus Ramjyoti's own independent projects.">Dedicated entity portal showing only Bir Hospital's live municipal risk scorecard &amp; assessment, plus Bir Hospital's own independent projects.</p>
       </div>
       <div class="tabs">
-        <button id="btnTabShared" class="tab-btn active" type="button" onclick="switchTab('shared', this)">Live Shared View (From Health Dept)</button>
-        <button id="btnTabOwn" class="tab-btn" type="button" onclick="switchTab('own', this)">My Own Projects (Bir Hospital)</button>
+        <button id="btnTabShared" class="tab-btn active" type="button" onclick="switchTab('shared', this)" data-ctx-health="Live Shared View (From Health Dept)" data-ctx-edu="Live Shared View (From Education Dept)">Live Shared View (From Health Dept)</button>
+        <button id="btnTabOwn" class="tab-btn" type="button" onclick="switchTab('own', this)" data-ctx-health="My Own Projects (Bir Hospital)" data-ctx-edu="My Own Projects (Ramjyoti School)">My Own Projects (Bir Hospital)</button>
       </div>
     </div>
 
@@ -79,10 +79,10 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Risk Index &amp; Interpretation — Bir Hospital</h2>
-              <p class="page-subtitle">Live from Health Dept's <strong>Municipality Hospital Risk 2026</strong> (no cloning — always up to date)</p>
+              <h2 class="card-title" data-ctx-health="Full Risk Scorecard — Bir Hospital" data-ctx-edu="Full Risk Scorecard — Ramjyoti Secondary School">Full Risk Scorecard — Bir Hospital</h2>
+              <p class="page-subtitle" data-ctx-health-html="Live from immediate parent <strong>Health Dept (1.1)</strong> Default Scorecard Template &amp; Latest Assessment (auto-updates on parent edit/re-run)" data-ctx-edu-html="Live from immediate parent <strong>Education Dept (1.1)</strong> Default Scorecard Template &amp; Latest Assessment (auto-updates on parent edit/re-run)">Live from immediate parent <strong>Health Dept (1.1)</strong> Default Scorecard Template &amp; Latest Assessment (auto-updates on parent edit/re-run)</p>
             </div>
-            <span class="pill pill-amber">View-Only · Scoped</span>
+            <span class="pill pill-amber">View-Only · Live Parent Sync</span>
           </div>
 
           <div class="grid-2" style="align-items:center;">
@@ -94,13 +94,13 @@
                 <line x1="105" y1="105" x2="146" y2="54" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
                 <circle cx="105" cy="105" r="7" fill="#ffffff" stroke="#111827" stroke-width="4"/>
               </svg>
-              <div style="font-size:28px;font-weight:800;color:var(--ink-strong);margin-top:-6px;">0.62</div>
+              <div style="font-size:28px;font-weight:800;color:var(--ink-strong);margin-top:-6px;" data-ctx-health="0.62" data-ctx-edu="0.58">0.62</div>
               <span class="pill pill-amber" style="margin-top:4px;">Medium-High Risk</span>
               <div class="stat-meta" style="margin-top:6px;">Low 0–0.33 · Med 0.33–0.66 · High 0.66–1.00</div>
             </div>
 
             <div>
-              <p style="margin:0 0 12px;color:var(--ink);font-size:13.5px;line-height:1.6;">
+              <p style="margin:0 0 12px;color:var(--ink);font-size:13.5px;line-height:1.6;" data-ctx-health-html="At <strong>0.62 (Medium-High)</strong>, the overall risk for <strong>Bir Hospital</strong> (Ward 4, Kathmandu Metro) is primarily driven by <strong>Structural Exposure (0.71)</strong> and <strong>Backup Power Capacity (0.58)</strong>." data-ctx-edu-html="At <strong>0.58 (Medium-High)</strong>, the overall risk for <strong>Ramjyoti Secondary School</strong> (Ward 7, Kathmandu Metro) is primarily driven by <strong>Old Masonry Exposure (0.68)</strong> and <strong>Evacuation Readiness Gap (0.52)</strong>.">
                 At <strong>0.62 (Medium-High)</strong>, the overall risk for <strong>Bir Hospital</strong> (Ward 4, Kathmandu Metro) is primarily driven by <strong>Structural Exposure (0.71)</strong> and <strong>Backup Power Capacity (0.58)</strong>.
               </p>
               <div style="display:flex;flex-direction:column;gap:8px;">
@@ -125,34 +125,44 @@
               </div>
             </div>
           </div>
+
+          <div class="muted-box" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#f9fcfb;border-color:var(--primary-border);">
+            <div style="font-size:12px;color:var(--ink);">
+              <strong style="color:var(--primary);">Inherited Parent Outputs (Read-Only Live):</strong>
+              <span data-ctx-health="Default Scorecard Template (Health Dept) + Latest MCVRA Assessment (Dec 10, 2026) + Future Adaptation Actions for Bir Hospital." data-ctx-edu="Default Scorecard Template (Education Dept) + Latest MCVRA Assessment (Dec 10, 2026) + Future Adaptation Actions for Ramjyoti Secondary School.">Default Scorecard Template (Health Dept) + Latest MCVRA Assessment (Dec 10, 2026) + Future Adaptation Actions for Bir Hospital.</span>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="duplicateTemplateToOwn()">Duplicate Template to Own Projects</button>
+          </div>
         </div>
 
         <!-- Facility Quick Profile -->
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Assigned Facility Profile</h2>
+            <h2 class="card-title" data-ctx-health="Assigned Facility Profile" data-ctx-edu="Assigned School Profile">Assigned Facility Profile</h2>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="muted-box" style="display:flex;justify-content:space-between;">
-              <span style="color:var(--ink-secondary);">Facility Name</span>
-              <strong>Bir Hospital</strong>
+              <span style="color:var(--ink-secondary);" data-ctx-health="Facility Name" data-ctx-edu="School Name">Facility Name</span>
+              <strong data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti Secondary School">Bir Hospital</strong>
             </div>
             <div class="muted-box" style="display:flex;justify-content:space-between;">
               <span style="color:var(--ink-secondary);">Ward</span>
-              <strong>Ward 4</strong>
+              <strong data-ctx-health="Ward 4" data-ctx-edu="Ward 7">Ward 4</strong>
             </div>
             <div class="muted-box" style="display:flex;justify-content:space-between;">
-              <span style="color:var(--ink-secondary);">Bed Capacity</span>
-              <strong>450 beds</strong>
+              <span style="color:var(--ink-secondary);" data-ctx-health="Bed Capacity" data-ctx-edu="Enrolled Students">Bed Capacity</span>
+              <strong data-ctx-health="450 beds" data-ctx-edu="1,250 students">450 beds</strong>
             </div>
             <div class="muted-box" style="display:flex;justify-content:space-between;">
               <span style="color:var(--ink-secondary);">Last Model Run</span>
-              <strong>Dec 10, 2026 (by Health Dept)</strong>
+              <strong data-ctx-health="Dec 10, 2026 (by Health Dept)" data-ctx-edu="Dec 10, 2026 (by Education Dept)">Dec 10, 2026 (by Health Dept)</strong>
             </div>
           </div>
-          <div style="margin-top:14px;display:flex;gap:8px;">
-            <button class="btn btn-outline btn-sm" style="flex:1;" type="button">Export Scorecard PDF</button>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-primary btn-sm" style="width:100%;" type="button" onclick="duplicateTemplateToOwn()">Duplicate Parent Template &amp; Create Own</button>
+            <button class="btn btn-outline btn-sm" style="width:100%;" type="button">Export Scorecard PDF</button>
           </div>
+          <p class="stat-meta" style="margin-top:8px;margin-bottom:0;">Requires <span class="code-chip">Scoped Data + Modules</span>. Live parent view above stays synced automatically.</p>
         </div>
       </div>
 
@@ -160,8 +170,8 @@
       <div id="scoped-data" class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Data Catalogue — Hospitals_Survey.xlsx (Row-Scoped)</h2>
-            <p class="page-subtitle">Backend applied <span class="code-chip">WHERE facility_name IN ('Bir Hospital')</span> · Showing 1 of 50 total rows in Health Dept's dataset.</p>
+            <h2 class="card-title" data-ctx-health="Data Catalogue — Hospitals_Survey.xlsx (Row-Scoped)" data-ctx-edu="Data Catalogue — Schools_Survey.xlsx (Row-Scoped)">Data Catalogue — Hospitals_Survey.xlsx (Row-Scoped)</h2>
+            <p class="page-subtitle" data-ctx-health-html="Backend applied <span class='code-chip'>WHERE facility_name IN ('Bir Hospital')</span> · Showing 1 of 50 total rows in Health Dept's dataset." data-ctx-edu-html="Backend applied <span class='code-chip'>WHERE school_name IN ('Ramjyoti Secondary School')</span> · Showing 1 of 124 total rows in Education Dept's dataset.">Backend applied <span class="code-chip">WHERE facility_name IN ('Bir Hospital')</span> · Showing 1 of 50 total rows in Health Dept's dataset.</p>
           </div>
           <span class="pill pill-green">1 Authorized Row</span>
         </div>
@@ -170,10 +180,10 @@
             <thead>
               <tr>
                 <th>_id</th>
-                <th>facility_name</th>
+                <th data-ctx-health="facility_name" data-ctx-edu="school_name">facility_name</th>
                 <th>ward_no</th>
-                <th>beds</th>
-                <th>backup_power_hrs</th>
+                <th data-ctx-health="beds" data-ctx-edu="students">beds</th>
+                <th data-ctx-health="backup_power_hrs" data-ctx-edu="safe_exits">backup_power_hrs</th>
                 <th>risk_score</th>
                 <th>risk_category</th>
               </tr>
@@ -181,11 +191,11 @@
             <tbody>
               <tr>
                 <td>1</td>
-                <td><strong>Bir Hospital</strong></td>
-                <td>4</td>
-                <td>450</td>
-                <td>18 hrs</td>
-                <td><strong>0.62</strong></td>
+                <td><strong data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti Secondary School">Bir Hospital</strong></td>
+                <td data-ctx-health="4" data-ctx-edu="7">4</td>
+                <td data-ctx-health="450" data-ctx-edu="1,250">450</td>
+                <td data-ctx-health="18 hrs" data-ctx-edu="4 exits">18 hrs</td>
+                <td><strong data-ctx-health="0.62" data-ctx-edu="0.58">0.62</strong></td>
                 <td><span class="pill pill-amber">Medium-High</span></td>
               </tr>
             </tbody>
@@ -194,13 +204,20 @@
       </div>
     </section>
 
-    <!-- TAB 2: BIR HOSPITAL'S OWN INDEPENDENT PROJECTS -->
+    <!-- TAB 2: OWN INDEPENDENT PROJECTS -->
     <section id="tab-own" style="display:none;">
+      <div id="duplicateSuccessBanner" class="scope-banner" style="display:none;margin-bottom:14px;">
+        <div>
+          <strong style="color:var(--primary);">Template Duplicated into Your Own Projects</strong>
+          <span style="color:var(--ink-secondary);margin-left:8px;font-size:13px;" data-ctx-health="Copied Health Dept's Default Scorecard &amp; MCVRA Assessment structure (without municipal data rows). Attach your own survey file to run independently." data-ctx-edu="Copied Education Dept's Default Scorecard &amp; MCVRA Assessment structure (without municipal data rows). Attach your own survey file to run independently.">Copied Health Dept's Default Scorecard &amp; MCVRA Assessment structure (without municipal data rows). Attach your own survey file to run independently.</span>
+        </div>
+        <span class="pill pill-green">Ready for Own Survey</span>
+      </div>
       <div class="card" id="projects-section">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Bir Hospital's Own Projects &amp; Survey Data</h2>
-            <p class="page-subtitle">Full create/edit access using Bir Hospital's workspace-level modules (<span class="code-chip">assessment</span>, <span class="code-chip">data</span>, <span class="code-chip">map</span>). Visible to Health Dept &amp; Municipality via ancestor roll-up; hidden from sibling hospitals.</p>
+            <h2 class="card-title" data-ctx-health="Bir Hospital's Own Projects &amp; Survey Data" data-ctx-edu="Ramjyoti School's Own Projects &amp; Survey Data">Bir Hospital's Own Projects &amp; Survey Data</h2>
+            <p class="page-subtitle" data-ctx-health-html="Full create/edit access using Bir Hospital's workspace-level modules (<span class='code-chip'>assessment</span>, <span class='code-chip'>data</span>, <span class='code-chip'>map</span>). Visible to Health Dept &amp; Municipality via ancestor roll-up; hidden from sibling hospitals." data-ctx-edu-html="Full create/edit access using Ramjyoti School's workspace-level modules (<span class='code-chip'>assessment</span>, <span class='code-chip'>data</span>, <span class='code-chip'>map</span>). Visible to Education Dept &amp; Municipality via ancestor roll-up; hidden from sibling schools.">Full create/edit access using Bir Hospital's workspace-level modules (<span class="code-chip">assessment</span>, <span class="code-chip">data</span>, <span class="code-chip">map</span>). Visible to Health Dept &amp; Municipality via ancestor roll-up; hidden from sibling hospitals.</p>
           </div>
           <button class="btn btn-primary btn-sm" type="button">+ Create Own Project</button>
         </div>
@@ -215,12 +232,12 @@
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="ownProjectsTbody">
               <tr>
-                <td><strong>Bir Hospital Internal ER Audit</strong></td>
-                <td>ER_Equipment_Survey_2026.xlsx (12 wards)</td>
+                <td><strong data-ctx-health="Bir Hospital Internal ER Audit" data-ctx-edu="Ramjyoti School Earthquake Drill Audit">Bir Hospital Internal ER Audit</strong></td>
+                <td data-ctx-health="ER_Equipment_Survey_2026.xlsx (12 wards)" data-ctx-edu="Classroom_Safety_Checklist_2026.xlsx (18 rooms)">ER_Equipment_Survey_2026.xlsx (12 wards)</td>
                 <td>1 MCVRA Model (Draft)</td>
-                <td><span class="pill pill-green">Bir Hospital + Ancestors (B, A)</span></td>
+                <td><span class="pill pill-green" data-ctx-health="Bir Hospital + Ancestors (B, A)" data-ctx-edu="Ramjyoti School + Ancestors (B, A)">Bir Hospital + Ancestors (B, A)</span></td>
                 <td><button class="btn btn-outline btn-sm" type="button">Open &amp; Edit</button></td>
               </tr>
             </tbody>
@@ -236,6 +253,28 @@
       btn.classList.add('active');
       document.getElementById('tab-shared').style.display = tab === 'shared' ? 'block' : 'none';
       document.getElementById('tab-own').style.display = tab === 'own' ? 'block' : 'none';
+    }
+
+    function duplicateTemplateToOwn() {
+      const ctx = window.getDastaaContext ? window.getDastaaContext() : 'health';
+      const isEdu = ctx === 'education';
+      const tbody = document.getElementById('ownProjectsTbody');
+      if (!document.getElementById('duplicatedTemplateRow')) {
+        const tr = document.createElement('tr');
+        tr.id = 'duplicatedTemplateRow';
+        tr.innerHTML = `
+          <td>
+            <strong data-ctx-health="Bir Hospital Own Copy (From Health Dept Default Template)" data-ctx-edu="Ramjyoti School Own Copy (From Education Dept Default Template)">${isEdu ? 'Ramjyoti School Own Copy (From Education Dept Default Template)' : 'Bir Hospital Own Copy (From Health Dept Default Template)'}</strong>
+          </td>
+          <td style="color:var(--ink-secondary);">Upload own survey dataset</td>
+          <td><span class="pill pill-blue">Duplicated Structure · Ready</span></td>
+          <td><span class="pill pill-green" data-ctx-health="Bir Hospital + Ancestors (B, A)" data-ctx-edu="Ramjyoti School + Ancestors (B, A)">${isEdu ? 'Ramjyoti School + Ancestors (B, A)' : 'Bir Hospital + Ancestors (B, A)'}</span></td>
+          <td><button class="btn btn-primary btn-sm" type="button">Upload Survey &amp; Run</button></td>
+        `;
+        tbody.prepend(tr);
+      }
+      document.getElementById('duplicateSuccessBanner').style.display = 'flex';
+      switchTab('own', document.getElementById('btnTabOwn'));
     }
   </script>
   <script src="../switcher.js"></script>

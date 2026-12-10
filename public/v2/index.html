@@ -51,19 +51,19 @@
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>B · Health Department</strong>
+            <strong data-ctx-health="B · Health Department" data-ctx-edu="B · Education Department">B · Health Department</strong>
             <span class="code-chip">path: 1.1</span>
           </div>
           <p class="stat-meta">Default Dashboard · <span class="code-chip">allow_subtree: true</span></p>
-          <p class="stat-meta">Can personalize own homepage (Default / Builder) &amp; invite scoped facilities.</p>
+          <p class="stat-meta" data-ctx-health="Can personalize own homepage (Default / Builder) &amp; invite scoped facilities." data-ctx-edu="Can personalize own homepage (Default / Builder) &amp; invite scoped schools.">Can personalize own homepage (Default / Builder) &amp; invite scoped facilities.</p>
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>C · Bir Hospital</strong>
+            <strong data-ctx-health="C · Bir Hospital" data-ctx-edu="C · Ramjyoti School">C · Bir Hospital</strong>
             <span class="code-chip">path: 1.1.1</span>
           </div>
-          <p class="stat-meta">Individual Scoped · <span class="code-chip">facility_name = Bir Hospital</span></p>
-          <p class="stat-meta">Live View-only of B's Bir Hospital scorecard + optional own workspace modules.</p>
+          <p class="stat-meta">Individual Scoped · <span class="code-chip">allow_subtree: false</span></p>
+          <p class="stat-meta" data-ctx-health="Leaf node deriving live scorecard &amp; assessment strictly from immediate parent (1.1 Health Dept); optional duplicate-to-own." data-ctx-edu="Leaf node deriving live scorecard &amp; assessment strictly from immediate parent (1.1 Education Dept); optional duplicate-to-own.">Leaf node deriving live scorecard &amp; assessment strictly from immediate parent (1.1 Health Dept); optional duplicate-to-own.</p>
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -110,11 +110,11 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="pill pill-blue">dashboard_type: individual_scoped</span>
-            <span class="code-chip">Bir Hospital (1.1.1)</span>
+            <span class="code-chip" data-ctx-health="Bir Hospital (1.1.1)" data-ctx-edu="Ramjyoti School (1.1.1)">Bir Hospital (1.1.1)</span>
           </div>
           <h3 class="card-title">3. Individual Scoped Dashboard</h3>
-          <p class="page-subtitle">
-            Dedicated single-entity portal: live View-only row-scoped scorecard &amp; assessment from Health Dept (compulsory) + optional own projects via workspace modules.
+          <p class="page-subtitle" data-ctx-health="Leaf portal (allow_subtree=false) deriving live default scorecard &amp; assessment strictly from immediate parent (Health Dept), with optional template duplicate to own projects." data-ctx-edu="Leaf portal (allow_subtree=false) deriving live default scorecard &amp; assessment strictly from immediate parent (Education Dept), with optional template duplicate to own projects.">
+            Leaf portal (allow_subtree=false) deriving live default scorecard &amp; assessment strictly from immediate parent (Health Dept), with optional template duplicate to own projects.
           </p>
         </div>
         <a class="btn btn-primary" href="./individual-scoped-dashboard.html">Open Individual Scoped &rarr;</a>
@@ -156,7 +156,7 @@
           </div>
           <h3 class="card-title">6. Invite Member &amp; Multi-Case Scenarios</h3>
           <p class="page-subtitle">
-            Interactive Invite modal + Multi-Case Scenario Plotter showing Root vs. Sub-node vs. Individual Scoped delegation rules and live <span class="code-chip">WPMPMTU</span> + <span class="code-chip">WorkspaceUserDataScope</span> payloads.
+            Interactive Invite modal + Multi-Case Scenario Plotter showing Root vs. Sub-node delegation &amp; Individual Scoped leaf inheritance rules with live <span class="code-chip">WPMPMTU</span> + <span class="code-chip">WorkspaceUserDataScope</span> payloads.
           </p>
         </div>
         <a class="btn btn-primary" href="./invite-row-scope.html">Open Invite &amp; Scenarios &rarr;</a>
@@ -191,11 +191,11 @@
             </tr>
             <tr>
               <td><strong>Individual Scoped</strong> (<span class="code-chip">individual_scoped</span>)</td>
-              <td>Dedicated single-facility portal (live scoped scorecard, data row, own projects)</td>
-              <td>Root (<span class="code-chip">1</span>), <span class="code-chip">default</span>, or <span class="code-chip">individual_scoped</span> (with <span class="code-chip">allow_subtree=true</span>)</td>
-              <td>Optional (Yes / No)</td>
+              <td>Dedicated single-entity portal (live immediate-parent scorecard, assessment &amp; data row + optional duplicate-to-own)</td>
+              <td>Root (<span class="code-chip">1</span>) or any <span class="code-chip">default</span> node with <span class="code-chip">allow_subtree=true</span> (immediate parent only)</td>
+              <td>Always Disabled (Leaf-only)</td>
               <td><strong>Scoped Data Only</strong> or <strong>Scoped Data + Modules</strong> (no Project-level / Module+Project)</td>
-              <td><strong>Compulsory</strong> (View-only live rows); Modules optional</td>
+              <td><strong>Compulsory</strong> (immediate parent live view); modules unlock duplicate-to-own</td>
             </tr>
             <tr>
               <td><strong>Analytics-Only</strong> (<span class="code-chip">view_analytics</span>)</td>

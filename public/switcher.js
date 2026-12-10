@@ -3,18 +3,85 @@
   const isV1 = path.includes('/v1/');
   const currentVersion = isV1 ? 'v1' : 'v2';
   const file = path.split('/').pop() || 'index.html';
+  const STORAGE_KEY = 'dastaa_prd_v2_context';
+
+  function getStoredContext() {
+    try {
+      const val = localStorage.getItem(STORAGE_KEY);
+      return val === 'education' ? 'education' : 'health';
+    } catch {
+      return 'health';
+    }
+  }
+
+  function setStoredContext(ctx) {
+    try {
+      localStorage.setItem(STORAGE_KEY, ctx);
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  let currentContext = getStoredContext();
+  window.getDastaaContext = function () {
+    return currentContext;
+  };
 
   const wrap = document.createElement('div');
   wrap.className = 'version-float';
   wrap.innerHTML = `
-    <label for="dastaaUiVersion">UI Version</label>
-    <select id="dastaaUiVersion" aria-label="Select UI version">
-      <option value="v1" ${currentVersion === 'v1' ? 'selected' : ''}>V1 — Default DASTAA + Superadmin</option>
-      <option value="v2" ${currentVersion === 'v2' ? 'selected' : ''}>V2 — Multi-Dashboard &amp; Row-Scope</option>
-    </select>
+    ${
+      !isV1
+        ? `<div style="display:flex;align-items:center;gap:6px;">
+             <label for="dastaaContextSelect">Context</label>
+             <select id="dastaaContextSelect" aria-label="Select domain context">
+               <option value="health" ${currentContext === 'health' ? 'selected' : ''}>Health</option>
+               <option value="education" ${currentContext === 'education' ? 'selected' : ''}>Education</option>
+             </select>
+           </div>
+           <span style="color:rgba(255,255,255,0.28);">|</span>`
+        : ''
+    }
+    <div style="display:flex;align-items:center;gap:6px;">
+      <label for="dastaaUiVersion">UI Version</label>
+      <select id="dastaaUiVersion" aria-label="Select UI version">
+        <option value="v1" ${currentVersion === 'v1' ? 'selected' : ''}>V1 — Default DASTAA + Superadmin</option>
+        <option value="v2" ${currentVersion === 'v2' ? 'selected' : ''}>V2 — Multi-Dashboard &amp; Row-Scope</option>
+      </select>
+    </div>
   `;
 
   document.body.appendChild(wrap);
+
+  function applyDeclarativeContext(ctx) {
+    const textAttr = ctx === 'education' ? 'data-ctx-edu' : 'data-ctx-health';
+    document.querySelectorAll('[data-ctx-health][data-ctx-edu]').forEach(el => {
+      el.textContent = el.getAttribute(textAttr);
+    });
+    const htmlAttr = ctx === 'education' ? 'data-ctx-edu-html' : 'data-ctx-health-html';
+    document.querySelectorAll('[data-ctx-health-html][data-ctx-edu-html]').forEach(el => {
+      el.innerHTML = el.getAttribute(htmlAttr);
+    });
+  }
+
+  function notifyContext(ctx) {
+    applyDeclarativeContext(ctx);
+    if (typeof window.onDastaaContextChange === 'function') {
+      window.onDastaaContextChange(ctx);
+    }
+    window.dispatchEvent(new CustomEvent('dastaa:context-change', { detail: { context: ctx } }));
+  }
+
+  const contextSelect = document.getElementById('dastaaContextSelect');
+  if (contextSelect) {
+    contextSelect.addEventListener('change', function () {
+      currentContext = this.value === 'education' ? 'education' : 'health';
+      setStoredContext(currentContext);
+      notifyContext(currentContext);
+    });
+    // Apply stored context on initial load
+    notifyContext(currentContext);
+  }
 
   const select = document.getElementById('dastaaUiVersion');
   select.addEventListener('change', function () {
