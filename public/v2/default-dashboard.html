@@ -76,7 +76,7 @@
       <div>
         <strong style="color:var(--ink-strong);">Default Dashboard Shell + Personal Homepage Switcher</strong>
         <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
-          Same workspace &amp; permissions (<span class="code-chip">WPMPMTU</span>). The user owning this dashboard can personalize their homepage between <strong>DASTAA Default</strong> and their <strong>Custom Dashboard (Dashboard Builder)</strong>.
+          Same workspace &amp; permissions (<span class="code-chip">WPMPMTU</span>). The user owning this dashboard can set their homepage to either the <strong>Default Homepage</strong> or a <strong>Dashboard Built by Themselves</strong>.
         </span>
       </div>
       <a class="btn btn-primary btn-sm" href="./invite-row-scope.html">+ Invite Sub-member</a>
@@ -89,8 +89,8 @@
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <div class="tabs" aria-label="Homepage mode">
-          <button id="btnModeDefault" class="tab-btn active" type="button" onclick="setHomepageMode('default')">DASTAA Default Homepage</button>
-          <button id="btnModeCustom" class="tab-btn" type="button" onclick="setHomepageMode('custom')">My Custom Dashboard</button>
+          <button id="btnModeDefault" class="tab-btn active" type="button" onclick="setHomepageMode('default')">Default Homepage</button>
+          <button id="btnModeSelfBuilt" class="tab-btn" type="button" onclick="setHomepageMode('self_built')">My Built Dashboard</button>
         </div>
         <button id="btnEditBuilder" class="btn btn-outline btn-sm" style="display:none;" type="button" onclick="toggleBuilderEdit()">Edit in Dashboard Builder</button>
       </div>
@@ -200,28 +200,28 @@
               <h2 class="card-title">Personalize Homepage</h2>
             </div>
             <p class="page-subtitle" style="margin-top:0;margin-bottom:10px;">
-              Prefer your own Dashboard Builder layout on login? Switch to <strong>My Custom Dashboard</strong> at the top anytime.
+              Prefer a dashboard you built yourself in Dashboard Builder as your homepage? Switch to <strong>My Built Dashboard</strong> at the top anytime.
             </p>
-            <button class="btn btn-outline btn-sm" type="button" onclick="setHomepageMode('custom')">Switch to My Custom Dashboard &rarr;</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="setHomepageMode('self_built')">Switch to My Built Dashboard &rarr;</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- HOMEPAGE MODE 2: USER'S PERSONALIZED CUSTOM DASHBOARD     -->
+    <!-- HOMEPAGE MODE 2: USER'S SELF-BUILT DASHBOARD (BUILDER)    -->
     <!-- ========================================================= -->
-    <section id="home-custom" style="display:none;">
+    <section id="home-self-built" style="display:none;">
       <div class="muted-box" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <strong style="font-size:13px;">Active Custom Homepage:</strong>
+          <strong style="font-size:13px;">Active Self-Built Homepage:</strong>
           <select class="select" style="width:auto;">
-            <option>Health Operations Center (Saved in Dashboard Builder)</option>
+            <option>Health Operations Center (Built in Dashboard Builder)</option>
             <option>Monsoon Hospital Readiness Board</option>
           </select>
           <span class="pill pill-green">Bounded by WPMPMTU</span>
         </div>
-        <span class="stat-meta" style="margin:0;">Stored on <span class="code-chip">WorkspaceUser.homepage_mode = custom_dashboard</span></span>
+        <span class="stat-meta" style="margin:0;">Stored on <span class="code-chip">WorkspaceUser.homepage_mode = self_built_dashboard</span></span>
       </div>
 
       <div class="builder-banner">
@@ -322,13 +322,13 @@
 
   <script>
     function setHomepageMode(mode) {
-      const isCustom = mode === 'custom';
-      document.getElementById('home-default').style.display = isCustom ? 'none' : 'block';
-      document.getElementById('home-custom').style.display = isCustom ? 'block' : 'none';
-      document.getElementById('btnModeDefault').classList.toggle('active', !isCustom);
-      document.getElementById('btnModeCustom').classList.toggle('active', isCustom);
-      document.getElementById('btnEditBuilder').style.display = isCustom ? 'inline-flex' : 'none';
-      if (!isCustom) {
+      const isSelfBuilt = mode === 'self_built';
+      document.getElementById('home-default').style.display = isSelfBuilt ? 'none' : 'block';
+      document.getElementById('home-self-built').style.display = isSelfBuilt ? 'block' : 'none';
+      document.getElementById('btnModeDefault').classList.toggle('active', !isSelfBuilt);
+      document.getElementById('btnModeSelfBuilt').classList.toggle('active', isSelfBuilt);
+      document.getElementById('btnEditBuilder').style.display = isSelfBuilt ? 'inline-flex' : 'none';
+      if (!isSelfBuilt) {
         document.getElementById('defaultRoot').classList.remove('builder-mode');
         document.getElementById('btnEditBuilder').textContent = 'Edit in Dashboard Builder';
       }

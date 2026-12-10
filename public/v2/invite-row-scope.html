@@ -372,7 +372,7 @@
             </button>
             <button class="scenario-btn" type="button" onclick="plotScenario('default_homepage', this)">
               <strong style="font-size:13px;display:block;">Case 2 · Default User Personalizes Own Homepage</strong>
-              <span class="stat-meta">Health Dept switches between DASTAA Default Homepage &amp; Custom Dashboard (Builder)</span>
+              <span class="stat-meta">Health Dept switches between Default Homepage &amp; a dashboard built by themselves</span>
             </button>
             <button class="scenario-btn" type="button" onclick="plotScenario('health_default_bir', this)">
               <strong style="font-size:13px;display:block;">Case 3 · Health Dept (1.1) &rarr; Bir Hospital (Individual Scoped)</strong>
@@ -715,14 +715,14 @@
       },
       default_homepage: {
         title: 'Case 2 · Default Dashboard Owner Personalizes Homepage',
-        subtitle: 'No separate Custom Dashboard type — any Default user (with Dashboard Builder module) switches their own homepage between DASTAA Default and their Custom Dashboard.',
+        subtitle: 'Default Dashboard is the only standard type — any Default user (with Dashboard Builder module) switches their own homepage between Default Homepage and a dashboard created by themselves.',
         parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: 'Invites Health Dept with Default Dashboard + Dashboard Builder module' },
-        actor: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', subtree: 'homepage_mode: dastaa_default | custom_dashboard' },
+        actor: { name: 'Health Department', path: '1.1', dash: 'Default Dashboard', subtree: 'homepage_mode: default_homepage | self_built_dashboard' },
         allowed: ['Edit Own Homepage Layout', 'Default Dashboard (to children)', 'Individual Scoped (to children)'],
         blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
         children: [
-          { name: 'Option A: DASTAA Default Homepage', path: 'User Choice', dash: 'Standard Analytics Home', scope: 'Same navbar, KPIs, projects & recent scorecards', ok: true },
-          { name: 'Option B: My Custom Dashboard', path: 'User Choice', dash: 'Dashboard Builder Layout', scope: 'Same navbar & WPMPMTU permissions; homepage widgets built by user', ok: true }
+          { name: 'Option A: Default Homepage', path: 'User Choice', dash: 'Standard DASTAA Home', scope: 'Same navbar, KPIs, projects & recent scorecards', ok: true },
+          { name: 'Option B: User-Built Homepage', path: 'User Choice', dash: 'Dashboard Builder Layout', scope: 'Same navbar & WPMPMTU permissions; homepage widgets built by user', ok: true }
         ],
         tryProfile: 'child_default',
         tryUrl: './default-dashboard.html'
