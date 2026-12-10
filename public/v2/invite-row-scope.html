@@ -253,13 +253,7 @@
                   <strong style="font-size:12px;">Module-Level Permissions (Optional — For Own Projects Only)</strong>
                   <span class="pill pill-neutral" style="font-size:11px;">Project-level &amp; Module+Project disabled here</span>
                 </div>
-                <div class="grid-3">
-                  <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                  <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                  <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
-                  <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
-                  <label class="check-row"><input type="checkbox" class="ind-mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
-                </div>
+                <div id="indModulesContainer"></div>
               </div>
             </div>
 
@@ -306,27 +300,16 @@
               </div>
 
               <div id="moduleSection" class="muted-box" style="margin-bottom:12px;">
-                <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Workspace Modules (Assigning Dashboard Builder lets user personalize their own homepage)</div>
-                <div class="grid-3">
-                  <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                  <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-                  <label class="check-row"><input type="checkbox" class="mod-chk" value="assessment" checked onchange="renderPreview()" /> Risk Assessment</label>
-                  <label class="check-row"><input type="checkbox" class="mod-chk" value="weather" onchange="renderPreview()" /> Weather Monitoring</label>
-                  <label class="check-row"><input type="checkbox" class="mod-chk" value="communication" onchange="renderPreview()" /> Risk Communication</label>
-                  <label class="check-row"><input type="checkbox" class="mod-chk" value="dashboard-builder" checked onchange="renderPreview()" /> Dashboard Builder</label>
-                </div>
+                <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Workspace Modules (From integrated-core Catalog)</div>
+                <div id="stdModulesContainer"></div>
               </div>
 
               <div id="projectSection" class="card" style="padding:14px;">
-                <strong style="font-size:13px;display:block;margin-bottom:8px;">Project: Municipality Hospital Risk 2026 (Granular Permissions)</strong>
-                <div class="grid-3">
-                  <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:view" checked onchange="renderPreview()" /> assessment:view</label>
-                  <label class="check-row"><input type="checkbox" class="std-perm" value="assessment:edit" checked onchange="renderPreview()" /> assessment:edit</label>
-                  <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:view" checked onchange="renderPreview()" /> scorecard:view</label>
-                  <label class="check-row"><input type="checkbox" class="std-perm" value="scorecard:edit" onchange="renderPreview()" /> scorecard:edit</label>
-                  <label class="check-row"><input type="checkbox" class="std-perm" value="data:view" checked onchange="renderPreview()" /> data:view</label>
-                  <label class="check-row"><input type="checkbox" class="std-perm" value="data:export" checked onchange="renderPreview()" /> data:export</label>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                  <strong style="font-size:13px;">Project: Municipality Hospital Risk 2026 (All 172 Granular Permissions)</strong>
+                  <span class="pill pill-green" style="font-size:11px;">Categorized by Module</span>
                 </div>
+                <div id="stdProjectPermsContainer"></div>
               </div>
             </div>
           </div>
@@ -461,6 +444,7 @@
     </section>
   </main>
 
+  <script src="../permissions-catalog.js"></script>
   <script>
     function switchTopTab(tab) {
       document.getElementById('topTabConfig').classList.toggle('active', tab === 'config');
@@ -596,6 +580,27 @@
       renderPreview();
     }
 
+    let indModuleCtrl = null;
+    let stdModuleCtrl = null;
+    let stdPermCtrl = null;
+
+    function initPermissionPickers() {
+      indModuleCtrl = window.mountWorkspaceModuleSelector({
+        containerId: 'indModulesContainer',
+        initialModules: ['assessment'],
+        onChange: () => renderPreview()
+      });
+      stdModuleCtrl = window.mountWorkspaceModuleSelector({
+        containerId: 'stdModulesContainer',
+        initialModules: ['assessment', 'weather'],
+        onChange: () => renderPreview()
+      });
+      stdPermCtrl = window.mountGranularPermissionAccordion({
+        containerId: 'stdProjectPermsContainer',
+        onChange: () => renderPreview()
+      });
+    }
+
     function renderPreview() {
       const prof = INVITER_PROFILES[inviterKey];
       const parentPath = prof.parentPath;
@@ -628,10 +633,7 @@
 
       if (dashType === 'individual_scoped') {
         const includeModules = individualMode === 'scoped_plus_modules';
-        const indMods = ['core', 'data', 'map'];
-        if (includeModules) {
-          document.querySelectorAll('.ind-mod-chk:checked').forEach(c => indMods.push(c.value));
-        }
+        const indMods = includeModules && indModuleCtrl ? indModuleCtrl.getSelectedModules() : [];
         const selectedVals = Array.from(document.querySelectorAll('.val-chk:checked')).map(c => c.value);
         const col = document.getElementById('selColumn').value;
         const dataset = document.getElementById('selDataset').value;
@@ -666,11 +668,12 @@
         return;
       }
 
-      const mods = ['core', 'data', 'map'];
-      if (accessScope === 'module_only' || accessScope === 'both') {
-        document.querySelectorAll('.mod-chk:checked').forEach(c => mods.push(c.value));
-      }
-      const stdPerms = Array.from(document.querySelectorAll('.std-perm:checked')).map(c => c.value);
+      const mods = (accessScope === 'module_only' || accessScope === 'both') && stdModuleCtrl
+        ? stdModuleCtrl.getSelectedModules()
+        : [];
+      const stdPerms = (accessScope === 'project_only' || accessScope === 'both') && stdPermCtrl
+        ? stdPermCtrl.getSelectedPermissions()
+        : [];
 
       const payload = {
         workspace_user: {
@@ -680,14 +683,19 @@
           sub_label: document.getElementById('inpSub').value,
           email: document.getElementById('inpEmail').value,
           dashboard_type: 'default',
-          homepage_mode: 'dastaa_default (user can personalize)',
+          homepage_mode: 'default_homepage (user can personalize)',
           allow_subtree: document.getElementById('chkSubtree').checked
         },
         wpmpmtu_workspace_level: (accessScope === 'module_only' || accessScope === 'both')
           ? { project_id: null, modules: mods, mode: 'full_module_permissions' }
           : null,
         wpmpmtu_project_level: (accessScope === 'project_only' || accessScope === 'both')
-          ? { project_id: 12, project_name: 'Municipality Hospital Risk 2026', permissions: stdPerms }
+          ? {
+              project_id: 12,
+              project_name: 'Municipality Hospital Risk 2026',
+              total_selected_permissions: stdPerms.length,
+              permissions: stdPerms
+            }
           : null,
         workspace_user_data_scope: []
       };
@@ -844,6 +852,7 @@
       switchTopTab('config');
     }
 
+    initPermissionPickers();
     updateValueOptions();
     applyInviterProfile();
     plotScenario('root_full');

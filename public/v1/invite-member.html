@@ -83,26 +83,16 @@
           </div>
 
           <div id="v1-mods" class="muted-box" style="margin-bottom:12px;">
-            <strong style="font-size:12px;display:block;margin-bottom:8px;">Workspace Modules</strong>
-            <div class="grid-3">
-              <label class="check-row"><input type="checkbox" checked disabled /> Data Catalogue <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-              <label class="check-row"><input type="checkbox" checked disabled /> Maps <span class="pill pill-neutral" style="font-size:10px;">Default</span></label>
-              <label class="check-row"><input type="checkbox" checked /> Risk Assessment</label>
-              <label class="check-row"><input type="checkbox" /> Weather Monitoring</label>
-              <label class="check-row"><input type="checkbox" /> Risk Communication</label>
-            </div>
+            <strong style="font-size:12px;display:block;margin-bottom:8px;">Workspace Modules (From integrated-core Catalog)</strong>
+            <div id="v1ModulesContainer"></div>
           </div>
 
           <div id="v1-projs" class="card" style="padding:14px;display:none;">
-            <strong style="font-size:13px;display:block;margin-bottom:8px;">Project: Municipality Hospital Risk 2026</strong>
-            <div class="grid-3">
-              <label class="check-row"><input type="checkbox" checked /> assessment:view</label>
-              <label class="check-row"><input type="checkbox" checked /> assessment:edit</label>
-              <label class="check-row"><input type="checkbox" checked /> scorecard:view</label>
-              <label class="check-row"><input type="checkbox" /> scorecard:edit</label>
-              <label class="check-row"><input type="checkbox" checked /> data:view</label>
-              <label class="check-row"><input type="checkbox" checked /> data:export</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <strong style="font-size:13px;">Project: Municipality Hospital Risk 2026 (All 172 Granular Permissions)</strong>
+              <span class="pill pill-green" style="font-size:11px;">Categorized by Module</span>
             </div>
+            <div id="v1ProjectPermsContainer"></div>
           </div>
         </div>
       </div>
@@ -114,7 +104,16 @@
     </div>
   </main>
 
+  <script src="../permissions-catalog.js"></script>
   <script>
+    window.mountWorkspaceModuleSelector({
+      containerId: 'v1ModulesContainer',
+      initialModules: ['assessment']
+    });
+    window.mountGranularPermissionAccordion({
+      containerId: 'v1ProjectPermsContainer'
+    });
+
     function setV1Scope(scope, btn) {
       btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
