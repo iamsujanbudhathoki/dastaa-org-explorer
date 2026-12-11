@@ -1,0 +1,399 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+
+function makeLabelTexture(title, countText, accentHex) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 144;
+  const ctx = canvas.getContext('2d');
+
+  // Rounded dark badge with accent border
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const r = 24;
+  ctx.beginPath();
+  ctx.moveTo(r, 8);
+  ctx.lineTo(canvas.width - r, 8);
+  ctx.quadraticCurveTo(canvas.width - 8, 8, canvas.width - 8, r);
+  ctx.lineTo(canvas.width - 8, canvas.height - r);
+  ctx.quadraticCurveTo(canvas.width - 8, canvas.height - 8, canvas.width - r, canvas.height - 8);
+  ctx.lineTo(r, canvas.height - 8);
+  ctx.quadraticCurveTo(8, canvas.height - 8, 8, canvas.height - r);
+  ctx.lineTo(8, r);
+  ctx.quadraticCurveTo(8, 8, r, 8);
+  ctx.closePath();
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = accentHex;
+  ctx.stroke();
+
+  // Accent dot
+  ctx.beginPath();
+  ctx.arc(38, 54, 10, 0, Math.PI * 2);
+  ctx.fillStyle = accentHex;
+  ctx.fill();
+
+  // Table name
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 28px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  ctx.fillText(title, 62, 64);
+
+  // Row count
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+  ctx.fillText(countText, 62, 108);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+window.initDbFlow3D = function initDbFlow3D(config) {
+  const container = document.getElementById(config.containerId);
+  if (!container) return null;
+
+  container.innerHTML = '';
+  container.style.position = 'relative';
+
+  // HUD overlay
+  const hud = document.createElement('div');
+  hud.style.cssText =
+    'position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2;gap:8px;flex-wrap:wrap;';
+  hud.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.28);padding:5px 10px;border-radius:8px;color:#e2e8f0;font-size:11.5px;backdrop-filter:blur(6px);">
+      <span style="width:8px;height:8px;border-radius:50%;background:#208661;display:inline-block;box-shadow:0 0 8px #208661;"></span>
+      <span><strong>3D Live DB Pipeline (${config.versionLabel})</strong> · Drag to rotate · Scroll to zoom</span>
+    </div>
+    <div style="display:flex;gap:6px;pointer-events:auto;">
+      <button type="button" data-act="pulse" style="background:rgba(32,134,97,0.92);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Replay Flow</button>
+      <button type="button" data-act="toggle" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Pause</button>
+      <button type="button" data-act="reset" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Reset View</button>
+    </div>
+  `;
+  container.appendChild(hud);
+
+  const width = container.clientWidth || 760;
+  const height = container.clientHeight || 360;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1220);
+  scene.fog = new THREE.FogExp2(0x0b1220, 0.022);
+
+  const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
+  let targetTheta = 0.08;
+  let targetPhi = 1.06;
+  let targetRadius = config.cameraRadius || 21;
+  let theta = targetTheta;
+  let phi = targetPhi;
+  let radius = targetRadius;
+
+  function updateCamera() {
+    camera.position.x = radius * Math.sin(phi) * Math.sin(theta);
+    camera.position.y = radius * Math.cos(phi);
+    camera.position.z = radius * Math.sin(phi) * Math.cos(theta);
+    camera.lookAt(0, -0.3, 0);
+  }
+  updateCamera();
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.cursor = 'grab';
+  container.appendChild(renderer.domElement);
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.9));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  dirLight.position.set(10, 18, 12);
+  scene.add(dirLight);
+  const accentLight = new THREE.PointLight(0x208661, 1.4, 40);
+  accentLight.position.set(-8, 6, 8);
+  scene.add(accentLight);
+
+  // Subtle floor grid
+  const grid = new THREE.GridHelper(36, 24, 0x1e293b, 0x162033);
+  grid.position.y = -3.4;
+  scene.add(grid);
+
+  // Build nodes
+  const nodeMap = new Map();
+  const baseGeo = new THREE.CylinderGeometry(1.05, 1.15, 0.7, 28);
+  const ringGeo = new THREE.RingGeometry(1.25, 1.45, 32);
+
+  config.nodes.forEach(n => {
+    const color = new THREE.Color(n.color || '#208661');
+    const group = new THREE.Group();
+    group.position.set(n.x, n.y || 0, n.z);
+
+    // Cylinder stack representing DB table
+    const mat = new THREE.MeshStandardMaterial({
+      color,
+      emissive: color.clone().multiplyScalar(0.28),
+      metalness: 0.25,
+      roughness: 0.35
+    });
+    const mesh = new THREE.Mesh(baseGeo, mat);
+    group.add(mesh);
+
+    // Pulse ring
+    const ringMat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = -0.32;
+    group.add(ring);
+
+    // Label sprite
+    const labelTex = makeLabelTexture(n.label, '0 rows', n.color || '#208661');
+    const spriteMat = new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.scale.set(4.6, 1.3, 1);
+    sprite.position.set(0, 1.45, 0);
+    group.add(sprite);
+
+    scene.add(group);
+    nodeMap.set(n.id, {
+      cfg: n,
+      group,
+      mesh,
+      mat,
+      ring,
+      ringMat,
+      sprite,
+      pulse: 0,
+      count: 0
+    });
+  });
+
+  // Build curved FK edges + ambient flowing particles
+  const edgeMap = new Map();
+  const ambientPackets = [];
+  const burstPackets = [];
+  const packetGeo = new THREE.SphereGeometry(0.18, 12, 12);
+  const burstGeo = new THREE.SphereGeometry(0.28, 14, 14);
+
+  config.edges.forEach(e => {
+    const a = nodeMap.get(e.from);
+    const b = nodeMap.get(e.to);
+    if (!a || !b) return;
+
+    const p1 = a.group.position.clone();
+    const p2 = b.group.position.clone();
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    mid.y += e.arc !== undefined ? e.arc : 1.15;
+
+    const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
+    const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.055, 8, false);
+    const edgeColor = new THREE.Color(e.color || '#38bdf8');
+    const tubeMat = new THREE.MeshBasicMaterial({
+      color: edgeColor,
+      transparent: true,
+      opacity: 0.32
+    });
+    const tube = new THREE.Mesh(tubeGeo, tubeMat);
+    scene.add(tube);
+
+    const key = `${e.from}->${e.to}`;
+    edgeMap.set(key, { cfg: e, curve, tubeMat, glow: 0, color: edgeColor });
+
+    // 2 continuous ambient packets per edge
+    for (let i = 0; i < 2; i++) {
+      const pMat = new THREE.MeshBasicMaterial({ color: edgeColor });
+      const sphere = new THREE.Mesh(packetGeo, pMat);
+      scene.add(sphere);
+      ambientPackets.push({
+        curve,
+        mesh: sphere,
+        t: i * 0.5 + Math.random() * 0.2,
+        speed: 0.16 + Math.random() * 0.07
+      });
+    }
+  });
+
+  function spawnBurst(edgeKey, count = 4) {
+    const edge = edgeMap.get(edgeKey);
+    if (!edge) return;
+    edge.glow = 1.0;
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
+      const mesh = new THREE.Mesh(burstGeo, mat);
+      scene.add(mesh);
+      burstPackets.push({
+        curve: edge.curve,
+        mesh,
+        t: -i * 0.12,
+        speed: 0.72,
+        toNode: edge.cfg.to
+      });
+    }
+  }
+
+  let lastFlowEdges = config.edges.slice(0, 4).map(e => `${e.from}->${e.to}`);
+  let lastFlowNodes = config.nodes.slice(0, 3).map(n => n.id);
+
+  function triggerFlow(edgeKeys = [], touchedNodes = []) {
+    if (edgeKeys.length) lastFlowEdges = edgeKeys;
+    if (touchedNodes.length) lastFlowNodes = touchedNodes;
+    edgeKeys.forEach(k => spawnBurst(k, 5));
+    touchedNodes.forEach(id => {
+      const n = nodeMap.get(id);
+      if (n) n.pulse = 1.0;
+    });
+  }
+
+  function updateCounts(counts) {
+    Object.entries(counts).forEach(([id, val]) => {
+      const n = nodeMap.get(id);
+      if (!n) return;
+      const num = Number(val) || 0;
+      if (n.count === num && n._renderedOnce) return;
+      n.count = num;
+      n._renderedOnce = true;
+      const oldTex = n.sprite.material.map;
+      n.sprite.material.map = makeLabelTexture(n.cfg.label, `${num} row${num === 1 ? '' : 's'}`, n.cfg.color || '#208661');
+      n.sprite.material.needsUpdate = true;
+      if (oldTex) oldTex.dispose();
+      // Subtle height scale based on row count
+      const hScale = Math.min(2.4, 0.9 + num * 0.06);
+      n.mesh.scale.y = hScale;
+    });
+  }
+
+  // Drag orbit & wheel zoom
+  let isDragging = false;
+  let prevX = 0;
+  let prevY = 0;
+  let isPaused = false;
+  let autoSpin = true;
+
+  renderer.domElement.addEventListener('pointerdown', e => {
+    isDragging = true;
+    autoSpin = false;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    renderer.domElement.style.cursor = 'grabbing';
+  });
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    targetTheta -= dx * 0.007;
+    targetPhi = Math.max(0.35, Math.min(1.48, targetPhi - dy * 0.007));
+  });
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+    renderer.domElement.style.cursor = 'grab';
+  });
+  renderer.domElement.addEventListener('wheel', e => {
+    e.preventDefault();
+    targetRadius = Math.max(10, Math.min(34, targetRadius + e.deltaY * 0.012));
+  }, { passive: false });
+
+  // HUD controls
+  hud.querySelector('[data-act="pulse"]').addEventListener('click', () => {
+    triggerFlow(lastFlowEdges, lastFlowNodes);
+  });
+  const toggleBtn = hud.querySelector('[data-act="toggle"]');
+  toggleBtn.addEventListener('click', () => {
+    isPaused = !isPaused;
+    toggleBtn.textContent = isPaused ? 'Play' : 'Pause';
+  });
+  hud.querySelector('[data-act="reset"]').addEventListener('click', () => {
+    targetTheta = 0.08;
+    targetPhi = 1.06;
+    targetRadius = config.cameraRadius || 21;
+    autoSpin = true;
+  });
+
+  // Resize observer
+  const ro = new ResizeObserver(() => {
+    const w = container.clientWidth || 760;
+    const h = container.clientHeight || 360;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+  ro.observe(container);
+
+  // Animation loop
+  let prevTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    if (!isPaused) {
+      if (autoSpin) targetTheta += dt * 0.09;
+      theta += (targetTheta - theta) * 0.1;
+      phi += (targetPhi - phi) * 0.1;
+      radius += (targetRadius - radius) * 0.1;
+      updateCamera();
+
+      // Ambient flow packets
+      for (const p of ambientPackets) {
+        p.t = (p.t + dt * p.speed) % 1;
+        p.mesh.position.copy(p.curve.getPointAt(p.t));
+      }
+
+      // Burst packets from DB inserts
+      for (let i = burstPackets.length - 1; i >= 0; i--) {
+        const bp = burstPackets[i];
+        bp.t += dt * bp.speed;
+        if (bp.t < 0) {
+          bp.mesh.visible = false;
+          continue;
+        }
+        if (bp.t >= 1) {
+          scene.remove(bp.mesh);
+          bp.mesh.material.dispose();
+          burstPackets.splice(i, 1);
+          const dst = nodeMap.get(bp.toNode);
+          if (dst) dst.pulse = 1.0;
+          continue;
+        }
+        bp.mesh.visible = true;
+        bp.mesh.position.copy(bp.curve.getPointAt(bp.t));
+      }
+
+      // Edge glow decay
+      edgeMap.forEach(ed => {
+        if (ed.glow > 0) {
+          ed.glow = Math.max(0, ed.glow - dt * 0.9);
+          ed.tubeMat.opacity = 0.32 + ed.glow * 0.68;
+        }
+      });
+
+      // Node pulse decay
+      nodeMap.forEach(n => {
+        if (n.pulse > 0) {
+          n.pulse = Math.max(0, n.pulse - dt * 1.1);
+          const s = 1 + n.pulse * 0.45;
+          n.ring.scale.set(s, s, 1);
+          n.ringMat.opacity = 0.22 + n.pulse * 0.72;
+          n.mat.emissiveIntensity = 1 + n.pulse * 1.8;
+        } else {
+          n.ring.scale.set(1, 1, 1);
+          n.ringMat.opacity = 0.22;
+          n.mat.emissiveIntensity = 1;
+        }
+      });
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+
+  return { updateCounts, triggerFlow };
+};
+
+window.dispatchEvent(new Event('dastaa:db-flow-ready'));

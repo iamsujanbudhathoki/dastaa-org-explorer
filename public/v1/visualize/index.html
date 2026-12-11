@@ -141,6 +141,9 @@
 
       <!-- RIGHT TABLES -->
       <div>
+        <div class="db-table-card" style="margin-bottom:16px;">
+          <div id="flow3dCanvas" style="width:100%;height:340px;background:#0b1220;"></div>
+        </div>
         <div class="card" style="padding:14px 16px;margin-bottom:16px;">
           <strong style="font-size:13.5px;color:var(--ink-strong);">V1 Flat Workspace &amp; Project Members (Click to Highlight Rows)</strong>
           <div id="memberStrip" class="tree-pill-bar"></div>
@@ -222,6 +225,7 @@
       const mids = Array.from(document.querySelectorAll('.wsModsBox-chk:checked')).map(c => Number(c.value));
       mids.forEach(mid => db.workspaceModules.push({ id: db.seq.wm++, workspace_id: ws.id, module_id: mid, enabled: true, _b: b }));
       logTx([`core_workspace (id=${ws.id}, name="${name}")`, `core_workspaceuser (email=${email}, role_id=1 Owner)`, `core_workspacemodule (${mids.length} enabled modules)`]);
+      if (flow3d) flow3d.triggerFlow(['ws->wu', 'role->wu', 'ws->wm'], ['ws', 'wu', 'wm']);
       refresh();
     }
 
@@ -233,6 +237,7 @@
       const b = ++batch;
       db.workspaceUsers.push({ id: db.seq.wu++, workspace_id: wsId, user_email: email, role_id: roleId, _b: b });
       logTx([`core_workspaceuser (ws=${wsId}, email=${email}, role_id=${roleId} ${roleName(roleId)})`]);
+      if (flow3d) flow3d.triggerFlow(['ws->wu', 'role->wu'], ['wu']);
       document.getElementById('iuEmail').value = '';
       refresh();
     }
@@ -247,6 +252,7 @@
       const mids = Array.from(document.querySelectorAll('.prModsBox-chk:checked')).map(c => Number(c.value));
       mids.forEach(mid => db.projectModules.push({ id: db.seq.pm++, project_id: p.id, module_id: mid, _b: b }));
       logTx([`core_project (id=${p.id}, ws=${wsId}, name="${name}")`, `core_projectmodulemapping (${mids.length} modules)`]);
+      if (flow3d) flow3d.triggerFlow(['ws->proj', 'proj->pm'], ['proj', 'pm']);
       document.getElementById('prName').value = '';
       refresh();
     }
@@ -259,6 +265,7 @@
       const b = ++batch;
       db.projectUsers.push({ id: db.seq.pu++, project_id: pid, user_email: email, role_id: roleId, _b: b });
       logTx([`core_projectuser (project_id=${pid}, email=${email}, role_id=${roleId} ${roleName(roleId)})`]);
+      if (flow3d) flow3d.triggerFlow(['proj->pu', 'role->pu'], ['pu']);
       document.getElementById('puEmail').value = '';
       refresh();
     }
@@ -278,6 +285,7 @@
         logs.push(`assessment_assessment (id=${a.id}, project_id=${pid}, name="${aName}")`);
       }
       logTx(logs);
+      if (flow3d) flow3d.triggerFlow(aName ? ['proj->ds', 'ds->asmt'] : ['proj->ds'], aName ? ['ds', 'asmt'] : ['ds']);
       document.getElementById('dtName').value = '';
       document.getElementById('dtAsmt').value = '';
       refresh();
@@ -394,8 +402,66 @@
       ].join('');
     }
 
+    let flow3d = null;
+    function syncFlow3DCounts() {
+      if (!flow3d || !db) return;
+      flow3d.updateCounts({
+        role: V1_ROLES.length,
+        ws: db.workspaces.length,
+        wu: db.workspaceUsers.length,
+        wm: db.workspaceModules.length,
+        proj: db.projects.length,
+        pu: db.projectUsers.length,
+        pm: db.projectModules.length,
+        ds: db.datasets.length,
+        asmt: db.assessments.length
+      });
+    }
+
+    function bootFlow3D() {
+      if (flow3d || typeof window.initDbFlow3D !== 'function') return;
+      flow3d = window.initDbFlow3D({
+        containerId: 'flow3dCanvas',
+        versionLabel: 'V1.0 RBAC',
+        cameraRadius: 20,
+        nodes: [
+          { id: 'ws', label: 'core_workspace', x: -7, y: 0, z: -3, color: '#208661' },
+          { id: 'role', label: 'core_role', x: -7, y: 0, z: 3.5, color: '#d97706' },
+          { id: 'wu', label: 'core_workspaceuser', x: -1.2, y: 0, z: 0.5, color: '#417ec9' },
+          { id: 'wm', label: 'core_workspacemodule', x: -1.2, y: 0, z: -4.8, color: '#208661' },
+          { id: 'proj', label: 'core_project', x: 3.8, y: 0, z: -2.2, color: '#208661' },
+          { id: 'pu', label: 'core_projectuser', x: 3.8, y: 0, z: 3.5, color: '#417ec9' },
+          { id: 'pm', label: 'core_projectmodule', x: 8.6, y: 0, z: -4.5, color: '#0d9488' },
+          { id: 'ds', label: 'core_datamanagement', x: 8.6, y: 0, z: 0, color: '#417ec9' },
+          { id: 'asmt', label: 'assessment', x: 8.6, y: 0, z: 4, color: '#6366f1' }
+        ],
+        edges: [
+          { from: 'ws', to: 'wu', color: '#208661' },
+          { from: 'role', to: 'wu', color: '#d97706' },
+          { from: 'ws', to: 'wm', color: '#208661' },
+          { from: 'ws', to: 'proj', color: '#208661' },
+          { from: 'proj', to: 'pu', color: '#417ec9' },
+          { from: 'role', to: 'pu', color: '#d97706' },
+          { from: 'proj', to: 'pm', color: '#0d9488' },
+          { from: 'proj', to: 'ds', color: '#417ec9' },
+          { from: 'ds', to: 'asmt', color: '#6366f1' }
+        ]
+      });
+      syncFlow3DCounts();
+      flow3d.triggerFlow(['ws->wu', 'role->wu', 'ws->proj', 'proj->pu', 'proj->ds', 'ds->asmt'], ['ws', 'wu', 'proj', 'pu']);
+    }
+
+    const _origRefresh = refresh;
+    refresh = function() {
+      _origRefresh();
+      syncFlow3DCounts();
+    };
+
+    window.addEventListener('dastaa:db-flow-ready', bootFlow3D);
     loadV1Preset();
+    bootFlow3D();
   </script>
+  <script type="module" src="../../db-flow-3d.js"></script>
   <script src="../../switcher.js"></script>
 </body>
 </html>

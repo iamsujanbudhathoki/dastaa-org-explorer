@@ -161,6 +161,9 @@
 
       <!-- RIGHT TABLES -->
       <div>
+        <div class="db-table-card" style="margin-bottom:16px;">
+          <div id="flow3dCanvas" style="width:100%;height:340px;background:#0b1220;"></div>
+        </div>
         <div class="card" style="padding:14px 16px;margin-bottom:16px;">
           <strong style="font-size:13.5px;color:var(--ink-strong);">V2 Multi-Level Hierarchy (Click any Node to Highlight All Rows)</strong>
           <div id="treeStrip" class="tree-pill-bar"></div>
@@ -252,6 +255,7 @@
         c++;
       });
       logTx([`core_workspace (id=${ws.id})`, `core_workspaceuser (wuid=${u.id}, path="1", allow_subtree=true — no dashboard_type)`, `core_wpmpmtu (${c} rows, project_id=NULL)`]);
+      if (flow3d) flow3d.triggerFlow(['ws->wu', 'wu->wpm'], ['ws', 'wu', 'wpm']);
       return u;
     }
 
@@ -261,6 +265,8 @@
       const u = { id: db.seq.w++, ws_id: parent.ws_id, label, sub_label: subLabel || '-', email, path: nextPath(parent.path), allow_subtree: allowSubtree, _b: b };
       db.workspaceUsers.push(u);
       const logs = [`core_workspaceuser (wuid=${u.id}, path="${u.path}", allow_subtree=${allowSubtree})`];
+      const edges = ['ws->wu'];
+      const nodes = ['wu'];
       if (mode === 'module_only' || mode === 'both') {
         const ms = Array.from(new Set(['data', 'map', ...mods]));
         let c = 0;
@@ -269,6 +275,7 @@
           c++;
         });
         logs.push(`core_wpmpmtu (${c} workspace-level rows, project_id=NULL)`);
+        edges.push('wu->wpm'); nodes.push('wpm');
       }
       if ((mode === 'project_only' || mode === 'both') && projId) {
         db.projectUsers.push({ id: db.seq.pu++, project_id: projId, wuid: u.id, _b: b });
@@ -277,8 +284,10 @@
           if (mp) db.wpmpmtu.push({ id: db.seq.m++, wuid: u.id, mpid: mp.mpid, perm: mp.perm, project_id: projId, _b: b });
         });
         logs.push(`core_projectuser + core_wpmpmtu (${projMpids.length} granular perms for project_id=${projId})`);
+        edges.push('wu->pu', 'proj->wpm'); nodes.push('pu', 'wpm');
       }
       logTx(logs);
+      if (flow3d) flow3d.triggerFlow(edges, nodes);
       return u;
     }
 
@@ -295,6 +304,7 @@
         c++;
       });
       logTx([`core_project (id=${p.id}, created_by=wuid:${creator.id})`, `core_projectuser (pid=${p.id}, wuid=${creator.id})`, `core_wpmpmtu (${c} rows, project_id=${p.id})`]);
+      if (flow3d) flow3d.triggerFlow(['wu->proj', 'proj->pu', 'proj->wpm'], ['proj', 'pu', 'wpm']);
       return p;
     }
 
@@ -521,8 +531,64 @@
       ].join('');
     }
 
+    let flow3d = null;
+    function syncFlow3DCounts() {
+      if (!flow3d || !db) return;
+      flow3d.updateCounts({
+        ws: db.workspaces.length,
+        wu: db.workspaceUsers.length,
+        wpm: db.wpmpmtu.length,
+        proj: db.projects.length,
+        pu: db.projectUsers.length,
+        ds: db.datasets.length,
+        asmt: db.assessments.length,
+        sc: db.scorecards.length
+      });
+    }
+
+    function bootFlow3D() {
+      if (flow3d || typeof window.initDbFlow3D !== 'function') return;
+      flow3d = window.initDbFlow3D({
+        containerId: 'flow3dCanvas',
+        versionLabel: 'V2.0 Modular IAM (No Dashboard Types)',
+        cameraRadius: 20,
+        nodes: [
+          { id: 'ws', label: 'core_workspace', x: -7.5, y: 0, z: -2.2, color: '#208661' },
+          { id: 'wu', label: 'core_workspaceuser (path)', x: -2.5, y: 0, z: 0.5, color: '#208661' },
+          { id: 'wpm', label: 'core_wpmpmtu', x: 2.2, y: 0, z: -4.2, color: '#0d9488' },
+          { id: 'proj', label: 'core_project', x: 2.8, y: 0, z: 0.8, color: '#417ec9' },
+          { id: 'pu', label: 'core_projectuser', x: -1.8, y: 0, z: 4.4, color: '#417ec9' },
+          { id: 'ds', label: 'core_datamanagement', x: 7.8, y: 0, z: -2.5, color: '#417ec9' },
+          { id: 'asmt', label: 'assessment', x: 7.8, y: 0, z: 1.5, color: '#6366f1' },
+          { id: 'sc', label: 'scorecard_versions', x: 7.8, y: 0, z: 5.0, color: '#d97706' }
+        ],
+        edges: [
+          { from: 'ws', to: 'wu', color: '#208661' },
+          { from: 'wu', to: 'wpm', color: '#0d9488' },
+          { from: 'wu', to: 'proj', color: '#417ec9' },
+          { from: 'proj', to: 'wpm', color: '#0d9488' },
+          { from: 'wu', to: 'pu', color: '#417ec9' },
+          { from: 'proj', to: 'pu', color: '#417ec9' },
+          { from: 'proj', to: 'ds', color: '#417ec9' },
+          { from: 'ds', to: 'asmt', color: '#6366f1' },
+          { from: 'asmt', to: 'sc', color: '#d97706' }
+        ]
+      });
+      syncFlow3DCounts();
+      flow3d.triggerFlow(['ws->wu', 'wu->wpm', 'wu->proj', 'proj->wpm', 'proj->ds', 'ds->asmt', 'asmt->sc'], ['ws', 'wu', 'wpm', 'proj']);
+    }
+
+    const _origRefresh = refresh;
+    refresh = function() {
+      _origRefresh();
+      syncFlow3DCounts();
+    };
+
+    window.addEventListener('dastaa:db-flow-ready', bootFlow3D);
     loadV2Preset('education');
+    bootFlow3D();
   </script>
+  <script type="module" src="../../db-flow-3d.js"></script>
   <script src="../../switcher.js"></script>
 </body>
 </html>
