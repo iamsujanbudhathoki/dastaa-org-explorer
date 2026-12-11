@@ -196,33 +196,60 @@ window.initDbFlow3D = function initDbFlow3D(config) {
     mid.y += e.arc !== undefined ? e.arc : 1.25;
 
     const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
-    const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.052, 8, false);
+    const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.048, 8, false);
     const edgeColor = new THREE.Color(e.color || '#38bdf8');
     const tubeMat = new THREE.MeshBasicMaterial({
       color: edgeColor,
       transparent: true,
-      opacity: 0.2
+      opacity: 0.18
     });
     const tube = new THREE.Mesh(tubeGeo, tubeMat);
     scene.add(tube);
 
-    edgeMap.set(`${e.from}->${e.to}`, { cfg: e, curve, tubeMat, glow: 0, color: edgeColor });
+    // Inner stream tube revealed progressively via setDrawRange for liquid-light stream effect
+    const streamGeo = new THREE.TubeGeometry(curve, 48, 0.105, 10, false);
+    const totalIndices = streamGeo.index ? streamGeo.index.count : 0;
+    streamGeo.setDrawRange(0, 0);
+    const streamMat = new THREE.MeshBasicMaterial({
+      color: 0x34d399,
+      transparent: true,
+      opacity: 0.88
+    });
+    const streamMesh = new THREE.Mesh(streamGeo, streamMat);
+    scene.add(streamMesh);
+
+    edgeMap.set(`${e.from}->${e.to}`, {
+      cfg: e,
+      curve,
+      tubeMat,
+      streamGeo,
+      streamMat,
+      totalIndices,
+      glow: 0,
+      color: edgeColor
+    });
   });
 
-  // Single bright glowing packet + trail spheres used ONLY while playing a step
-  const activePacketGeo = new THREE.SphereGeometry(0.32, 16, 16);
-  const trailGeo = new THREE.SphereGeometry(0.18, 12, 12);
-  const activePacketMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
-  const trail1Mat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 });
-  const trail2Mat = new THREE.MeshBasicMaterial({ color: 0x208661, transparent: true, opacity: 0.35 });
-
-  const leadSphere = new THREE.Mesh(activePacketGeo, activePacketMat);
-  const trail1 = new THREE.Mesh(trailGeo, trail1Mat);
-  const trail2 = new THREE.Mesh(trailGeo, trail2Mat);
-  leadSphere.visible = false;
-  trail1.visible = false;
-  trail2.visible = false;
-  scene.add(leadSphere, trail1, trail2);
+  // Tapered multi-particle stream head + flowing tail droplets (visible ONLY while playing a step)
+  const STREAM_COUNT = 18;
+  const STREAM_SPAN = 0.34;
+  const streamSpheres = [];
+  const unitSphereGeo = new THREE.SphereGeometry(1, 14, 14);
+  for (let i = 0; i < STREAM_COUNT; i++) {
+    const frac = i / (STREAM_COUNT - 1); // 0 = bright head, 1 = soft tail
+    const radiusScale = 0.28 * (1 - frac * 0.72);
+    const color = new THREE.Color().lerpColors(new THREE.Color(0xa7f3d0), new THREE.Color(0x208661), frac);
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: Math.max(0.12, 1 - frac * 0.85)
+    });
+    const mesh = new THREE.Mesh(unitSphereGeo, mat);
+    mesh.scale.setScalar(radiusScale);
+    mesh.visible = false;
+    scene.add(mesh);
+    streamSpheres.push({ mesh, offset: frac * STREAM_SPAN });
+  }
 
   // Sequential step-by-step state
   let recordedSteps = config.edges.map(e => `${e.from}->${e.to}`);
@@ -235,9 +262,11 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   let speedMultiplier = 1;
 
   function setIdleVisuals() {
-    leadSphere.visible = false;
-    trail1.visible = false;
-    trail2.visible = false;
+    streamSpheres.forEach(s => { s.mesh.visible = false; });
+    edgeMap.forEach(ed => {
+      ed.streamGeo.setDrawRange(0, 0);
+      ed.tubeMat.opacity = 0.18;
+    });
     activeEdge = null;
     statusDot.style.background = '#64748b';
     statusDot.style.boxShadow = 'none';
@@ -259,21 +288,22 @@ window.initDbFlow3D = function initDbFlow3D(config) {
       return;
     }
 
-    // Dim other edges, highlight current edge
-    edgeMap.forEach(ed => { ed.glow = 0; ed.tubeMat.opacity = 0.16; });
+    // Dim other edges, highlight current edge & reset stream
+    edgeMap.forEach(ed => {
+      ed.glow = 0;
+      ed.tubeMat.opacity = 0.14;
+      ed.streamGeo.setDrawRange(0, 0);
+    });
     edge.glow = 1.0;
-    edge.tubeMat.opacity = 0.95;
+    edge.tubeMat.opacity = 0.45;
 
     const srcNode = nodeMap.get(edge.cfg.from);
     const dstNode = nodeMap.get(edge.cfg.to);
-    if (srcNode) srcNode.pulse = 0.8;
+    if (srcNode) srcNode.pulse = 0.85;
 
     activeEdge = edge;
     stepProgress = 0;
     stepCooldown = 0;
-    leadSphere.visible = true;
-    trail1.visible = true;
-    trail2.visible = true;
 
     statusDot.style.background = '#208661';
     statusDot.style.boxShadow = '0 0 8px #208661';
@@ -413,19 +443,40 @@ window.initDbFlow3D = function initDbFlow3D(config) {
 
     if (!isPaused) {
       if (activeEdge) {
-        if (stepProgress < 1) {
-          stepProgress = Math.min(1, stepProgress + dt * 0.62 * speedMultiplier);
-          leadSphere.position.copy(activeEdge.curve.getPointAt(stepProgress));
-          trail1.position.copy(activeEdge.curve.getPointAt(Math.max(0, stepProgress - 0.06)));
-          trail2.position.copy(activeEdge.curve.getPointAt(Math.max(0, stepProgress - 0.12)));
+        const endLimit = 1 + STREAM_SPAN;
+        if (stepProgress < endLimit) {
+          const prevProg = stepProgress;
+          stepProgress = Math.min(endLimit, stepProgress + dt * 0.68 * speedMultiplier);
 
-          if (stepProgress >= 1) {
+          // Update tapered stream droplets along the curve
+          for (const s of streamSpheres) {
+            const t = stepProgress - s.offset;
+            if (t >= 0 && t <= 1) {
+              s.mesh.visible = true;
+              s.mesh.position.copy(activeEdge.curve.getPointAt(t));
+            } else {
+              s.mesh.visible = false;
+            }
+          }
+
+          // Update glowing liquid-light stream ribbon on the active pipe
+          const headT = Math.min(1, stepProgress);
+          const tailT = Math.max(0, stepProgress - STREAM_SPAN);
+          const total = activeEdge.totalIndices;
+          const startIdx = Math.floor((tailT * total) / 6) * 6;
+          const endIdx = Math.ceil((headT * total) / 6) * 6;
+          activeEdge.streamGeo.setDrawRange(startIdx, Math.max(0, endIdx - startIdx));
+
+          // Pulse destination node right when the leading head arrives
+          if (prevProg < 1 && stepProgress >= 1) {
             const dst = nodeMap.get(activeEdge.cfg.to);
             if (dst) dst.pulse = 1.0;
-            leadSphere.visible = false;
-            trail1.visible = false;
-            trail2.visible = false;
-            stepCooldown = 0.45;
+          }
+
+          if (stepProgress >= endLimit) {
+            streamSpheres.forEach(s => { s.mesh.visible = false; });
+            activeEdge.streamGeo.setDrawRange(0, 0);
+            stepCooldown = 0.35;
           }
         } else if (stepCooldown > 0) {
           stepCooldown -= dt * speedMultiplier;
