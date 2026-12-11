@@ -77,6 +77,10 @@
         <span>Modules</span>
         <span class="pill pill-neutral" style="font-size:11px;">6</span>
       </button>
+      <button class="sa-nav-btn" id="v1-nav-role" type="button" onclick="showV1('role')">
+        <span>RBAC Roles</span>
+        <span class="pill pill-blue" style="font-size:11px;">4</span>
+      </button>
     </aside>
 
     <main class="sa-main">
@@ -93,8 +97,8 @@
               <thead>
                 <tr>
                   <th>Workspace</th>
-                  <th>Root Owner</th>
-                  <th>Approved Modules</th>
+                  <th>Workspace Owner</th>
+                  <th>Enabled Modules (core_workspacemodule)</th>
                   <th>Members</th>
                   <th>Status</th>
                 </tr>
@@ -175,12 +179,41 @@
           </div>
         </div>
       </section>
+
+      <section id="v1-sec-role" style="display:none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Seeded V1 RBAC Roles (<span class="code-chip">core_role</span>)</h1>
+            <p class="page-subtitle">Fixed role hierarchy assigned at Workspace (<span class="code-chip">core_workspaceuser</span>) and Project (<span class="code-chip">core_projectuser</span>) levels.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Role ID</th>
+                  <th>Role Name</th>
+                  <th>Scope</th>
+                  <th>Authority Summary</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="code-chip">1</span></td><td><strong>Owner</strong></td><td>Workspace</td><td>Full CRUD, delete/transfer workspace, manage all users &amp; roles</td></tr>
+                <tr><td><span class="code-chip">2</span></td><td><strong>Manager</strong></td><td>Workspace / Project</td><td>Manage projects, invite Editor/Viewer users, manage Communication</td></tr>
+                <tr><td><span class="code-chip">3</span></td><td><strong>Editor</strong></td><td>Workspace / Project</td><td>Create/edit datasets, maps, assessments; no delete or settings</td></tr>
+                <tr><td><span class="code-chip">4</span></td><td><strong>Viewer</strong></td><td>Workspace / Project</td><td>Read-only view across assigned scope; no Communication access</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
   <script>
     function showV1(id) {
-      ['ws', 'req', 'mod'].forEach(k => {
+      ['ws', 'req', 'mod', 'role'].forEach(k => {
         document.getElementById('v1-sec-' + k).style.display = k === id ? 'block' : 'none';
         document.getElementById('v1-nav-' + k).classList.toggle('active', k === id);
       });

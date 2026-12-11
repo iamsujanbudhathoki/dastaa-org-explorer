@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V1 Default Dashboard — DASTAA</title>
+  <title>V1 Default Dashboard — RBAC Role Simulator</title>
   <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
-      <span class="proto-badge" style="background:#417ec9;">V1 UI</span>
-      <span>Default DASTAA Workspace (Standard V1 Interface)</span>
+      <span class="proto-badge" style="background:#417ec9;">V1.0 RBAC UI</span>
+      <span>Default DASTAA Workspace — Gated by V1 Role (Owner / Manager / Editor / Viewer)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">V1 Hub</a>
       <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
       <a class="proto-link active" href="./default-dashboard.html">Default Dashboard</a>
-      <a class="proto-link" href="./invite-member.html">Invite Member (V1)</a>
+      <a class="proto-link" href="./invite-member.html">Invite Member (V1 RBAC)</a>
       <a class="proto-link" href="./visualize/index.html">V1 DB Visualizer</a>
     </div>
   </div>
@@ -33,32 +33,48 @@
       <a class="nav-item" href="#">Data Catalogue</a>
       <a class="nav-item" href="#">Maps</a>
       <a class="nav-item" href="#">Risk Assessment</a>
-      <a class="nav-item" href="#">Weather</a>
-      <a class="nav-item" href="./invite-member.html">Settings &amp; Members</a>
+      <a id="navComm" class="nav-item" href="#">Communication</a>
+      <a id="navSettings" class="nav-item" href="./invite-member.html">Settings &amp; Users</a>
     </nav>
     <div class="nav-user">
-      <span class="pill pill-green">Root (path: 1)</span>
+      <span id="roleNavPill" class="pill pill-green">Workspace Owner</span>
       <span class="avatar">KM</span>
     </div>
   </header>
 
   <main class="container">
+    <div class="scope-banner" style="margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong style="color:var(--ink-strong);">Simulate V1 RBAC Role:</strong>
+        <select id="selV1Role" class="select" style="width:auto;" onchange="applyV1Role()">
+          <option value="ws_owner">Workspace Owner</option>
+          <option value="ws_manager">Workspace Manager</option>
+          <option value="ws_editor">Workspace Editor</option>
+          <option value="ws_viewer">Workspace Viewer</option>
+          <option value="proj_manager">Project Manager (Assigned Project Only)</option>
+          <option value="proj_editor">Project Editor (Assigned Project Only)</option>
+          <option value="proj_viewer">Project Viewer (Assigned Project Only)</option>
+        </select>
+      </div>
+      <span id="roleRuleSummary" class="stat-meta" style="margin:0;"></span>
+    </div>
+
     <div class="page-header">
       <div>
-        <h1 class="page-title">Welcome to Kathmandu Metro</h1>
-        <p class="page-subtitle">Standard V1 DASTAA dashboard — every user gets this same workspace interface gated by their assigned modules &amp; project permissions.</p>
+        <h1 class="page-title">Kathmandu Metro Workspace (V1.0)</h1>
+        <p class="page-subtitle">Flat Role-Based Access Control (<span class="code-chip">core_role</span>) — actions and tabs change strictly by assigned role.</p>
       </div>
       <div style="display:flex;gap:8px;">
-        <a class="btn btn-outline" href="./invite-member.html">Invite Member</a>
-        <button class="btn btn-primary" type="button">+ Create Project</button>
+        <a id="btnInviteTop" class="btn btn-outline" href="./invite-member.html">Invite Users</a>
+        <button id="btnCreateProj" class="btn btn-primary" type="button">+ Create Project</button>
       </div>
     </div>
 
     <div class="grid-4" style="margin-bottom:20px;">
       <div class="card">
-        <div class="stat-label">Projects</div>
-        <div class="stat-value">6</div>
-        <div class="stat-meta">Active in workspace</div>
+        <div class="stat-label">Visible Projects</div>
+        <div id="kpiProjCount" class="stat-value">3</div>
+        <div id="kpiProjMeta" class="stat-meta">All workspace projects</div>
       </div>
       <div class="card">
         <div class="stat-label">Datasets Uploaded</div>
@@ -72,51 +88,82 @@
       </div>
       <div class="card">
         <div class="stat-label">Workspace Members</div>
-        <div class="stat-value">5</div>
-        <div class="stat-meta">Across hierarchy tree</div>
+        <div class="stat-value">4</div>
+        <div class="stat-meta">Owner, Manager, Editor, Viewer</div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">Recent Projects</h2>
-        <span class="pill pill-neutral">V1 Standard View</span>
+        <h2 class="card-title">Projects</h2>
+        <span id="projTableBadge" class="pill pill-green">Full CRUD</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Project Name</th>
-              <th>Created By</th>
+              <th>Assigned Role</th>
               <th>Modules Enabled</th>
-              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>Municipality Hospital Risk 2026</strong></td>
-              <td>Health Department (1.1)</td>
-              <td>Data, Maps, Assessment</td>
-              <td><span class="pill pill-green">Active</span></td>
-            </tr>
-            <tr>
-              <td><strong>School Safety MCVRA 2026</strong></td>
-              <td>Education Department (1.2)</td>
-              <td>Data, Maps, Assessment, Weather</td>
-              <td><span class="pill pill-green">Active</span></td>
-            </tr>
-            <tr>
-              <td><strong>Monsoon Flood Preparedness</strong></td>
-              <td>Health Department (1.1)</td>
-              <td>Data, Maps, Weather</td>
-              <td><span class="pill pill-green">Active</span></td>
-            </tr>
-          </tbody>
+          <tbody id="v1ProjectsTbody"></tbody>
         </table>
       </div>
     </div>
   </main>
 
+  <script>
+    const ALL_PROJECTS = [
+      { name: 'Municipality Hospital Risk 2026', mods: 'Data, Maps, Assessment', assignedToProjUser: true },
+      { name: 'School Safety MCVRA 2026', mods: 'Data, Maps, Assessment, Weather', assignedToProjUser: false },
+      { name: 'Monsoon Flood Preparedness', mods: 'Data, Maps, Weather', assignedToProjUser: false }
+    ];
+
+    const ROLE_RULES = {
+      ws_owner: { label: 'Workspace Owner', pill: 'pill-green', canCreateProj: true, canInvite: true, canComm: true, canSettings: true, canEdit: true, canDelete: true, projOnly: false, summary: 'Full workspace authority (FR1–FR9): create/delete projects, manage all roles & settings.' },
+      ws_manager: { label: 'Workspace Manager', pill: 'pill-blue', canCreateProj: true, canInvite: true, canComm: true, canSettings: true, canEdit: true, canDelete: true, projOnly: false, summary: 'Can create/delete projects, manage Editor/Viewer users, and send Communication alerts.' },
+      ws_editor: { label: 'Workspace Editor', pill: 'pill-amber', canCreateProj: false, canInvite: false, canComm: true, canSettings: false, canEdit: true, canDelete: false, projOnly: false, summary: 'Can edit data/maps/assessments; Create Project, Delete Project & Workspace General hidden.' },
+      ws_viewer: { label: 'Workspace Viewer', pill: 'pill-neutral', canCreateProj: false, canInvite: false, canComm: false, canSettings: false, canEdit: false, canDelete: false, projOnly: false, summary: 'Read-only across workspace projects; Communication module & all write buttons hidden.' },
+      proj_manager: { label: 'Project Manager', pill: 'pill-blue', canCreateProj: false, canInvite: true, canComm: false, canSettings: true, canEdit: true, canDelete: false, projOnly: true, summary: 'Sees assigned project(s) only; can edit/archive & invite Project Editor/Viewer (cannot delete).' },
+      proj_editor: { label: 'Project Editor', pill: 'pill-amber', canCreateProj: false, canInvite: false, canComm: false, canSettings: false, canEdit: true, canDelete: false, projOnly: true, summary: 'Sees assigned project(s) only; can edit data/maps/assessments (no project settings/delete).' },
+      proj_viewer: { label: 'Project Viewer', pill: 'pill-neutral', canCreateProj: false, canInvite: false, canComm: false, canSettings: false, canEdit: false, canDelete: false, projOnly: true, summary: 'Read-only on assigned project(s) only; Communication module & all edit/delete buttons hidden.' }
+    };
+
+    function applyV1Role() {
+      const r = ROLE_RULES[document.getElementById('selV1Role').value];
+      const pill = document.getElementById('roleNavPill');
+      pill.textContent = r.label;
+      pill.className = `pill ${r.pill}`;
+      document.getElementById('roleRuleSummary').textContent = r.summary;
+
+      document.getElementById('navComm').style.display = r.canComm ? 'inline-flex' : 'none';
+      document.getElementById('navSettings').style.display = r.canSettings ? 'inline-flex' : 'none';
+      document.getElementById('btnInviteTop').style.display = r.canInvite ? 'inline-flex' : 'none';
+      document.getElementById('btnCreateProj').style.display = r.canCreateProj ? 'inline-flex' : 'none';
+
+      const visible = r.projOnly ? ALL_PROJECTS.filter(p => p.assignedToProjUser) : ALL_PROJECTS;
+      document.getElementById('kpiProjCount').textContent = visible.length;
+      document.getElementById('kpiProjMeta').textContent = r.projOnly ? 'Assigned project(s) only' : 'All workspace projects';
+      document.getElementById('projTableBadge').textContent = r.canDelete ? 'Create / Edit / Delete' : r.canEdit ? 'Edit Only (No Delete)' : 'Read-Only View';
+
+      document.getElementById('v1ProjectsTbody').innerHTML = visible.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td><span class="pill ${r.pill}">${r.label}</span></td>
+          <td>${p.mods}</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" type="button">View</button>
+            ${r.canEdit ? '<button class="btn btn-outline btn-sm" type="button">Edit</button>' : ''}
+            ${r.canDelete ? '<button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border);" type="button">Delete</button>' : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    applyV1Role();
+  </script>
   <script src="../switcher.js"></script>
 </body>
 </html>

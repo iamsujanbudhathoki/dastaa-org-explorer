@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DASTAA V1 UI — Default Workspace &amp; Superadmin</title>
+  <title>DASTAA V1.0 UI — Classic RBAC (Owner, Manager, Editor, Viewer)</title>
   <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
-      <span class="proto-badge" style="background:#417ec9;">V1 UI</span>
-      <span>DASTAA V1 — Default Workspace &amp; Superadmin Only</span>
+      <span class="proto-badge" style="background:#417ec9;">V1.0 RBAC UI</span>
+      <span>DASTAA V1.0 — Fixed Workspace &amp; Project Roles (Owner, Manager, Editor, Viewer)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link active" href="./index.html">V1 Hub</a>
       <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
       <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
-      <a class="proto-link" href="./invite-member.html">Invite Member (V1)</a>
+      <a class="proto-link" href="./invite-member.html">Invite Member (V1 RBAC)</a>
       <a class="proto-link" href="./visualize/index.html">V1 DB Visualizer</a>
     </div>
   </div>
@@ -24,12 +24,40 @@
   <main class="container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">DASTAA V1 — Standard Modular IAM UI</h1>
+        <h1 class="page-title">DASTAA V1.0 — Role-Based Access Control (RBAC)</h1>
         <p class="page-subtitle">
-          Baseline DASTAA experience with only <strong>Superadmin Console</strong> and the <strong>Default Workspace Dashboard</strong> — no multi-dashboard types (Individual Scoped, Impact, Analytics-Only) and no row-level data scoping. Use the floating bottom-right dropdown anytime to switch to <strong>V2</strong>.
+          Initial DASTAA permission system using fixed roles in <span class="code-chip">core_role</span>: <strong>Owner &gt; Manager &gt; Editor &gt; Viewer</strong> at Workspace and Project levels. No multi-level <span class="code-chip">path</span> hierarchy, no <span class="code-chip">WPMPMTU</span>, and no Dashboard Types.
         </p>
       </div>
-      <a class="btn btn-primary" href="./default-dashboard.html">Open Default Dashboard &rarr;</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-outline" href="./visualize/index.html">V1 DB Visualizer &rarr;</a>
+        <a class="btn btn-primary" href="./invite-member.html">Open V1 Role Invite &rarr;</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <h2 class="card-title">V1.0 Strict Role Hierarchy (<span class="code-chip">core_role</span>)</h2>
+        <span class="pill pill-blue">Flat Workspace + Project RBAC</span>
+      </div>
+      <div class="grid-4">
+        <div class="muted-box">
+          <strong>Workspace Owner</strong>
+          <p class="stat-meta">1 per workspace · Full CRUD, delete/transfer workspace, invite &amp; manage all roles.</p>
+        </div>
+        <div class="muted-box">
+          <strong>Workspace Manager</strong>
+          <p class="stat-meta">Manage projects &amp; Editor/Viewer users; cannot delete workspace or remove Owner.</p>
+        </div>
+        <div class="muted-box">
+          <strong>Editor (WS / Project)</strong>
+          <p class="stat-meta">Create &amp; edit data, maps, assessments; cannot delete projects or edit settings.</p>
+        </div>
+        <div class="muted-box">
+          <strong>Viewer (WS / Project)</strong>
+          <p class="stat-meta">Strict read-only access across workspace or assigned projects; no Communication access.</p>
+        </div>
+      </div>
     </div>
 
     <div class="grid-3">
@@ -37,11 +65,11 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="pill pill-blue">V1 Superadmin</span>
-            <span class="code-chip">Platform Admin</span>
+            <span class="code-chip">core_workspacemodule</span>
           </div>
           <h2 class="card-title">1. Superadmin Dashboard</h2>
           <p class="page-subtitle">
-            Approve user signups by selecting modules, manage system Modules &amp; Categories, and view Workspaces — without Impact Dashboard invites or Updates &amp; Progress publishing.
+            Manage workspaces, approve signups, toggle enabled modules per workspace, and inspect the 4 seeded V1 RBAC roles (<span class="code-chip">core_role</span>).
           </p>
         </div>
         <a class="btn btn-primary" href="./superadmin-dashboard.html">Open V1 Superadmin &rarr;</a>
@@ -51,25 +79,25 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="pill pill-green">V1 Workspace</span>
-            <span class="code-chip">Default Shell</span>
+            <span class="code-chip">Role Preview</span>
           </div>
-          <h2 class="card-title">2. Default DASTAA Dashboard</h2>
+          <h2 class="card-title">2. V1 Dashboard (By Role)</h2>
           <p class="page-subtitle">
-            Standard workspace interface for all approved users and invited members, with Projects, Data Catalogue, Maps, Risk Assessment, Weather, and Settings → Members.
+            Switch live between <strong>Workspace Owner</strong>, <strong>Manager</strong>, <strong>Editor</strong>, <strong>Viewer</strong>, and <strong>Project Roles</strong> to see how V1 RBAC gates buttons and tabs.
           </p>
         </div>
-        <a class="btn btn-primary" href="./default-dashboard.html">Open Default Dashboard &rarr;</a>
+        <a class="btn btn-primary" href="./default-dashboard.html">Open V1 Dashboard &rarr;</a>
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="pill pill-neutral">V1 Members Invite</span>
-            <span class="code-chip">WPMPMTU</span>
+            <span class="pill pill-amber">V1 Role Invite</span>
+            <span class="code-chip">core_role</span>
           </div>
-          <h2 class="card-title">3. Standard Invite Member</h2>
+          <h2 class="card-title">3. Invite Workspace &amp; Project Roles</h2>
           <p class="page-subtitle">
-            Clean V1 Modular IAM invite flow: Name, Sub-label, Email, Allow Subtree, and Module-only / Project-only / Module+Project permissions (no dashboard-type picker or row-scope).
+            Classic V1 member management: invite multiple emails as <strong>Manager</strong>, <strong>Editor</strong>, or <strong>Viewer</strong> at Workspace level or Project level.
           </p>
         </div>
         <a class="btn btn-primary" href="./invite-member.html">Open V1 Invite Flow &rarr;</a>

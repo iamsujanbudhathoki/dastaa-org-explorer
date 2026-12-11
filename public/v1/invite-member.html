@@ -3,124 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V1 Invite Member — Standard Modular IAM</title>
+  <title>V1 Invite Member — Workspace &amp; Project RBAC Roles</title>
   <link rel="stylesheet" href="../shared.css" />
-  <style>
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .check-row:hover { background: var(--surface-subtle); }
-  </style>
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
-      <span class="proto-badge" style="background:#417ec9;">V1 UI</span>
-      <span>V1 Invite Member (No Multi-Dashboard Picker · No Row Scope)</span>
+      <span class="proto-badge" style="background:#417ec9;">V1.0 RBAC UI</span>
+      <span>V1 Invite Member — Owner, Manager, Editor &amp; Viewer Roles (No Subtree · No WPMPMTU)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">V1 Hub</a>
       <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
       <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
-      <a class="proto-link active" href="./invite-member.html">Invite Member (V1)</a>
+      <a class="proto-link active" href="./invite-member.html">Invite Member (V1 RBAC)</a>
       <a class="proto-link" href="./visualize/index.html">V1 DB Visualizer</a>
     </div>
   </div>
 
-  <main class="container" style="max-width:860px;">
+  <main class="container" style="max-width:1040px;">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Invite Member (V1)</h1>
-        <p class="page-subtitle">Standard Modular IAM invite — assigns Default DASTAA UI with Module-level, Project-level, or Module + Project permissions.</p>
+        <h1 class="page-title">Members &amp; Role Assignment (V1.0 RBAC)</h1>
+        <p class="page-subtitle">Assign fixed roles from <span class="code-chip">core_role</span> at either <strong>Workspace level</strong> (<span class="code-chip">core_workspaceuser</span>) or <strong>Project level</strong> (<span class="code-chip">core_projectuser</span>).</p>
+      </div>
+      <div class="tabs">
+        <button id="btnTabWs" class="tab-btn active" type="button" onclick="switchV1Tab('ws')">Workspace Users (FR1)</button>
+        <button id="btnTabProj" class="tab-btn" type="button" onclick="switchV1Tab('proj')">Project Users (FR2)</button>
       </div>
     </div>
 
-    <div class="card" style="padding:0;overflow:hidden;">
-      <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-        <strong>Invite Member under Kathmandu Metro</strong>
-        <span class="pill pill-green">Default DASTAA UI</span>
-      </div>
-
-      <div style="padding:20px 22px;display:flex;flex-direction:column;gap:18px;">
-        <div class="grid-3">
-          <div>
-            <label class="field-label">Name *</label>
-            <input class="input" placeholder="Person or department name" value="Health Department" />
+    <!-- TAB 1: WORKSPACE USERS -->
+    <section id="sec-ws">
+      <div class="grid-main-side" style="margin-bottom:20px;">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <strong>Invite Workspace Users</strong>
+            <span class="pill pill-blue">core_workspaceuser</span>
           </div>
-          <div>
-            <label class="field-label">Sub-label</label>
-            <input class="input" placeholder="Designation or ministry" value="Ministry of Health" />
-          </div>
-          <div>
-            <label class="field-label">Email *</label>
-            <input class="input" type="email" value="health@ktm.gov.np" />
-          </div>
-        </div>
-
-        <div class="muted-box">
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <input type="checkbox" checked />
-            <span>
-              <strong style="font-size:13px;">Allow subtree</strong>
-              <span class="stat-meta" style="display:block;margin:0;">Can invite and manage sub-members.</span>
-            </span>
-          </label>
-        </div>
-
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-            <label class="field-label" style="margin:0;">Access Scope</label>
-            <div class="tabs">
-              <button class="tab-btn active" type="button" onclick="setV1Scope('module_only', this)">Module-level Only</button>
-              <button class="tab-btn" type="button" onclick="setV1Scope('project_only', this)">Project-level Only</button>
-              <button class="tab-btn" type="button" onclick="setV1Scope('both', this)">Module + Project</button>
+          <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="field-label">Email Address(es) * (Multiple comma-separated supported)</label>
+              <input id="wsEmails" class="input" value="editor@ktm.gov.np, viewer@ktm.gov.np" />
             </div>
-          </div>
-
-          <div id="v1-mods" class="muted-box" style="margin-bottom:12px;">
-            <strong style="font-size:12px;display:block;margin-bottom:8px;">Workspace Modules (From integrated-core Catalog)</strong>
-            <div id="v1ModulesContainer"></div>
-          </div>
-
-          <div id="v1-projs" class="card" style="padding:14px;display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-              <strong style="font-size:13px;">Project: Municipality Hospital Risk 2026 (All 172 Granular Permissions)</strong>
-              <span class="pill pill-green" style="font-size:11px;">Categorized by Module</span>
+            <div>
+              <label class="field-label">Workspace Role (core_role) *</label>
+              <select id="wsRoleSel" class="select" onchange="updateWsRoleInfo()">
+                <option value="Manager">Manager (role_id: 2)</option>
+                <option value="Editor" selected>Editor (role_id: 3)</option>
+                <option value="Viewer">Viewer (role_id: 4)</option>
+              </select>
+              <div class="stat-meta" style="margin-top:6px;">Only 1 <strong>Workspace Owner</strong> exists per workspace (cannot be invited; ownership transfer only).</div>
             </div>
-            <div id="v1ProjectPermsContainer"></div>
+            <div id="wsRolePerms" class="muted-box" style="font-size:12.5px;line-height:1.6;"></div>
+          </div>
+          <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-primary" type="button" onclick="addWsUser()">Send Workspace Invite</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Active Workspace Users</h2>
+            <span class="pill pill-green" id="wsCountPill">4 Users</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Assigned Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="wsUsersTbody"></tbody>
+            </table>
           </div>
         </div>
       </div>
+    </section>
 
-      <div style="padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn btn-outline" type="button">Cancel</button>
-        <button class="btn btn-primary" type="button" onclick="alert('V1 Member Invited!')">Invite Member</button>
+    <!-- TAB 2: PROJECT USERS -->
+    <section id="sec-proj" style="display:none;">
+      <div class="grid-main-side" style="margin-bottom:20px;">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <strong>Invite Project Users</strong>
+            <span class="pill pill-amber">core_projectuser</span>
+          </div>
+          <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="field-label">Target Project *</label>
+              <select id="projSel" class="select">
+                <option value="Municipality Hospital Risk 2026">Municipality Hospital Risk 2026</option>
+                <option value="School Safety MCVRA 2026">School Safety MCVRA 2026</option>
+                <option value="Monsoon Flood Preparedness">Monsoon Flood Preparedness</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Email Address(es) *</label>
+              <input id="projEmails" class="input" value="proeditor@ktm.gov.np" />
+            </div>
+            <div>
+              <label class="field-label">Project Role (core_role) *</label>
+              <select id="projRoleSel" class="select" onchange="updateProjRoleInfo()">
+                <option value="Project Manager">Project Manager (role_id: 2)</option>
+                <option value="Project Editor" selected>Project Editor (role_id: 3)</option>
+                <option value="Project Viewer">Project Viewer (role_id: 4)</option>
+              </select>
+            </div>
+            <div id="projRolePerms" class="muted-box" style="font-size:12.5px;line-height:1.6;"></div>
+          </div>
+          <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-primary" type="button" onclick="addProjUser()">Send Project Invite</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Assigned Project Users</h2>
+            <span class="pill pill-amber" id="projCountPill">3 Users</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Email</th>
+                  <th>Project Role</th>
+                </tr>
+              </thead>
+              <tbody id="projUsersTbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   </main>
 
-  <script src="../permissions-catalog.js"></script>
   <script>
-    window.mountWorkspaceModuleSelector({
-      containerId: 'v1ModulesContainer',
-      initialModules: ['assessment']
-    });
-    window.mountGranularPermissionAccordion({
-      containerId: 'v1ProjectPermsContainer'
-    });
+    const WS_ROLE_DESC = {
+      Manager: '<strong>Workspace Manager:</strong> Create/edit/delete projects, invite Editor/Viewer users, manage Communication campaigns & alerts. Cannot delete workspace or remove Owner.',
+      Editor: '<strong>Workspace Editor:</strong> View all workspace projects, create/edit datasets, maps, assessments & draft alerts. Cannot delete projects, delete alerts, or access Workspace General settings.',
+      Viewer: '<strong>Workspace Viewer:</strong> Strict read-only access across workspace projects, maps, datasets, and dashboards. Cannot access Communication module or edit/create anything.'
+    };
+    const PROJ_ROLE_DESC = {
+      'Project Manager': '<strong>Project Manager:</strong> View & edit assigned project(s), archive/unarchive, invite Project Editor/Viewer. Cannot delete project or view unassigned projects.',
+      'Project Editor': '<strong>Project Editor:</strong> Edit data layers, maps, and assessments inside assigned project(s). Cannot create new maps, delete maps, or edit project settings.',
+      'Project Viewer': '<strong>Project Viewer:</strong> Read-only access to assigned project(s) only. Cannot create, edit, delete, or access Communication module.'
+    };
 
-    function setV1Scope(scope, btn) {
-      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('v1-mods').style.display = (scope === 'module_only' || scope === 'both') ? 'block' : 'none';
-      document.getElementById('v1-projs').style.display = (scope === 'project_only' || scope === 'both') ? 'block' : 'none';
+    const wsUsers = [
+      { email: 'owner@ktm.gov.np', role: 'Owner' },
+      { email: 'manager@ktm.gov.np', role: 'Manager' },
+      { email: 'editor1@ktm.gov.np', role: 'Editor' },
+      { email: 'viewer@ktm.gov.np', role: 'Viewer' }
+    ];
+    const projUsers = [
+      { project: 'Municipality Hospital Risk 2026', email: 'promanager@ktm.gov.np', role: 'Project Manager' },
+      { project: 'Municipality Hospital Risk 2026', email: 'proeditor@ktm.gov.np', role: 'Project Editor' },
+      { project: 'School Safety MCVRA 2026', email: 'proviewer@ktm.gov.np', role: 'Project Viewer' }
+    ];
+
+    function switchV1Tab(t) {
+      document.getElementById('btnTabWs').classList.toggle('active', t === 'ws');
+      document.getElementById('btnTabProj').classList.toggle('active', t === 'proj');
+      document.getElementById('sec-ws').style.display = t === 'ws' ? 'block' : 'none';
+      document.getElementById('sec-proj').style.display = t === 'proj' ? 'block' : 'none';
     }
+
+    function updateWsRoleInfo() {
+      document.getElementById('wsRolePerms').innerHTML = WS_ROLE_DESC[document.getElementById('wsRoleSel').value];
+    }
+
+    function updateProjRoleInfo() {
+      document.getElementById('projRolePerms').innerHTML = PROJ_ROLE_DESC[document.getElementById('projRoleSel').value];
+    }
+
+    function renderTables() {
+      document.getElementById('wsCountPill').textContent = `${wsUsers.length} Users`;
+      document.getElementById('wsUsersTbody').innerHTML = wsUsers.map((u, idx) => `
+        <tr>
+          <td><strong>${u.email}</strong></td>
+          <td><span class="pill ${u.role === 'Owner' ? 'pill-green' : u.role === 'Manager' ? 'pill-blue' : u.role === 'Editor' ? 'pill-amber' : 'pill-neutral'}">${u.role}</span></td>
+          <td>${u.role === 'Owner' ? '<span class="stat-meta">Protected</span>' : `<button class="btn btn-outline btn-sm" type="button" onclick="wsUsers.splice(${idx},1);renderTables();">Remove</button>`}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('projCountPill').textContent = `${projUsers.length} Users`;
+      document.getElementById('projUsersTbody').innerHTML = projUsers.map(u => `
+        <tr>
+          <td>${u.project}</td>
+          <td><strong>${u.email}</strong></td>
+          <td><span class="pill pill-amber">${u.role}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function addWsUser() {
+      const emails = document.getElementById('wsEmails').value.split(',').map(s => s.trim()).filter(Boolean);
+      const role = document.getElementById('wsRoleSel').value;
+      if (!emails.length) return alert('Enter at least one email.');
+      emails.forEach(email => wsUsers.push({ email, role }));
+      document.getElementById('wsEmails').value = '';
+      renderTables();
+    }
+
+    function addProjUser() {
+      const emails = document.getElementById('projEmails').value.split(',').map(s => s.trim()).filter(Boolean);
+      const project = document.getElementById('projSel').value;
+      const role = document.getElementById('projRoleSel').value;
+      if (!emails.length) return alert('Enter at least one email.');
+      emails.forEach(email => projUsers.push({ project, email, role }));
+      document.getElementById('projEmails').value = '';
+      renderTables();
+    }
+
+    updateWsRoleInfo();
+    updateProjRoleInfo();
+    renderTables();
   </script>
   <script src="../switcher.js"></script>
 </body>
