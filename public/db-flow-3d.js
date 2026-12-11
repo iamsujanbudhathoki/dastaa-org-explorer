@@ -61,11 +61,19 @@ window.initDbFlow3D = function initDbFlow3D(config) {
       <span data-el="dot" style="width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block;"></span>
       <span><strong>3D Step-by-Step DB Flow (${config.versionLabel})</strong> · Drag to rotate · Scroll to zoom</span>
     </div>
-    <div style="display:flex;gap:6px;pointer-events:auto;">
+    <div style="display:flex;gap:6px;pointer-events:auto;align-items:center;flex-wrap:wrap;">
+      <select data-act="speed" aria-label="Animation speed" style="background:rgba(15,23,42,0.92);color:#f8fafc;border:1px solid rgba(148,163,184,0.38);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">
+        <option value="0.25">0.25x</option>
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+        <option value="3">3x</option>
+      </select>
       <button type="button" data-act="play" style="background:rgba(32,134,97,0.95);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Play Step-by-Step</button>
       <button type="button" data-act="step" style="background:rgba(65,126,201,0.92);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Next Step &rarr;</button>
       <button type="button" data-act="toggle" style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Pause</button>
       <button type="button" data-act="reset" style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Reset View</button>
+      <button type="button" data-act="fullscreen" style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Fullscreen</button>
     </div>
   `;
   container.appendChild(hud);
@@ -224,6 +232,7 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   let isPlayingAuto = false;
   let isPaused = false;
   let stepCooldown = 0;
+  let speedMultiplier = 1;
 
   function setIdleVisuals() {
     leadSphere.visible = false;
@@ -353,6 +362,10 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   }, { passive: false });
 
   // HUD controls
+  hud.querySelector('[data-act="speed"]').addEventListener('change', e => {
+    const val = parseFloat(e.target.value);
+    if (!Number.isNaN(val) && val > 0) speedMultiplier = val;
+  });
   hud.querySelector('[data-act="play"]').addEventListener('click', playAllSteps);
   hud.querySelector('[data-act="step"]').addEventListener('click', playSingleNextStep);
   const toggleBtn = hud.querySelector('[data-act="toggle"]');
@@ -364,6 +377,18 @@ window.initDbFlow3D = function initDbFlow3D(config) {
     targetTheta = 0.08;
     targetPhi = 1.06;
     targetRadius = config.cameraRadius || 21;
+  });
+  const fsBtn = hud.querySelector('[data-act="fullscreen"]');
+  fsBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      if (container.requestFullscreen) container.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = document.fullscreenElement === container;
+    fsBtn.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
   });
 
   const ro = new ResizeObserver(() => {
@@ -389,7 +414,7 @@ window.initDbFlow3D = function initDbFlow3D(config) {
     if (!isPaused) {
       if (activeEdge) {
         if (stepProgress < 1) {
-          stepProgress = Math.min(1, stepProgress + dt * 0.62);
+          stepProgress = Math.min(1, stepProgress + dt * 0.62 * speedMultiplier);
           leadSphere.position.copy(activeEdge.curve.getPointAt(stepProgress));
           trail1.position.copy(activeEdge.curve.getPointAt(Math.max(0, stepProgress - 0.06)));
           trail2.position.copy(activeEdge.curve.getPointAt(Math.max(0, stepProgress - 0.12)));
@@ -403,7 +428,7 @@ window.initDbFlow3D = function initDbFlow3D(config) {
             stepCooldown = 0.45;
           }
         } else if (stepCooldown > 0) {
-          stepCooldown -= dt;
+          stepCooldown -= dt * speedMultiplier;
           if (stepCooldown <= 0) {
             if (isPlayingAuto) {
               startStep(currentStepIndex + 1);
