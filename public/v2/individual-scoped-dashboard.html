@@ -264,6 +264,10 @@
           <label class="field-label">New Project Name *</label>
           <input id="inpNewOwnProject" class="input" placeholder="e.g. Q1 2027 Internal Preparedness Project" />
         </div>
+        <div id="destAssessmentBox">
+          <label class="field-label">Target Own Assessment * (Required for Scorecard binding)</label>
+          <input id="inpTargetOwnAssessment" class="input" value="Own Imported MCVRA Assessment v1" />
+        </div>
       </div>
       <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
         <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
@@ -469,18 +473,19 @@
       setDestMode('existing');
 
       const titles = {
-        scorecard: 'Duplicate Parent Scorecard into Own Project',
+        scorecard: 'Duplicate Parent Scorecard into Own Project &rarr; Own Assessment',
         adaptation: 'Duplicate Adaptation Plan into Own Project',
-        export_assessment: 'Export Parent Assessment Model & Import into Own Project'
+        export_assessment: 'Export Parent Assessment Model &amp; Import into Own Project'
       };
       const descs = {
-        scorecard: 'Select an existing own project or create a new project to receive a copy of this Risk Scorecard (parent original remains untouched).',
+        scorecard: 'Scorecards bind to an assessment_id: select/create an Own Project and specify your Own Assessment (after importing/running your own model). Parent original remains untouched.',
         adaptation: 'Select an existing own project or create a new project to receive a copy of this Adaptation Plan.',
-        export_assessment: 'Exports parent model definition (.json) and creates/targets your own Project where you can bind your own Data Catalogue and run it.'
+        export_assessment: 'Exports parent model definition (.json) and targets your own Project where you can bind your own Data Catalogue and run it.'
       };
-      document.getElementById('modalActionTitle').textContent = titles[kind];
+      document.getElementById('modalActionTitle').innerHTML = titles[kind];
       document.getElementById('modalActionDesc').textContent = descs[kind];
-      document.getElementById('btnConfirmModal').textContent = kind === 'export_assessment' ? 'Export & Import to Project' : 'Duplicate to Project';
+      document.getElementById('destAssessmentBox').style.display = kind === 'scorecard' ? 'block' : 'none';
+      document.getElementById('btnConfirmModal').textContent = kind === 'export_assessment' ? 'Export & Import to Project' : 'Duplicate';
       document.getElementById('projectTargetModal').classList.add('open');
     }
 
