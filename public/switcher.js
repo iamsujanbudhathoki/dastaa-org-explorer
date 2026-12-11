@@ -92,7 +92,7 @@
     if (targetVersion === currentVersion) return;
 
     if (isVisualize) {
-      window.location.href = `/${targetVersion}/visualize/`;
+      window.location.href = `/${targetVersion}/visualize/index.html`;
       return;
     }
 
@@ -115,7 +115,7 @@
       const targetFile = v2Map[file] || 'index.html';
       window.location.href = `/v2/${targetFile}`;
     } else {
-      window.location.href = '/v3/visualize/';
+      window.location.href = '/v3/visualize/index.html';
     }
   });
 })();
