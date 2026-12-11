@@ -169,6 +169,76 @@
       color: var(--ink-secondary);
       font-style: italic;
     }
+    .scenario-strip-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .scen-card {
+      text-align: left;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .scen-card:hover {
+      border-color: var(--primary);
+      background: #f9fcfb;
+      transform: translateY(-1px);
+    }
+    .scen-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(32, 134, 97, 0.16);
+    }
+    .scen-num {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+    .scen-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.3;
+    }
+    .scen-sub {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+    .scen-detail-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      font-size: 12px;
+    }
+    .scen-detail-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 3px;
+    }
   </style>
 </head>
 <body>
@@ -202,6 +272,70 @@
         <button class="btn btn-outline btn-sm" type="button" onclick="resetDatabase()">Reset Empty DB</button>
       </div>
     </div>
+
+    <!-- V3 Interactive Scenario Conditions Strip -->
+    <section class="scenario-strip-card" aria-label="V3 Lifecycle Scenarios">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:14px;color:var(--ink-strong);">V3 Lifecycle Scenario Conditions</strong>
+          <span class="stat-meta" style="margin-left:8px;">Click any scenario to run its live DB transaction &amp; stream the exact step-by-step 3D flow.</span>
+        </div>
+        <span class="pill pill-green" style="font-size:11px;">7 Interactive Conditions</span>
+      </div>
+
+      <div class="scenario-grid" id="v3ScenarioGrid">
+        <button type="button" class="scen-card" data-scen="signup_root" onclick="runV3Scenario('signup_root')">
+          <span class="scen-num">SCENARIO 1</span>
+          <span class="scen-title">User Signup &amp; Root Approval</span>
+          <span class="scen-sub">Superadmin approves Root (path 1) &amp; seeds WPMPMTU</span>
+        </button>
+        <button type="button" class="scen-card" data-scen="invite_dept" onclick="runV3Scenario('invite_dept')">
+          <span class="scen-num">SCENARIO 2</span>
+          <span class="scen-title">Invite Department (Default)</span>
+          <span class="scen-sub">Root delegates modules + allow_subtree=true (1.1)</span>
+        </button>
+        <button type="button" class="scen-card" data-scen="create_project" onclick="runV3Scenario('create_project')">
+          <span class="scen-num">SCENARIO 3</span>
+          <span class="scen-title">While Creating Project</span>
+          <span class="scen-sub">Project + ProjectUser + Project WPMPMTU rows</span>
+        </button>
+        <button type="button" class="scen-card" data-scen="survey_assessment" onclick="runV3Scenario('survey_assessment')">
+          <span class="scen-num">SCENARIO 4</span>
+          <span class="scen-title">Survey, Assessment &amp; Scorecard</span>
+          <span class="scen-sub">Dataset → Assessment → Scorecard + Adaptation</span>
+        </button>
+        <button type="button" class="scen-card" data-scen="invite_scoped" onclick="runV3Scenario('invite_scoped')">
+          <span class="scen-num">SCENARIO 5</span>
+          <span class="scen-title">Invite Individual Scoped (Leaf)</span>
+          <span class="scen-sub">Multi-project DataScope + allow_subtree=false</span>
+        </button>
+        <button type="button" class="scen-card" data-scen="duplicate_scorecard" onclick="runV3Scenario('duplicate_scorecard')">
+          <span class="scen-num">SCENARIO 6</span>
+          <span class="scen-title">Duplicate Scorecard (Own Project)</span>
+          <span class="scen-sub">Own Project → Own Assessment → Cloned Scorecard</span>
+        </button>
+        <button type="button" class="scen-card" data-scen="superadmin_impact" onclick="runV3Scenario('superadmin_impact')">
+          <span class="scen-num">SCENARIO 7</span>
+          <span class="scen-title">Superadmin Impact &amp; Update</span>
+          <span class="scen-sub">View-Only Donor + Updates &amp; Progress publish</span>
+        </button>
+      </div>
+
+      <div class="scen-detail-bar" id="v3ScenarioDetail">
+        <div>
+          <div class="scen-detail-label">Condition / Trigger</div>
+          <div style="color:var(--ink-strong);font-weight:600;">Select a scenario above to inspect its trigger condition &amp; watch the 3D DB stream.</div>
+        </div>
+        <div>
+          <div class="scen-detail-label">DB Tables Written</div>
+          <div style="color:var(--ink-secondary);">Highlights inserted rows in green across tables below.</div>
+        </div>
+        <div>
+          <div class="scen-detail-label">V3 Security Guard</div>
+          <div style="color:var(--ink-secondary);">Enforced by backend IAM &amp; dual-gate scoping rules.</div>
+        </div>
+      </div>
+    </section>
 
     <div class="viz-layout">
       <!-- LEFT: ACTION BUILDER -->
@@ -1483,6 +1617,217 @@
       });
       syncFlow3DCounts();
       flow3d.triggerFlow(['ws->wu', 'wu->wpm', 'wu->scope', 'scope->asmt', 'asmt->sc', 'ws->imp'], ['ws', 'wu', 'scope', 'sc'], false);
+    }
+
+    const V3_SCENARIO_META = {
+      signup_root: {
+        condition: 'New user signs up & Superadmin approves modules in Access Requests.',
+        tables: 'core_workspace → core_workspaceuser (path="1") → core_wpmpmtu (project_id=NULL)',
+        guard: 'data & map modules auto-checked; allow_subtree=true; dashboard_type=default.'
+      },
+      invite_dept: {
+        condition: 'Root user (path="1") invites a Department sub-node (path="1.1") with Default Dashboard.',
+        tables: 'core_workspace → core_workspaceuser (path="1.1") → core_wpmpmtu (project_id=NULL)',
+        guard: 'Modules strictly bounded by parent ceiling; owner can personalize homepage_mode.'
+      },
+      create_project: {
+        condition: 'Department user with project module creates a new Project.',
+        tables: 'core_workspaceuser → core_project (created_by=wuid) → core_projectuser → core_wpmpmtu (project_id=pid)',
+        guard: 'Creator immediately receives full project-module permissions; visible upward to Root.'
+      },
+      survey_assessment: {
+        condition: 'Department uploads survey dataset, runs MCVRA assessment, saves Scorecard & drafts Adaptation Plan.',
+        tables: 'core_project → core_datamanagement → assessment_assessment → scorecard_versions + adaptation_plans',
+        guard: 'ScorecardVersion strictly binds to assessment_id; AdaptationPlan links to project_id.'
+      },
+      invite_scoped: {
+        condition: 'Department (1.1) invites Bir Hospital (1.1.1) as Individual Scoped with >=1 Project Scope + optional modules.',
+        tables: 'core_workspace → core_workspaceuser (allow_subtree=false) → core_workspaceuserdatascope → assessment/scorecard',
+        guard: 'Zero parent ProjectUser rows; Assessment exposes With/Without Score graphs only (cannot run).'
+      },
+      duplicate_scorecard: {
+        condition: 'Individual Scoped user (with modules) exports model & duplicates parent Scorecard into Own Project → Own Assessment.',
+        tables: 'core_workspaceuser → core_project (own) → assessment_assessment (imported) → scorecard_versions (own copy)',
+        guard: 'Parent original Scorecard & Assessment remain 100% untouched; own project rolls up to ancestors.'
+      },
+      superadmin_impact: {
+        condition: 'Superadmin invites an external Donor/Partner for Impact Dashboard and publishes a Progress Report.',
+        tables: 'core_workspace → core_workspaceuser (impact, allow_subtree=false) + core_workspaceimpactupdate',
+        guard: 'Superadmin-only; zero navbar menus; always View-Only workspace KPIs + published updates.'
+      }
+    };
+
+    function setScenarioCardUI(key) {
+      document.querySelectorAll('#v3ScenarioGrid .scen-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scen === key);
+      });
+      const m = V3_SCENARIO_META[key];
+      if (!m) return;
+      document.getElementById('v3ScenarioDetail').innerHTML = `
+        <div>
+          <div class="scen-detail-label">Condition / Trigger</div>
+          <div style="color:var(--ink-strong);font-weight:600;">${m.condition}</div>
+        </div>
+        <div>
+          <div class="scen-detail-label">DB Tables Written</div>
+          <div style="color:var(--primary);font-family:ui-monospace,monospace;font-size:11.5px;font-weight:600;">${m.tables}</div>
+        </div>
+        <div>
+          <div class="scen-detail-label">V3 Security Guard</div>
+          <div style="color:var(--ink);">${m.guard}</div>
+        </div>
+      `;
+    }
+
+    function runV3Scenario(key) {
+      setScenarioCardUI(key);
+      if (key === 'signup_root') {
+        resetDatabase();
+        insertRoot({
+          wsName: 'Pokhara Metropolitan',
+          label: 'Pokhara Metro (Root)',
+          email: 'root@pokhara.gov.np',
+          moduleCodes: ['project', 'assessment', 'weather', 'dashboard']
+        });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['ws->wu', 'wu->wpm'], ['ws', 'wu', 'wpm'], true);
+        return;
+      }
+
+      if (!db.workspaceUsers.length) {
+        insertRoot({
+          wsName: 'Kathmandu Metro',
+          label: 'Kathmandu Metro (Root)',
+          email: 'root@ktm.gov.np',
+          moduleCodes: ['project', 'assessment', 'weather', 'communication', 'dashboard']
+        });
+      }
+      const root = db.workspaceUsers.find(u => u.path === '1') || db.workspaceUsers[0];
+      let dept = db.workspaceUsers.find(u => u.path === '1.1' && u.dashboard_type === 'default');
+
+      if (key === 'invite_dept') {
+        insertMember({
+          inviterValue: String(root.id),
+          label: `Health Division #${db.workspaceUsers.length}`,
+          subLabel: 'Municipal Department',
+          email: `dept${db.workspaceUsers.length}@ktm.gov.np`,
+          dashType: 'default',
+          allowSubtree: true,
+          moduleCodes: ['project', 'assessment', 'dashboard']
+        });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['ws->wu', 'wu->wpm'], ['wu', 'wpm'], true);
+        return;
+      }
+
+      if (!dept) {
+        dept = insertMember({
+          inviterValue: String(root.id),
+          label: 'Health Department',
+          subLabel: 'Municipal Health Division',
+          email: 'health@ktm.gov.np',
+          dashType: 'default',
+          allowSubtree: true,
+          moduleCodes: ['project', 'assessment', 'dashboard']
+        });
+      }
+
+      if (key === 'create_project') {
+        insertProject({
+          creatorWuid: dept.id,
+          name: `Ward ${db.projects.length + 1} Emergency Risk Project`,
+          moduleCodes: ['project', 'data', 'assessment']
+        });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['wu->proj', 'proj->pu', 'proj->wpm'], ['proj', 'pu', 'wpm'], true);
+        return;
+      }
+
+      let proj = db.projects[db.projects.length - 1];
+      if (!proj) {
+        proj = insertProject({
+          creatorWuid: dept.id,
+          name: 'Municipality Hospital Risk 2026',
+          moduleCodes: ['project', 'data', 'assessment']
+        });
+      }
+
+      if (key === 'survey_assessment') {
+        const ds = insertDataset({ projectId: proj.id, name: `Facility_Survey_v${db.datasets.length + 1}.xlsx`, rows: 32, creatorWuid: dept.id });
+        const asmt = insertAssessment({ projectId: proj.id, dataSourceId: ds.id, name: `MCVRA Seismic Run #${db.assessments.length + 1}` });
+        insertScorecard({ assessmentId: asmt.id, title: `Facility Risk Scorecard #${db.scorecards.length + 1}`, versionType: 'reviewed', creatorWuid: dept.id });
+        insertAdaptation({ projectId: proj.id, title: `Seismic Retrofit Plan #${db.adaptations.length + 1}`, creatorWuid: dept.id });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['proj->ds', 'ds->asmt', 'asmt->sc', 'proj->ad'], ['ds', 'asmt', 'sc', 'ad'], true);
+        return;
+      }
+
+      let asmt = db.assessments.find(a => a.project_id === proj.id);
+      if (!asmt) {
+        const ds = insertDataset({ projectId: proj.id, name: 'Bir_Hospital_Survey.xlsx', rows: 24, creatorWuid: dept.id });
+        asmt = insertAssessment({ projectId: proj.id, dataSourceId: ds.id, name: 'Bir Hospital Risk MCVRA' });
+      }
+      let sc = db.scorecards.find(s => s.assessment_id === asmt.id);
+      if (!sc) {
+        sc = insertScorecard({ assessmentId: asmt.id, title: 'Hospital ER & Structural Scorecard', versionType: 'reviewed', creatorWuid: dept.id });
+      }
+      const ad = db.adaptations.find(p => p.project_id === proj.id) || null;
+
+      if (key === 'invite_scoped') {
+        insertMember({
+          inviterValue: String(dept.id),
+          label: `Scoped Hospital #${db.workspaceUsers.length}`,
+          subLabel: 'Individual Scoped Leaf',
+          email: `hospital${db.workspaceUsers.length}@health.gov.np`,
+          dashType: 'individual_scoped',
+          allowSubtree: false,
+          moduleCodes: ['project', 'assessment'],
+          scopes: [{ project_id: proj.id, assessment_id: asmt.id, scorecard_id: sc.id, adaptation_plan_id: ad ? ad.id : null }]
+        });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['ws->wu', 'wu->scope', 'scope->proj', 'scope->asmt', 'scope->sc'], ['wu', 'scope', 'wpm'], true);
+        return;
+      }
+
+      if (key === 'duplicate_scorecard') {
+        let scopedUser = db.workspaceUsers.find(u => u.dashboard_type === 'individual_scoped');
+        if (!scopedUser) {
+          scopedUser = insertMember({
+            inviterValue: String(dept.id),
+            label: 'Bir Hospital',
+            subLabel: 'Ward 4 Referral Hospital',
+            email: 'admin@birhospital.gov.np',
+            dashType: 'individual_scoped',
+            allowSubtree: false,
+            moduleCodes: ['project', 'assessment'],
+            scopes: [{ project_id: proj.id, assessment_id: asmt.id, scorecard_id: sc.id, adaptation_plan_id: ad ? ad.id : null }]
+          });
+        }
+        const ownProj = insertProject({ creatorWuid: scopedUser.id, name: `${scopedUser.label} Own Preparedness #${db.projects.length + 1}`, moduleCodes: ['project', 'assessment'] });
+        const ownAsmt = insertAssessment({ projectId: ownProj.id, dataSourceId: null, name: `Imported Model Run (${asmt.name})` });
+        insertScorecard({ assessmentId: ownAsmt.id, title: `${sc.title} (Own Copy)`, versionType: 'draft', creatorWuid: scopedUser.id });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['wu->proj', 'proj->pu', 'proj->asmt', 'asmt->sc'], ['proj', 'asmt', 'sc'], true);
+        return;
+      }
+
+      if (key === 'superadmin_impact') {
+        insertMember({
+          inviterValue: 'SUPERADMIN',
+          label: `UN Partner Donor #${db.workspaceUsers.length}`,
+          subLabel: 'External Donor (View-Only)',
+          email: `donor${db.workspaceUsers.length}@undp.org`,
+          dashType: 'impact',
+          allowSubtree: false
+        });
+        insertImpactUpdate({
+          workspaceId: root.workspace_id,
+          updateType: 'report',
+          title: `Q4 Donor Progress Brief #${db.impactUpdates.length + 1}.pdf`
+        });
+        refreshAllUI();
+        if (flow3d) flow3d.triggerFlow(['ws->wu', 'ws->imp'], ['wu', 'imp'], true);
+      }
     }
 
     const _origRefreshAll = refreshAllUI;
