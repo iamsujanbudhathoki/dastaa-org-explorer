@@ -3,17 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Superadmin Dashboard — Workspaces &amp; Updates/Progress</title>
+  <title>V2 Superadmin Dashboard — DASTAA</title>
   <link rel="stylesheet" href="../shared.css" />
   <style>
     .sa-layout {
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
+      grid-template-columns: 230px minmax(0, 1fr);
       min-height: calc(100vh - 40px);
     }
-    @media (max-width: 860px) {
-      .sa-layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .sa-layout { grid-template-columns: 1fr; } }
     .sa-sidebar {
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -39,105 +37,56 @@
     }
     .sa-nav-btn:hover { background: var(--surface-subtle); color: var(--ink-strong); }
     .sa-nav-btn.active { background: var(--primary-soft); color: var(--primary); }
-    .sa-main { padding: 24px; max-width: 1180px; width: 100%; }
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.45);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--surface);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 560px;
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-    }
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .photo-tile {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .photo-thumb {
-      height: 110px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-    }
+    .sa-main { padding: 24px; max-width: 1120px; width: 100%; }
   </style>
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
-      <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>Persona: Superadmin (Workspaces + Updates &amp; Progress)</span>
+      <span class="proto-badge" style="background:#417ec9;">V2 UI</span>
+      <span>Superadmin Console (V1 — Workspaces, Access Requests &amp; Modules)</span>
     </div>
     <div class="proto-links">
-      <a class="proto-link" href="./index.html">Overview Hub</a>
+      <a class="proto-link" href="./index.html">V2 Hub</a>
       <a class="proto-link active" href="./superadmin-dashboard.html">Superadmin</a>
       <a class="proto-link" href="./default-dashboard.html">Default Dashboard</a>
-      <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
-      <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
-      <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
-      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Scenarios</a>
+      <a class="proto-link" href="./invite-member.html">Invite Member (V2)</a>
+      <a class="proto-link" href="./visualize/index.html">V2 DB Visualizer</a>
     </div>
   </div>
 
   <div class="sa-layout">
-    <!-- Superadmin Sidebar -->
     <aside class="sa-sidebar">
       <div style="display:flex;align-items:center;gap:10px;padding:6px 10px 14px;border-bottom:1px solid var(--border);margin-bottom:8px;">
         <span class="brand-mark">D</span>
         <div>
           <strong style="font-size:14px;color:var(--ink-strong);display:block;">DASTAA Admin</strong>
-          <span style="font-size:11px;color:var(--ink-subtle);">Superadmin Console</span>
+          <span style="font-size:11px;color:var(--ink-subtle);">V2 Superadmin</span>
         </div>
       </div>
 
-      <button class="sa-nav-btn active" id="nav-workspaces" type="button" onclick="showSection('workspaces')">
+      <button class="sa-nav-btn active" id="v1-nav-ws" type="button" onclick="showV1('ws')">
         <span>Workspaces</span>
         <span class="pill pill-neutral" style="font-size:11px;">3</span>
       </button>
-      <button class="sa-nav-btn" id="nav-updates" type="button" onclick="showSection('updates')">
-        <span>Updates &amp; Progress</span>
-        <span class="pill pill-green" style="font-size:11px;">Live</span>
-      </button>
-      <button class="sa-nav-btn" type="button" onclick="alert('Access Requests approval screen (already implemented in V2.0).')">
+      <button class="sa-nav-btn" id="v1-nav-req" type="button" onclick="showV1('req')">
         <span>Access Requests</span>
+        <span class="pill pill-amber" style="font-size:11px;">1</span>
       </button>
-      <button class="sa-nav-btn" type="button" onclick="alert('System Modules management with Category column (already implemented in V2.0).')">
+      <button class="sa-nav-btn" id="v1-nav-mod" type="button" onclick="showV1('mod')">
         <span>Modules</span>
+        <span class="pill pill-neutral" style="font-size:11px;">6</span>
       </button>
     </aside>
 
-    <!-- Main Area -->
     <main class="sa-main">
-      <!-- SECTION 1: WORKSPACES LIST -->
-      <section id="sec-workspaces">
+      <section id="v1-sec-ws">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Workspaces</h1>
-            <p class="page-subtitle">Manage approved workspaces and invite external donors or partners directly to a workspace's <strong>Impact Dashboard</strong> (View-only).</p>
+            <h1 class="page-title">Workspaces (V1)</h1>
+            <p class="page-subtitle">Standard workspace directory — manage approved modules per workspace.</p>
           </div>
-          <a class="btn btn-outline" href="./impact-dashboard.html">Preview Impact Dashboard &rarr;</a>
         </div>
-
         <div class="card">
           <div class="table-wrap">
             <table>
@@ -145,59 +94,32 @@
                 <tr>
                   <th>Workspace</th>
                   <th>Root Owner</th>
-                  <th>Projects</th>
-                  <th>Assessments</th>
-                  <th>Scorecards</th>
-                  <th>Adaptation Plans</th>
-                  <th>Impact Users</th>
-                  <th style="text-align:right;">Actions</th>
+                  <th>Approved Modules</th>
+                  <th>Members</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>
-                    <strong>Kathmandu Metro</strong>
-                    <div class="stat-meta">Municipal DRR Workspace</div>
-                  </td>
+                  <td><strong>Kathmandu Metro</strong></td>
                   <td>isarojdahal@gmail.com</td>
-                  <td><strong>6</strong></td>
-                  <td><strong>14</strong></td>
-                  <td data-ctx-health="50" data-ctx-edu="124"><strong>50</strong></td>
-                  <td><strong>9</strong></td>
-                  <td><span class="pill pill-blue">2 Donors</span></td>
-                  <td style="text-align:right;">
-                    <button class="btn btn-primary btn-sm" type="button" onclick="openImpactModal('Kathmandu Metro')">Invite User for Impact Dashboard</button>
-                  </td>
+                  <td>Core, Data, Maps, Assessment, Weather</td>
+                  <td>5</td>
+                  <td><span class="pill pill-green">Active</span></td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Pokhara Metropolitan</strong>
-                    <div class="stat-meta">Urban Resilience Workspace</div>
-                  </td>
+                  <td><strong>Pokhara Metropolitan</strong></td>
                   <td>mayor.office@pokhara.gov.np</td>
-                  <td><strong>4</strong></td>
-                  <td><strong>8</strong></td>
-                  <td><strong>32</strong></td>
-                  <td><strong>5</strong></td>
-                  <td><span class="pill pill-neutral">0 Donors</span></td>
-                  <td style="text-align:right;">
-                    <button class="btn btn-primary btn-sm" type="button" onclick="openImpactModal('Pokhara Metropolitan')">Invite User for Impact Dashboard</button>
-                  </td>
+                  <td>Core, Data, Maps, Assessment</td>
+                  <td>3</td>
+                  <td><span class="pill pill-green">Active</span></td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Barbardiya Municipality</strong>
-                    <div class="stat-meta">Heatwave &amp; Flood Workspace</div>
-                  </td>
+                  <td><strong>Barbardiya Municipality</strong></td>
                   <td>drr@barbardiya.gov.np</td>
-                  <td><strong>3</strong></td>
-                  <td><strong>5</strong></td>
-                  <td><strong>24</strong></td>
-                  <td><strong>4</strong></td>
-                  <td><span class="pill pill-blue">1 Partner</span></td>
-                  <td style="text-align:right;">
-                    <button class="btn btn-primary btn-sm" type="button" onclick="openImpactModal('Barbardiya Municipality')">Invite User for Impact Dashboard</button>
-                  </td>
+                  <td>Core, Data, Maps, Weather, Communication</td>
+                  <td>4</td>
+                  <td><span class="pill pill-green">Active</span></td>
                 </tr>
               </tbody>
             </table>
@@ -205,206 +127,64 @@
         </div>
       </section>
 
-      <!-- SECTION 2: UPDATES & PROGRESS (SINGLE NAV ITEM) -->
-      <section id="sec-updates" style="display:none;">
+      <section id="v1-sec-req" style="display:none;">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Updates &amp; Progress</h1>
-            <p class="page-subtitle">Publish reports, documents, field photos, and progress logs for a workspace. Everything published here appears live on that workspace's <strong>Impact Dashboard</strong>.</p>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <select class="select" style="width:auto;">
-              <option>Workspace: Kathmandu Metro</option>
-              <option>Workspace: Pokhara Metropolitan</option>
-              <option>Workspace: Barbardiya Municipality</option>
-            </select>
-            <a class="btn btn-outline" href="./impact-dashboard.html">View as Donor &rarr;</a>
+            <h1 class="page-title">Access Requests</h1>
+            <p class="page-subtitle">Approve new root signups and assign their initial workspace modules.</p>
           </div>
         </div>
-
-        <!-- Upload / Publish Composer -->
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <h2 class="card-title">Publish New Update to Impact Dashboard</h2>
-            <div class="tabs">
-              <button class="tab-btn active" type="button" onclick="setUploadTab('report', this)">Document / Report</button>
-              <button class="tab-btn" type="button" onclick="setUploadTab('photo', this)">Field Photos</button>
-              <button class="tab-btn" type="button" onclick="setUploadTab('log', this)">Progress Log</button>
-            </div>
-          </div>
-
-          <div id="upload-report" class="grid-3" style="align-items:end;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <label class="field-label">Report / Document Title *</label>
-              <input class="input" placeholder="e.g. Q4 2026 Municipal Resilience Report" />
+              <strong>Lalitpur Metropolitan DRR</strong>
+              <div class="stat-meta">drr@lalitpur.gov.np · Requested Dec 10, 2026</div>
             </div>
-            <div>
-              <label class="field-label">Attach File (PDF, DOCX, XLSX)</label>
-              <input class="input" type="file" />
-            </div>
-            <div>
-              <button class="btn btn-primary" style="width:100%;" type="button" onclick="alert('Published document to Kathmandu Metro Impact Dashboard!')">Publish Report</button>
-            </div>
-          </div>
-
-          <div id="upload-photo" class="grid-3" style="display:none;align-items:end;">
-            <div>
-              <label class="field-label">Photo Caption / Location *</label>
-              <input id="inpPhotoCaption" class="input" placeholder="e.g. Bir Hospital Emergency Retrofit Inspection" />
-            </div>
-            <div>
-              <label class="field-label">Upload Photos (JPG, PNG)</label>
-              <input class="input" type="file" multiple />
-            </div>
-            <div>
-              <button class="btn btn-primary" style="width:100%;" type="button" onclick="alert('Uploaded field photos to Kathmandu Metro Impact Dashboard!')">Upload Photos</button>
-            </div>
-          </div>
-
-          <div id="upload-log" class="grid-3" style="display:none;align-items:end;">
-            <div style="grid-column:span 2;">
-              <label class="field-label">Progress Log / Milestone Note *</label>
-              <input id="inpLogNote" class="input" placeholder="e.g. Completed MCVRA field validation across all 50 hospitals in Ward 1–32." />
-            </div>
-            <div>
-              <button class="btn btn-primary" style="width:100%;" type="button" onclick="alert('Logged progress update to Kathmandu Metro Impact Dashboard!')">Post Log Entry</button>
-            </div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="alert('Opens module selection approval dialog (default modules auto-checked).')">Approve &amp; Assign Modules</button>
           </div>
         </div>
+      </section>
 
-        <!-- Published Content Preview -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Published Documents &amp; Reports (3)</h2>
-              <span class="pill pill-green">Visible on Impact Dashboard</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
-                <div>
-                  <strong>Q4 2026 Donor Impact Brief.pdf</strong>
-                  <div class="stat-meta">Uploaded Dec 9, 2026 · 2.4 MB</div>
-                </div>
-                <span class="pill pill-neutral">Report</span>
-              </div>
-              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
-                <div>
-                  <strong data-ctx-health="Hospital Adaptation Plan Summary.pdf" data-ctx-edu="School Safety Adaptation Plan.pdf">Hospital Adaptation Plan Summary.pdf</strong>
-                  <div class="stat-meta">Uploaded Dec 4, 2026 · 4.1 MB</div>
-                </div>
-                <span class="pill pill-neutral">Document</span>
-              </div>
-              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
-                <div>
-                  <strong>Monsoon Preparedness Field Audit.xlsx</strong>
-                  <div class="stat-meta">Uploaded Nov 28, 2026 · 820 KB</div>
-                </div>
-                <span class="pill pill-neutral">Data Report</span>
-              </div>
-            </div>
+      <section id="v1-sec-mod" style="display:none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">System Modules</h1>
+            <p class="page-subtitle">DB-driven modules and categories seeded in <span class="code-chip">core_modules</span>.</p>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Published Photos &amp; Progress Logs</h2>
-              <span class="pill pill-green">Visible on Impact Dashboard</span>
-            </div>
-            <div class="photo-grid" style="margin-bottom:14px;">
-              <div class="photo-tile">
-                <div class="photo-thumb" style="background:#e9f3f0;color:#208661;">Field Photo 1</div>
-                <div style="padding:6px 8px;font-size:11px;font-weight:600;" data-ctx-health="Bir Hospital ER Audit" data-ctx-edu="Ramjyoti School Audit">Bir Hospital ER Audit</div>
-              </div>
-              <div class="photo-tile">
-                <div class="photo-thumb" style="background:#ecf3fa;color:#417ec9;">Field Photo 2</div>
-                <div style="padding:6px 8px;font-size:11px;font-weight:600;">Ward 4 Flood Sensor</div>
-              </div>
-              <div class="photo-tile">
-                <div class="photo-thumb" style="background:#fff8ec;color:#b45309;">Field Photo 3</div>
-                <div style="padding:6px 8px;font-size:11px;font-weight:600;">Community Drill</div>
-              </div>
-            </div>
-            <div class="muted-box" style="font-size:12px;">
-              <strong data-ctx-health="Dec 9, 2026: 50 hospital risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro." data-ctx-edu="Dec 9, 2026: 124 school risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro.">Dec 9, 2026: 50 hospital risk scorecards finalized and 9 adaptation plans generated for Kathmandu Metro.</strong><br/>
-              <span data-ctx-health="Dec 2, 2026: Monsoon early-warning verification completed across 18 health posts." data-ctx-edu="Dec 2, 2026: Monsoon early-warning verification completed across 24 community schools.">Dec 2, 2026: Monsoon early-warning verification completed across 18 health posts.</span>
-            </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Module</th>
+                  <th>Category</th>
+                  <th>Default (Free)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Core &amp; Projects</strong></td><td>Core Platform</td><td><span class="pill pill-green">Yes</span></td><td><span class="pill pill-green">Enabled</span></td></tr>
+                <tr><td><strong>Data Catalogue</strong></td><td>Core Platform</td><td><span class="pill pill-green">Yes</span></td><td><span class="pill pill-green">Enabled</span></td></tr>
+                <tr><td><strong>Maps</strong></td><td>Core Platform</td><td><span class="pill pill-green">Yes</span></td><td><span class="pill pill-green">Enabled</span></td></tr>
+                <tr><td><strong>Risk Assessment</strong></td><td>Risk &amp; Analytics</td><td><span class="pill pill-neutral">No</span></td><td><span class="pill pill-green">Enabled</span></td></tr>
+                <tr><td><strong>Weather Monitoring</strong></td><td>Monitoring &amp; Alerts</td><td><span class="pill pill-neutral">No</span></td><td><span class="pill pill-green">Enabled</span></td></tr>
+                <tr><td><strong>Risk Communication</strong></td><td>Monitoring &amp; Alerts</td><td><span class="pill pill-neutral">No</span></td><td><span class="pill pill-green">Enabled</span></td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Invite User for Impact Dashboard Modal -->
-  <div id="impactModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-        <strong id="modalTitle">Invite User for Impact Dashboard</strong>
-        <button class="btn btn-outline btn-sm" type="button" onclick="closeImpactModal()">Close</button>
-      </div>
-      <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
-        <div class="scope-banner" style="margin:0;">
-          <div style="font-size:12px;">
-            <strong>Locked View-Only Access:</strong> Invited user will automatically receive <span class="code-chip">dashboard_type = impact</span>, <span class="code-chip">allow_subtree = false</span>, and <strong>View-only</strong> permissions for this workspace's analytics &amp; Superadmin updates.
-          </div>
-        </div>
-        <div>
-          <label class="field-label">Partner / Donor Name *</label>
-          <input class="input" value="UNDP Nepal DRR Team" />
-        </div>
-        <div>
-          <label class="field-label">Sub-label (Organization / Designation)</label>
-          <input class="input" value="Funding Partner" />
-        </div>
-        <div>
-          <label class="field-label">Email *</label>
-          <input class="input" type="email" value="partner@undp.org" />
-        </div>
-      </div>
-      <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn btn-outline" type="button" onclick="closeImpactModal()">Cancel</button>
-        <button class="btn btn-primary" type="button" onclick="closeImpactModal(); alert('Impact Dashboard invitation sent (View-only)!');">Send Impact Invite</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    function showSection(sec) {
-      document.getElementById('sec-workspaces').style.display = sec === 'workspaces' ? 'block' : 'none';
-      document.getElementById('sec-updates').style.display = sec === 'updates' ? 'block' : 'none';
-      document.getElementById('nav-workspaces').classList.toggle('active', sec === 'workspaces');
-      document.getElementById('nav-updates').classList.toggle('active', sec === 'updates');
+    function showV1(id) {
+      ['ws', 'req', 'mod'].forEach(k => {
+        document.getElementById('v1-sec-' + k).style.display = k === id ? 'block' : 'none';
+        document.getElementById('v1-nav-' + k).classList.toggle('active', k === id);
+      });
     }
-
-    function setUploadTab(tab, btn) {
-      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('upload-report').style.display = tab === 'report' ? 'grid' : 'none';
-      document.getElementById('upload-photo').style.display = tab === 'photo' ? 'grid' : 'none';
-      document.getElementById('upload-log').style.display = tab === 'log' ? 'grid' : 'none';
-    }
-
-    function openImpactModal(wsName) {
-      document.getElementById('modalTitle').textContent = `Invite Impact User — ${wsName}`;
-      document.getElementById('impactModal').classList.add('open');
-    }
-
-    function closeImpactModal() {
-      document.getElementById('impactModal').classList.remove('open');
-    }
-
-    window.onDastaaContextChange = function(ctx) {
-      const photo = document.getElementById('inpPhotoCaption');
-      const log = document.getElementById('inpLogNote');
-      if (photo) {
-        photo.placeholder = ctx === 'education'
-          ? 'e.g. Ramjyoti Secondary School Seismic Retrofit Inspection'
-          : 'e.g. Bir Hospital Emergency Retrofit Inspection';
-      }
-      if (log) {
-        log.placeholder = ctx === 'education'
-          ? 'e.g. Completed MCVRA field validation across all 124 schools in Ward 1–32.'
-          : 'e.g. Completed MCVRA field validation across all 50 hospitals in Ward 1–32.';
-      }
-    };
   </script>
   <script src="../switcher.js"></script>
 </body>

@@ -2,10 +2,10 @@
   const path = window.location.pathname;
   const isVisualize = path.includes('/visualize');
   const isV1 = path.includes('/v1/');
-  const isV3 = path.includes('/v3/');
-  const currentVersion = isV1 ? 'v1' : isV3 ? 'v3' : 'v2';
+  const isV2 = path.includes('/v2/');
+  const currentVersion = isV1 ? 'v1' : isV2 ? 'v2' : 'v3';
   const file = path.split('/').pop() || 'index.html';
-  const STORAGE_KEY = 'dastaa_prd_v2_context';
+  const STORAGE_KEY = 'dastaa_prd_v3_context';
 
   function getStoredContext() {
     try {
@@ -29,7 +29,7 @@
     return currentContext;
   };
 
-  const showContext = !isV1 && !isVisualize;
+  const showContext = currentVersion === 'v3' && !isVisualize;
   const wrap = document.createElement('div');
   wrap.className = 'version-float';
   wrap.innerHTML = `
@@ -96,26 +96,26 @@
       return;
     }
 
-    if (targetVersion === 'v1') {
-      const v1Map = {
+    if (targetVersion === 'v1' || targetVersion === 'v2') {
+      const map = {
         'index.html': 'index.html',
         'superadmin-dashboard.html': 'superadmin-dashboard.html',
         'default-dashboard.html': 'default-dashboard.html',
+        'invite-member.html': 'invite-member.html',
         'invite-row-scope.html': 'invite-member.html',
       };
-      const targetFile = v1Map[file] || 'index.html';
-      window.location.href = `/v1/${targetFile}`;
-    } else if (targetVersion === 'v2') {
-      const v2Map = {
+      const targetFile = map[file] || 'index.html';
+      window.location.href = `/${targetVersion}/${targetFile}`;
+    } else {
+      const v3Map = {
         'index.html': 'index.html',
         'superadmin-dashboard.html': 'superadmin-dashboard.html',
         'default-dashboard.html': 'default-dashboard.html',
         'invite-member.html': 'invite-row-scope.html',
+        'invite-row-scope.html': 'invite-row-scope.html',
       };
-      const targetFile = v2Map[file] || 'index.html';
-      window.location.href = `/v2/${targetFile}`;
-    } else {
-      window.location.href = '/v3/visualize/index.html';
+      const targetFile = v3Map[file] || 'index.html';
+      window.location.href = `/v3/${targetFile}`;
     }
   });
 })();

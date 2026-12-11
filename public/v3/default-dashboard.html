@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Default Dashboard (With Homepage Personalization) — Health Department (User B)</title>
+  <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .builder-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .builder-mode .builder-banner { display: flex; }
+    .builder-mode .widget-card { border: 2px dashed var(--primary); }
+    .widget-handle {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .builder-mode .widget-handle { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V3.0 PRD Prototype</span>
+      <span data-ctx-health="Persona: User B · Health Department (path: 1.1 · Default Dashboard)" data-ctx-edu="Persona: User B · Education Department (path: 1.1 · Default Dashboard)">Persona: User B · Health Department (path: 1.1 · Default Dashboard)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="./index.html">Overview Hub</a>
+      <a class="proto-link" href="./superadmin-dashboard.html">Superadmin</a>
+      <a class="proto-link active" href="./default-dashboard.html">Default Dashboard</a>
+      <a class="proto-link" href="./individual-scoped-dashboard.html">Individual Scoped</a>
+      <a class="proto-link" href="./impact-dashboard.html">Impact / Donor</a>
+      <a class="proto-link" href="./analytics-dashboard.html">Analytics-Only</a>
+      <a class="proto-link" href="./invite-row-scope.html">Invite &amp; Scenarios</a>
+      <a class="proto-link" href="./visualize/index.html">V3 DB Visualizer</a>
+    </div>
+  </div>
+
+  <!-- Standard DASTAA Navbar (Driven by User B's granted module_codes) -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="brand-mark">D</span>
+      <span>DASTAA</span>
+      <span class="pill pill-neutral" style="font-size:11px;" data-ctx-health="Kathmandu Metro · Health Dept" data-ctx-edu="Kathmandu Metro · Education Dept">Kathmandu Metro · Health Dept</span>
+    </div>
+    <nav class="nav-items">
+      <a class="nav-item active" href="#">Home</a>
+      <a class="nav-item" href="#">Projects</a>
+      <a class="nav-item" href="#">Data Catalogue</a>
+      <a class="nav-item" href="#">Maps</a>
+      <a class="nav-item" href="#">Risk Assessment</a>
+      <a class="nav-item" href="#">Weather</a>
+      <a class="nav-item" href="./invite-row-scope.html">Settings &amp; Members</a>
+    </nav>
+    <div class="nav-user">
+      <span class="pill pill-green">Subtree Enabled</span>
+      <span class="avatar" data-ctx-health="HD" data-ctx-edu="ED">HD</span>
+    </div>
+  </header>
+
+  <main id="defaultRoot" class="container">
+    <div class="scope-banner">
+      <div>
+        <strong style="color:var(--ink-strong);">Default Dashboard Shell + Personal Homepage Switcher</strong>
+        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;">
+          Same workspace &amp; permissions (<span class="code-chip">WPMPMTU</span>). The user owning this dashboard can set their homepage to either the <strong>Default Homepage</strong> or a <strong>Dashboard Built by Themselves</strong>.
+        </span>
+      </div>
+      <a class="btn btn-primary btn-sm" href="./invite-row-scope.html">+ Invite Sub-member</a>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" data-ctx-health="Health Department Workspace" data-ctx-edu="Education Department Workspace">Health Department Workspace</h1>
+        <p class="page-subtitle" data-ctx-health="Personalize your homepage layout or manage municipality health assessments and subordinate hospitals." data-ctx-edu="Personalize your homepage layout or manage municipality school safety assessments and subordinate schools.">Personalize your homepage layout or manage municipality health assessments and subordinate hospitals.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <div class="tabs" aria-label="Homepage mode">
+          <button id="btnModeDefault" class="tab-btn active" type="button" onclick="setHomepageMode('default')">Default Homepage</button>
+          <button id="btnModeSelfBuilt" class="tab-btn" type="button" onclick="setHomepageMode('self_built')">My Built Dashboard</button>
+        </div>
+        <button id="btnEditBuilder" class="btn btn-outline btn-sm" style="display:none;" type="button" onclick="toggleBuilderEdit()">Edit in Dashboard Builder</button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HOMEPAGE MODE 1: DASTAA DEFAULT HOMEPAGE                  -->
+    <!-- ========================================================= -->
+    <section id="home-default">
+      <!-- KPI Strip -->
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="stat-label">Active Projects</div>
+          <div class="stat-value">4</div>
+          <div class="stat-meta">2 own · 2 descendant roll-up</div>
+        </div>
+        <div class="card">
+          <div class="stat-label" data-ctx-health="Facilities Assessed" data-ctx-edu="Schools Assessed">Facilities Assessed</div>
+          <div class="stat-value" data-ctx-health="50" data-ctx-edu="124">50</div>
+          <div class="stat-meta" data-ctx-health="Hospitals &amp; clinics in dataset" data-ctx-edu="Public &amp; community schools in dataset">Hospitals &amp; clinics in dataset</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Subordinate Nodes</div>
+          <div class="stat-value" data-ctx-health="4" data-ctx-edu="6">4</div>
+          <div class="stat-meta" data-ctx-health="Bir Hospital, Trauma Center, Ward 4..." data-ctx-edu="Ramjyoti, Satyawati, Hari Secondary...">Bir Hospital, Trauma Center, Ward 4...</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Average Risk Index</div>
+          <div class="stat-value" style="color:var(--warning);" data-ctx-health="0.51" data-ctx-edu="0.47">0.51</div>
+          <div class="stat-meta" data-ctx-health="Medium risk across 50 facilities" data-ctx-edu="Medium risk across 124 schools">Medium risk across 50 facilities</div>
+        </div>
+      </div>
+
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" data-ctx-health="Health Risk Projects &amp; Live Assessments" data-ctx-edu="School Safety Projects &amp; Live Assessments">Health Risk Projects &amp; Live Assessments</h2>
+            <span class="pill pill-neutral">Includes Descendant Roll-up</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Owner Node</th>
+                  <th>Dataset Rows</th>
+                  <th>Shared Scopes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong data-ctx-health="Municipality Hospital Risk 2026" data-ctx-edu="School Safety MCVRA 2026">Municipality Hospital Risk 2026</strong></td>
+                  <td data-ctx-health-html='Health Dept <span class="code-chip">1.1</span>' data-ctx-edu-html='Education Dept <span class="code-chip">1.1</span>'>Health Dept <span class="code-chip">1.1</span></td>
+                  <td data-ctx-health="50 hospitals" data-ctx-edu="124 schools">50 hospitals</td>
+                  <td>
+                    <span class="pill pill-blue" style="font-size:11px;" data-ctx-health="Bir Hospital (1 row)" data-ctx-edu="Ramjyoti School (1 row)">Bir Hospital (1 row)</span>
+                    <span class="pill pill-neutral" style="font-size:11px;" data-ctx-health="Ward 4 (2 rows)" data-ctx-edu="Ward 7 Schools (3 rows)">Ward 4 (2 rows)</span>
+                  </td>
+                  <td><span class="pill pill-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong data-ctx-health="Monsoon Flood Preparedness" data-ctx-edu="Safe School Commute &amp; Flood Drill">Monsoon Flood Preparedness</strong></td>
+                  <td data-ctx-health-html='Health Dept <span class="code-chip">1.1</span>' data-ctx-edu-html='Education Dept <span class="code-chip">1.1</span>'>Health Dept <span class="code-chip">1.1</span></td>
+                  <td data-ctx-health="18 health posts" data-ctx-edu="32 valley schools">18 health posts</td>
+                  <td><span class="pill pill-amber" style="font-size:11px;">UN Donor (View-only)</span></td>
+                  <td><span class="pill pill-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong data-ctx-health="Bir Hospital Internal ER Audit" data-ctx-edu="Ramjyoti School Building Audit">Bir Hospital Internal ER Audit</strong></td>
+                  <td data-ctx-health-html='Bir Hospital <span class="code-chip">1.1.1</span>' data-ctx-edu-html='Ramjyoti School <span class="code-chip">1.1.1</span>'>Bir Hospital <span class="code-chip">1.1.1</span></td>
+                  <td data-ctx-health="12 departments" data-ctx-edu="18 classrooms">12 departments</td>
+                  <td><span class="pill pill-neutral" style="font-size:11px;">Visible via Ancestor Roll-up</span></td>
+                  <td><span class="pill pill-green">Live</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Risk Scorecards</h2>
+              <span class="pill pill-neutral">Live Templates</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong data-ctx-health="Hospital Seismic &amp; Flood Card" data-ctx-edu="School Seismic &amp; Flood Card">Hospital Seismic &amp; Flood Card</strong>
+                  <div class="stat-meta" data-ctx-health="v3 · Mustache template · 50 facilities" data-ctx-edu="v3 · Mustache template · 124 schools">v3 · Mustache template · 50 facilities</div>
+                </div>
+                <span class="pill pill-amber" data-ctx-health="0.51 Med" data-ctx-edu="0.47 Med">0.51 Med</span>
+              </div>
+              <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong data-ctx-health="Bir Hospital (Scoped Project View)" data-ctx-edu="Ramjyoti School (Scoped Project View)">Bir Hospital (Scoped Project View)</strong>
+                  <div class="stat-meta">Auto-updates whenever B re-runs</div>
+                </div>
+                <a class="btn btn-outline btn-sm" href="./individual-scoped-dashboard.html">Preview as C</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Personalize Homepage</h2>
+            </div>
+            <p class="page-subtitle" style="margin-top:0;margin-bottom:10px;">
+              Prefer a dashboard you built yourself in Dashboard Builder as your homepage? Switch to <strong>My Built Dashboard</strong> at the top anytime.
+            </p>
+            <button class="btn btn-outline btn-sm" type="button" onclick="setHomepageMode('self_built')">Switch to My Built Dashboard &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HOMEPAGE MODE 2: USER'S SELF-BUILT DASHBOARD (BUILDER)    -->
+    <!-- ========================================================= -->
+    <section id="home-self-built" style="display:none;">
+      <div class="muted-box" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Active Self-Built Homepage:</strong>
+          <select class="select" style="width:auto;" data-ctx-health-html="<option>Health Operations Center (Built in Dashboard Builder)</option><option>Monsoon Hospital Readiness Board</option>" data-ctx-edu-html="<option>School Safety Operations Center (Built in Dashboard Builder)</option><option>Safe Campus Seismic Readiness Board</option>">
+            <option>Health Operations Center (Built in Dashboard Builder)</option>
+            <option>Monsoon Hospital Readiness Board</option>
+          </select>
+          <span class="pill pill-green">Bounded by WPMPMTU</span>
+        </div>
+        <span class="stat-meta" style="margin:0;">Stored on <span class="code-chip">WorkspaceUser.homepage_mode = self_built_dashboard</span></span>
+      </div>
+
+      <div class="builder-banner">
+        <div>
+          <strong style="color:var(--ink-strong);">Dashboard Builder Mode</strong>
+          <span style="color:var(--ink-secondary); margin-left:8px; font-size:12px;">
+            Rearrange or add widgets for your personal homepage. Only modules you hold in <span class="code-chip">WPMPMTU</span> are available.
+          </span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" type="button" onclick="alert('Widget library opens with Map, Risk Scorecard, Weather Alert, and KPI widgets.')">+ Add Widget</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="toggleBuilderEdit()">Save Homepage Layout</button>
+        </div>
+      </div>
+
+      <div class="grid-main-side" style="margin-bottom:18px;">
+        <div class="card widget-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-ctx-health="Widget 1 · Hospital Risk Story Map" data-ctx-edu="Widget 1 · School Hazard Story Map">Widget 1 · Hospital Risk Story Map</h2>
+              <p class="page-subtitle" data-ctx-health="Pinned from Maps module · 50 hospitals overlaid with seismic &amp; flood zones" data-ctx-edu="Pinned from Maps module · 124 schools overlaid with seismic &amp; flood zones">Pinned from Maps module · 50 hospitals overlaid with seismic &amp; flood zones</p>
+            </div>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div style="height:220px;border-radius:10px;border:1px solid var(--border);background:linear-gradient(135deg,#e9f3f0 0%,#ecf3fa 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+            <strong style="color:var(--ink-strong);" data-ctx-health="Interactive Story Map Embed (50 Hospitals)" data-ctx-edu="Interactive Story Map Embed (124 Schools)">Interactive Story Map Embed (50 Hospitals)</strong>
+            <span class="pill pill-green" data-ctx-health="8 High Risk · 24 Medium · 18 Low" data-ctx-edu="19 High Risk · 42 Medium · 63 Low">8 High Risk · 24 Medium · 18 Low</span>
+          </div>
+        </div>
+
+        <div class="card widget-card">
+          <div class="card-header">
+            <h2 class="card-title">Widget 2 · Live Weather Alerts</h2>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="muted-box" style="border-left:3px solid var(--warning);">
+              <strong>Heavy Rainfall Advisory</strong>
+              <div class="stat-meta">Bagmati Basin · 38mm / 3h · 6 health posts alerted</div>
+            </div>
+            <div class="muted-box" style="border-left:3px solid var(--primary);">
+              <strong>Heatwave Index Normal</strong>
+              <div class="stat-meta">Kathmandu Valley · 29°C · Standard protocol</div>
+            </div>
+            <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Active Weather Stations</span>
+              <strong>12 / 12 Online</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card widget-card">
+          <div class="card-header">
+            <h2 class="card-title" data-ctx-health="Widget 3 · High-Risk Hospitals Watchlist" data-ctx-edu="Widget 3 · High-Risk Schools Watchlist">Widget 3 · High-Risk Hospitals Watchlist</h2>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th data-ctx-health="Hospital" data-ctx-edu="School">Hospital</th><th>Ward</th><th>Risk Score</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti Secondary School">Bir Hospital</strong></td><td data-ctx-health="Ward 4" data-ctx-edu="Ward 7">Ward 4</td><td><strong data-ctx-health="0.62" data-ctx-edu="0.58">0.62</strong></td><td><span class="pill pill-amber">Medium-High</span></td></tr>
+                <tr><td><strong data-ctx-health="Trauma Center" data-ctx-edu="Satyawati Basic School">Trauma Center</strong></td><td data-ctx-health="Ward 4" data-ctx-edu="Ward 12">Ward 4</td><td><strong data-ctx-health="0.58" data-ctx-edu="0.54">0.58</strong></td><td><span class="pill pill-amber">Medium-High</span></td></tr>
+                <tr><td><strong data-ctx-health="Patan Hospital" data-ctx-edu="Hari Secondary School">Patan Hospital</strong></td><td data-ctx-health="Ward 5" data-ctx-edu="Ward 4">Ward 5</td><td><strong data-ctx-health="0.41" data-ctx-edu="0.39">0.41</strong></td><td><span class="pill pill-amber">Medium</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card widget-card">
+          <div class="card-header">
+            <h2 class="card-title">Widget 4 · Pinned Scorecards</h2>
+            <span class="widget-handle">Drag / Resize</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong data-ctx-health="Hospital Seismic &amp; Flood Card" data-ctx-edu="School Seismic &amp; Flood Card">Hospital Seismic &amp; Flood Card</strong>
+                <div class="stat-meta">Updated Dec 10, 2026 · Mustache template</div>
+              </div>
+              <span class="pill pill-amber" data-ctx-health="0.51 Med" data-ctx-edu="0.47 Med">0.51 Med</span>
+            </div>
+            <div class="muted-box" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong data-ctx-health="Bir Hospital Live Row Scorecard" data-ctx-edu="Ramjyoti School Live Row Scorecard">Bir Hospital Live Row Scorecard</strong>
+                <div class="stat-meta" data-ctx-health="Shared View-only with Bir Hospital" data-ctx-edu="Shared View-only with Ramjyoti School">Shared View-only with Bir Hospital</div>
+              </div>
+              <a class="btn btn-outline btn-sm" href="./individual-scoped-dashboard.html">View</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setHomepageMode(mode) {
+      const isSelfBuilt = mode === 'self_built';
+      document.getElementById('home-default').style.display = isSelfBuilt ? 'none' : 'block';
+      document.getElementById('home-self-built').style.display = isSelfBuilt ? 'block' : 'none';
+      document.getElementById('btnModeDefault').classList.toggle('active', !isSelfBuilt);
+      document.getElementById('btnModeSelfBuilt').classList.toggle('active', isSelfBuilt);
+      document.getElementById('btnEditBuilder').style.display = isSelfBuilt ? 'inline-flex' : 'none';
+      if (!isSelfBuilt) {
+        document.getElementById('defaultRoot').classList.remove('builder-mode');
+        document.getElementById('btnEditBuilder').textContent = 'Edit in Dashboard Builder';
+      }
+    }
+
+    function toggleBuilderEdit() {
+      const root = document.getElementById('defaultRoot');
+      root.classList.toggle('builder-mode');
+      document.getElementById('btnEditBuilder').textContent =
+        root.classList.contains('builder-mode') ? 'Exit Builder' : 'Edit in Dashboard Builder';
+    }
+  </script>
+  <script src="../switcher.js"></script>
+</body>
+</html>
