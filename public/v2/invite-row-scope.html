@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unified Members, Row-Scope &amp; Multi-Case Scenarios — DASTAA V2.0</title>
+  <title>Unified Members, Project Scopes &amp; Multi-Case Scenarios — DASTAA V2.0</title>
   <link rel="stylesheet" href="../shared.css" />
   <style>
     .dash-card {
@@ -102,7 +102,7 @@
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>Invite Member, Row-Scope &amp; Multi-Case Delegation Plotter</span>
+      <span>Invite Member, Multi-Project Scope &amp; Delegation Plotter</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">Overview Hub</a>
@@ -180,7 +180,7 @@
                 </div>
                 <div class="dash-card selected" id="cardIndividual" data-type="individual_scoped" onclick="selectDash('individual_scoped')">
                   <strong style="font-size:13px;">Individual Scoped</strong>
-                  <div class="stat-meta">Compulsory Scoped Data + optional Modules</div>
+                  <div class="stat-meta">&ge;1 Project (Assessment, Scorecard, Adaptation) + optional Modules</div>
                 </div>
                 <div class="dash-card" id="cardAnalytics" data-type="view_analytics" onclick="selectDash('view_analytics')">
                   <strong style="font-size:13px;">Analytics-Only</strong>
@@ -206,50 +206,26 @@
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
                 <label class="field-label" style="margin:0;">Individual Scoped Access</label>
                 <div class="tabs">
-                  <button class="tab-btn" type="button" id="btnIndScopedOnly" onclick="setIndividualMode('scoped_only')">Scoped Data Only</button>
-                  <button class="tab-btn active" type="button" id="btnIndScopedModules" onclick="setIndividualMode('scoped_plus_modules')">Scoped Data + Modules</button>
+                  <button class="tab-btn" type="button" id="btnIndScopedOnly" onclick="setIndividualMode('scoped_only')">Scoped Projects Only (View-Only)</button>
+                  <button class="tab-btn active" type="button" id="btnIndScopedModules" onclick="setIndividualMode('scoped_plus_modules')">Scoped Projects + Modules</button>
                 </div>
               </div>
 
               <div id="indScopedPanel" class="muted-box" style="border-color:var(--primary-border);background:#f9fcfb;margin-bottom:12px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
-                  <strong style="font-size:12px;color:var(--primary);">Live Immediate-Parent Scope &amp; Default Scorecard <span style="color:var(--danger);">*</span> (Compulsory)</strong>
-                  <span class="pill pill-amber" style="font-size:11px;">View-Only · Live Parent Scorecard &amp; Assessment</span>
+                  <div>
+                    <strong style="font-size:12px;color:var(--primary);">Assigned Project Scopes <span style="color:var(--danger);">*</span> (Min 1 Project Required · No Row Filter)</strong>
+                    <div class="stat-meta" style="margin:2px 0 0;">Each block grants single-select Assessment (Output Graphs only — cannot run), one Scorecard from that Assessment, &amp; optional Adaptation Plan.</div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" type="button" onclick="addProjectScopeRow()">+ Add Project Scope</button>
                 </div>
 
-                <div class="grid-3" style="margin-bottom:10px;">
-                  <div>
-                    <label class="field-label">Shared Project *</label>
-                    <select id="selIndProject" class="select" onchange="renderPreview()">
-                      <option value="Municipality Hospital Risk 2026">Municipality Hospital Risk 2026</option>
-                      <option value="Monsoon Flood Preparedness">Monsoon Flood Preparedness</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="field-label">Dataset / Assessment *</label>
-                    <select id="selDataset" class="select" onchange="renderPreview()">
-                      <option value="Hospitals_Survey.xlsx">Hospitals_Survey.xlsx (50 rows)</option>
-                      <option value="Monsoon_Health_Posts.xlsx">Monsoon_Health_Posts.xlsx (18 rows)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="field-label">Filter Column (From DB) *</label>
-                    <select id="selColumn" class="select" onchange="updateValueOptions()">
-                      <option value="facility_name">facility_name</option>
-                      <option value="ward_no">ward_no</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="field-label">Allowed Values (Distinct Values From DB) *</label>
-                  <div id="valuesContainer" class="grid-3"></div>
-                </div>
+                <div id="projectScopeRows" style="display:flex;flex-direction:column;gap:10px;"></div>
               </div>
 
               <div id="indModulesPanel" class="muted-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                  <strong style="font-size:12px;">Module-Level Permissions (Optional — Own Projects &amp; Duplicate Template)</strong>
+                  <strong style="font-size:12px;">Module-Level Permissions (Optional — Unlocks Export/Import Model &amp; Duplicate Scorecard / Adaptation into Own Project)</strong>
                   <span class="pill pill-neutral" style="font-size:11px;">Project-level &amp; Module+Project disabled here</span>
                 </div>
                 <div id="indModulesContainer"></div>
@@ -265,7 +241,7 @@
               </div>
 
               <div id="anaEntireNote" class="muted-box" style="font-size:13px;">
-                Read-only analytics across <strong>all projects</strong> in this workspace. No module selection or row-level scoping.
+                Read-only analytics across <strong>all projects</strong> in this workspace. No module selection or project resource scoping.
               </div>
 
               <div id="anaProjectsBox" class="muted-box" style="display:none;">
@@ -454,67 +430,81 @@
       health: {
         deptName: 'Health Department',
         deptShort: 'Health Dept',
-        wardName: 'Ward 4 Health',
-        wardOffice: 'Ward 4 Health Office',
-        wardCode: 'ward_no = 4 (3 hospitals)',
         defaultInvite: {
           name: 'Bir Hospital',
           sub: 'Ward 4 Referral Hospital',
           email: 'admin@birhospital.gov.np'
         },
         secondaryEntity: 'Patan Hospital',
-        secondaryNote: 'facility_name = Patan Hospital + optional Assessment/Data modules',
-        outsideEntity: 'Attempt: Patan Hospital (Ward 5)',
-        outsideNote: 'Outside parent Ward 4 row scope',
-        projects: ['Municipality Hospital Risk 2026', 'Monsoon Flood Preparedness'],
+        secondaryNote: 'Selected Project Scopes + Assessment/Scorecard modules (Export/Import & Duplicate enabled)',
+        projects: ['Municipality Hospital Risk 2026', 'Monsoon Health Preparedness 2026'],
         anaProjects: [
           'Municipality Hospital Risk 2026',
-          'Monsoon Flood Preparedness',
+          'Monsoon Health Preparedness 2026',
           'Ward Clinic Seismic Audit'
         ],
-        datasets: [
-          { value: 'Hospitals_Survey.xlsx', label: 'Hospitals_Survey.xlsx (50 rows)' },
-          { value: 'Monsoon_Health_Posts.xlsx', label: 'Monsoon_Health_Posts.xlsx (18 rows)' }
-        ],
-        columns: ['facility_name', 'ward_no'],
-        primaryCol: 'facility_name',
         primaryEntity: 'Bir Hospital',
-        values: {
-          facility_name: ['Bir Hospital', 'Patan Hospital', 'Trauma Center', 'Teaching Hospital', 'Kanti Children Hospital'],
-          ward_no: ['Ward 4', 'Ward 5', 'Ward 10', 'Ward 14', 'Ward 16']
+        catalog: {
+          'Municipality Hospital Risk 2026': {
+            assessments: {
+              'Bir Hospital Risk MCVRA v2': [
+                'Hospital ER & Structural Scorecard (Reviewed v2)',
+                'Hospital Backup Power & Surge Card (v1 Draft)'
+              ],
+              'Bir Hospital Fire & Safety Run': [
+                'Fire Escape & Evacuation Scorecard (Reviewed)'
+              ]
+            },
+            adaptations: ['Bir Hospital ER Retrofit & Backup Power Plan (Draft)']
+          },
+          'Monsoon Health Preparedness 2026': {
+            assessments: {
+              'Bir Hospital Monsoon Triage Assessment': [
+                'Monsoon Waterlogging & Oxygen Supply Card (v1)'
+              ]
+            },
+            adaptations: ['Monsoon Supply Chain & Access Plan (Draft)']
+          }
         }
       },
       education: {
         deptName: 'Education Department',
         deptShort: 'Education Dept',
-        wardName: 'Ward 12 Education',
-        wardOffice: 'Ward 12 Education Office',
-        wardCode: 'ward_no = 12 (4 schools)',
         defaultInvite: {
           name: 'Ramjyoti Secondary School',
           sub: 'Ward 12 Public School',
           email: 'principal@ramjyotischool.edu.np'
         },
         secondaryEntity: 'Satyawati Secondary School',
-        secondaryNote: 'school_name = Satyawati Secondary School + optional Assessment/Data modules',
-        outsideEntity: 'Attempt: Durbar High School (Ward 27)',
-        outsideNote: 'Outside parent Ward 12 row scope',
-        projects: ['School Safety MCVRA 2026', 'Monsoon Flood Preparedness'],
+        secondaryNote: 'Selected Project Scopes + Assessment/Scorecard modules (Export/Import & Duplicate enabled)',
+        projects: ['School Safety MCVRA 2026', 'Monsoon School Preparedness 2026'],
         anaProjects: [
           'School Safety MCVRA 2026',
-          'Monsoon Flood Preparedness',
+          'Monsoon School Preparedness 2026',
           'Community School Retrofit Plan'
         ],
-        datasets: [
-          { value: 'Schools_Survey.xlsx', label: 'Schools_Survey.xlsx (124 rows)' },
-          { value: 'Monsoon_Community_Schools.xlsx', label: 'Monsoon_Community_Schools.xlsx (24 rows)' }
-        ],
-        columns: ['school_name', 'ward_no'],
-        primaryCol: 'school_name',
         primaryEntity: 'Ramjyoti Secondary School',
-        values: {
-          school_name: ['Ramjyoti Secondary School', 'Satyawati Secondary School', 'Hari Secondary School', 'Durbar High School', 'Padmodaya School'],
-          ward_no: ['Ward 12', 'Ward 4', 'Ward 10', 'Ward 14', 'Ward 27']
+        catalog: {
+          'School Safety MCVRA 2026': {
+            assessments: {
+              'Ramjyoti Secondary School MCVRA v2': [
+                'Classroom Structural & WASH Scorecard (Reviewed v2)',
+                'Campus Wall & Courtyard Vulnerability Card (v1 Draft)'
+              ],
+              'Ramjyoti WASH & Shelter Assessment': [
+                'Drinking Water & Safe Assembly Scorecard (Reviewed)'
+              ]
+            },
+            adaptations: ['Ramjyoti Masonry Retrofitting & Safe Exit Plan (Draft)']
+          },
+          'Monsoon School Preparedness 2026': {
+            assessments: {
+              'Ramjyoti Monsoon Flood Access Run': [
+                'Rainy Season Commute & Playground Card (v1)'
+              ]
+            },
+            adaptations: ['School Drainage & Term Calendar Plan (Draft)']
+          }
         }
       }
     };
@@ -526,6 +516,7 @@
     let accessScope = 'both';
     let analyticsScope = 'entire_workspace';
     let activeScenarioKey = 'root_full';
+    let projectScopes = [];
 
     function getInviterProfiles() {
       const c = CONTEXT_CONFIG[activeCtx];
@@ -628,17 +619,96 @@
       renderPreview();
     }
 
-    function updateValueOptions() {
-      const col = document.getElementById('selColumn').value;
-      const container = document.getElementById('valuesContainer');
-      const vals = CONTEXT_CONFIG[activeCtx].values[col] || [];
-      container.innerHTML = vals.map((v, i) => `
-        <label class="check-row" style="background:#fff;border:1px solid var(--border);">
-          <input type="checkbox" class="val-chk" value="${v}" ${i === 0 ? 'checked' : ''} onchange="renderPreview()" />
-          <span>${v}</span>
-        </label>
-      `).join('');
+    function resetDefaultProjectScopes() {
+      const cat = CONTEXT_CONFIG[activeCtx].catalog;
+      const projNames = Object.keys(cat);
+      const firstProj = projNames[0];
+      const firstAssess = Object.keys(cat[firstProj].assessments)[0];
+      const firstCard = cat[firstProj].assessments[firstAssess][0];
+      const firstPlan = cat[firstProj].adaptations[0] || '';
+      projectScopes = [{ project: firstProj, assessment: firstAssess, scorecard: firstCard, adaptation: firstPlan }];
+      renderProjectScopeRows();
+    }
+
+    function addProjectScopeRow() {
+      const cat = CONTEXT_CONFIG[activeCtx].catalog;
+      const projNames = Object.keys(cat);
+      const nextProj = projNames[projectScopes.length % projNames.length];
+      const firstAssess = Object.keys(cat[nextProj].assessments)[0];
+      const firstCard = cat[nextProj].assessments[firstAssess][0];
+      projectScopes.push({ project: nextProj, assessment: firstAssess, scorecard: firstCard, adaptation: '' });
+      renderProjectScopeRows();
       renderPreview();
+    }
+
+    function removeProjectScopeRow(idx) {
+      if (projectScopes.length <= 1) return;
+      projectScopes.splice(idx, 1);
+      renderProjectScopeRows();
+      renderPreview();
+    }
+
+    function onScopeFieldChange(idx, field, value) {
+      const cat = CONTEXT_CONFIG[activeCtx].catalog;
+      const row = projectScopes[idx];
+      row[field] = value;
+      if (field === 'project') {
+        const assessments = Object.keys(cat[value].assessments);
+        row.assessment = assessments[0];
+        row.scorecard = cat[value].assessments[row.assessment][0];
+        row.adaptation = '';
+      } else if (field === 'assessment') {
+        row.scorecard = (cat[row.project].assessments[value] || [])[0] || '';
+      }
+      renderProjectScopeRows();
+      renderPreview();
+    }
+
+    function renderProjectScopeRows() {
+      const cat = CONTEXT_CONFIG[activeCtx].catalog;
+      const projNames = Object.keys(cat);
+      const container = document.getElementById('projectScopeRows');
+      container.innerHTML = projectScopes.map((row, idx) => {
+        const pObj = cat[row.project] || cat[projNames[0]];
+        const assessNames = Object.keys(pObj.assessments);
+        const cardList = pObj.assessments[row.assessment] || pObj.assessments[assessNames[0]];
+        const planList = pObj.adaptations || [];
+        return `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:12px;">Project Scope #${idx + 1}</strong>
+              <button class="btn btn-outline btn-sm" type="button" ${projectScopes.length <= 1 ? 'disabled' : ''} onclick="removeProjectScopeRow(${idx})">Remove</button>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field-label">Project * (Single)</label>
+                <select class="select" onchange="onScopeFieldChange(${idx}, 'project', this.value)">
+                  ${projNames.map(p => `<option value="${p}" ${p === row.project ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Assessment * (Output Graphs Only)</label>
+                <select class="select" onchange="onScopeFieldChange(${idx}, 'assessment', this.value)">
+                  ${assessNames.map(a => `<option value="${a}" ${a === row.assessment ? 'selected' : ''}>${a}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Risk Scorecard * (For Selected Assessment)</label>
+                <select class="select" onchange="onScopeFieldChange(${idx}, 'scorecard', this.value)">
+                  ${cardList.map(c => `<option value="${c}" ${c === row.scorecard ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Adaptation Plan (Optional)</label>
+                <select class="select" onchange="onScopeFieldChange(${idx}, 'adaptation', this.value)">
+                  <option value="" ${!row.adaptation ? 'selected' : ''}>-- None (Optional) --</option>
+                  ${planList.map(pl => `<option value="${pl}" ${pl === row.adaptation ? 'selected' : ''}>${pl}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     let indModuleCtrl = null;
@@ -696,10 +766,6 @@
       if (dashType === 'individual_scoped') {
         const includeModules = individualMode === 'scoped_plus_modules';
         const indMods = includeModules && indModuleCtrl ? indModuleCtrl.getSelectedModules() : [];
-        const selectedVals = Array.from(document.querySelectorAll('.val-chk:checked')).map(c => c.value);
-        const col = document.getElementById('selColumn').value;
-        const dataset = document.getElementById('selDataset').value;
-        const projName = document.getElementById('selIndProject').value;
 
         const payload = {
           workspace_user: {
@@ -715,22 +781,28 @@
           wpmpmtu_workspace_level: includeModules
             ? { project_id: null, modules: indMods, mode: 'module_level_only' }
             : null,
-          workspace_user_data_scope: [{
-            required: true,
+          workspace_user_data_scope: projectScopes.map(s => ({
+            required_min_one_project: true,
             immediate_parent_path: parentPath,
-            project_name: projName,
-            data_source: dataset,
-            filter_column: col,
-            filter_values: selectedVals,
-            inherits_live: ['default_scorecard_template', 'latest_assessment_results', 'adaptation_plans_scoped'],
-            allow_duplicate_template: includeModules,
-            access_mode: 'read_only_live'
-          }]
+            project_name: s.project,
+            assessment_name: s.assessment,
+            assessment_access: 'view_only_output_graphs (with_score & without_score, no stepper, cannot run)',
+            scorecard_name: s.scorecard,
+            adaptation_plan_name: s.adaptation || null,
+            access_mode: 'view_only_live',
+            actions_with_modules: {
+              duplicate_scorecard_to_own_project: includeModules,
+              duplicate_adaptation_plan_to_own_project: includeModules && Boolean(s.adaptation),
+              export_assessment_model: includeModules,
+              duplicate_assessment_directly: false,
+              can_run_parent_model: false
+            }
+          }))
         };
         document.getElementById('payloadPreview').textContent = JSON.stringify(payload, null, 2);
         document.getElementById('footerSummary').textContent = includeModules
-          ? `Individual Scoped (Leaf) · ${col}: ${selectedVals.length} value(s) + ${indMods.length} modules (duplicate-to-own enabled)`
-          : `Individual Scoped (Leaf) · ${col}: ${selectedVals.length} value(s) (Live Immediate-Parent View Only)`;
+          ? `Individual Scoped (Leaf) · ${projectScopes.length} Project Scope(s) + ${indMods.length} module(s) (Duplicate Scorecard / Export Model enabled)`
+          : `Individual Scoped (Leaf) · ${projectScopes.length} Project Scope(s) (Strict View-Only Output Graphs & Scorecards)`;
         return;
       }
 
@@ -785,7 +857,7 @@
           children: [
             { name: c.deptName, path: '1.1', dash: 'Default Dashboard', scope: 'Module + Project · allow_subtree: true (can personalize own homepage)', ok: true },
             { name: 'City Risk Analyst', path: '1.2', dash: 'Analytics-Only', scope: 'Entire Workspace or Selected Project(s) · Read-Only, no navbar', ok: true },
-            { name: `${c.primaryEntity} (Direct)`, path: '1.3', dash: 'Individual Scoped', scope: 'Scoped Data (Required) + optional Modules', ok: true }
+            { name: `${c.primaryEntity} (Direct)`, path: '1.3', dash: 'Individual Scoped', scope: '>=1 Scoped Project (Assessment Graphs, Scorecard, Adaptation) + optional Modules', ok: true }
           ],
           tryProfile: 'root_default'
         },
@@ -805,29 +877,29 @@
         },
         health_default_bir: {
           title: `Case 3 · ${c.deptShort} (1.1) &rarr; ${c.primaryEntity} (Individual Scoped)`,
-          subtitle: `${c.deptShort} (sub-node with Default) cannot see Analytics-Only; invites ${c.primaryEntity} with live row-scoped View-only access (no cloning).`,
-          parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: `Sees both ${c.deptShort} & ${c.primaryEntity} projects via roll-up` },
+          subtitle: `${c.deptShort} selects 1+ Projects and maps single Assessment (output graphs only), one Scorecard created for that Assessment, and optional Adaptation Plan — no row filtering.`,
+          parent: { name: 'Kathmandu Metro (Root)', path: '1', dash: 'Default Dashboard', note: `Sees both ${c.deptShort} & ${c.primaryEntity} own projects via roll-up` },
           actor: { name: c.deptName, path: '1.1', dash: 'Default Dashboard', subtree: 'allow_subtree: true' },
           allowed: ['Default Dashboard', 'Individual Scoped'],
           blocked: ['Analytics-Only (Root-only)', 'Impact / Donor (Superadmin-only)'],
           children: [
-            { name: `${c.primaryEntity} (Scoped Data Only)`, path: '1.1.1', dash: 'Individual Scoped', scope: `Compulsory: ${c.primaryCol} = ${c.primaryEntity} (View-Only)`, ok: true },
-            { name: `${c.secondaryEntity} (Scoped + Modules)`, path: '1.1.2', dash: 'Individual Scoped', scope: c.secondaryNote, ok: true },
+            { name: `${c.primaryEntity} (Projects Only)`, path: '1.1.1', dash: 'Individual Scoped', scope: 'View-Only: Assigned Assessment Output Graphs, Scorecard & Adaptation Plan', ok: true },
+            { name: `${c.secondaryEntity} (Scopes + Modules)`, path: '1.1.2', dash: 'Individual Scoped', scope: c.secondaryNote, ok: true },
             { name: 'Attempt: Analytics-Only', path: 'Blocked', dash: 'Hidden in UI · 403 in API', scope: 'Only Root (path: 1) can invite Analytics-Only users', ok: false }
           ],
           tryProfile: 'child_default'
         },
         leaf_inheritance: {
-          title: 'Case 4 · Immediate Parent Live Sync + Optional Duplicate (Leaf-Only)',
-          subtitle: `${c.primaryEntity} derives its full scorecard, default template, and latest assessment strictly from immediate parent (${c.deptShort} · 1.1). Because allow_subtree=false, it cannot invite sub-nodes.`,
-          parent: { name: c.deptName, path: '1.1', dash: 'Default Dashboard', note: 'Creates survey assessment & default risk scorecard template' },
+          title: 'Case 4 · View-Only Parent Output Graphs + Export/Import & Duplicate-to-Project',
+          subtitle: `${c.primaryEntity} views parent Assessment Output Graphs (With Score & Without Score only — no stepper & cannot run), Scorecard, and Adaptation Plan. Modules unlock Export/Import Model & Duplicate to Own Project.`,
+          parent: { name: c.deptName, path: '1.1', dash: 'Default Dashboard', note: 'Assigns >=1 Project -> Assessment -> Scorecard -> optional Adaptation Plan' },
           actor: { name: c.primaryEntity, path: '1.1.1', dash: 'Individual Scoped', subtree: 'allow_subtree: false (locked leaf)' },
-          allowed: ['View Live Parent Scorecard & Assessment', 'Duplicate Template to Own Project (if Modules enabled)'],
-          blocked: ['Invite Any Sub-node (allow_subtree=false)', 'View Peer Entities / Parent Aggregate', 'Skip to Top Root Scope'],
+          allowed: ['View Assessment Output Graphs (With/Without Score)', 'Duplicate Scorecard / Plan to Existing or New Project', 'Export Model -> Import into Own Project & Run'],
+          blocked: ['Run Parent Assessment Model', 'Duplicate Assessment Directly / Stepper Forms', 'Invite Sub-nodes (allow_subtree=false)'],
           children: [
-            { name: 'Tab 1: Live Parent Scorecard', path: 'Syncs on Re-run', dash: 'Read-Only Live', scope: `Always reflects ${c.deptShort}'s latest scorecard template & assessment for ${c.primaryEntity}`, ok: true },
-            { name: 'Tab 2: Optional Own Copy', path: 'If Modules Granted', dash: 'Duplicate-to-Own', scope: 'Clones parent scorecard/assessment structure for internal survey without altering Tab 1', ok: true },
-            { name: 'Attempt: Invite Sub-unit', path: 'Blocked', dash: '403 / Disabled', scope: 'Individual Scoped is strictly leaf-only (allow_subtree=false)', ok: false }
+            { name: 'Parent View: Output Graphs Only', path: 'Read-Only', dash: 'No Stepper · Cannot Run', scope: 'Shows With Score & Without Score graphs + Scorecard + Adaptation Plan', ok: true },
+            { name: 'Duplicate / Export (With Modules)', path: 'Own Project', dash: 'Select or Create Project', scope: 'Duplicates Scorecard/Plan or exports Model to import & run on own Data Catalogue', ok: true },
+            { name: 'Attempt: Run or Edit Parent Model', path: 'Blocked', dash: '403 / Disabled', scope: 'Must export model, create own project & assessment, then import & run there', ok: false }
           ],
           tryProfile: 'child_default',
           tryUrl: './individual-scoped-dashboard.html'
@@ -937,14 +1009,7 @@
       document.getElementById('inpSub').value = c.defaultInvite.sub;
       document.getElementById('inpEmail').value = c.defaultInvite.email;
 
-      const projSel = document.getElementById('selIndProject');
-      projSel.innerHTML = c.projects.map(p => `<option value="${p}">${p}</option>`).join('');
-
-      const dsSel = document.getElementById('selDataset');
-      dsSel.innerHTML = c.datasets.map(d => `<option value="${d.value}">${d.label}</option>`).join('');
-
-      const colSel = document.getElementById('selColumn');
-      colSel.innerHTML = c.columns.map(col => `<option value="${col}">${col}</option>`).join('');
+      resetDefaultProjectScopes();
 
       const anaGrid = document.getElementById('anaProjectsGrid');
       if (anaGrid) {
@@ -956,7 +1021,6 @@
         `).join('');
       }
 
-      updateValueOptions();
       applyInviterProfile();
       plotScenario(activeScenarioKey);
     }
@@ -966,7 +1030,7 @@
     };
 
     initPermissionPickers();
-    updateValueOptions();
+    resetDefaultProjectScopes();
     applyInviterProfile();
     plotScenario('root_full');
   </script>

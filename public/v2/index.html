@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DASTAA V2.0 PRD — Dashboard Types &amp; Row-Scope UI Prototype</title>
+  <title>DASTAA V2.0 PRD — Dashboard Types &amp; Scoped Permissions UI Prototype</title>
   <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span>DASTAA Dashboard Types &amp; Row-Scoped Data</span>
+      <span>DASTAA Dashboard Types &amp; Project-Scoped Resources</span>
     </div>
     <div class="proto-links">
       <a class="proto-link active" href="./index.html">Overview Hub</a>
@@ -26,9 +26,9 @@
   <div class="container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">DASTAA V2.0 — 4 Dashboard Types &amp; Row-Scope Visualizer</h1>
+        <h1 class="page-title">DASTAA V2.0 — 4 Dashboard Types &amp; Scoped Access Visualizer</h1>
         <p class="page-subtitle">
-          Interactive HTML mockups showing how <strong>Dashboard Type (UI Shell)</strong>, <strong>User Homepage Personalization (Default vs. Dashboard Builder)</strong>, <strong>WPMPMTU (Module &amp; Project Permissions)</strong>, and <strong>WorkspaceUserDataScope (Live Row-Level Filtering)</strong> work together.
+          Interactive HTML mockups showing how <strong>Dashboard Type (UI Shell)</strong>, <strong>User Homepage Personalization (Default vs. Dashboard Builder)</strong>, <strong>WPMPMTU (Module &amp; Project Permissions)</strong>, and <strong>WorkspaceUserDataScope (Multi-Project Assessment, Scorecard &amp; Adaptation Plan Scoping)</strong> work together.
         </p>
       </div>
       <a class="btn btn-primary" href="./invite-row-scope.html">Try Interactive Invite &amp; Scenarios &rarr;</a>
@@ -66,7 +66,7 @@
             <span class="code-chip">path: 1.1.1</span>
           </div>
           <p class="stat-meta">Individual Scoped · <span class="code-chip">allow_subtree: false</span></p>
-          <p class="stat-meta" data-ctx-health="Leaf node deriving live scorecard &amp; assessment strictly from immediate parent (1.1 Health Dept); optional duplicate-to-own." data-ctx-edu="Leaf node deriving live scorecard &amp; assessment strictly from immediate parent (1.1 Education Dept); optional duplicate-to-own.">Leaf node deriving live scorecard &amp; assessment strictly from immediate parent (1.1 Health Dept); optional duplicate-to-own.</p>
+          <p class="stat-meta" data-ctx-health="Leaf node (any dynamic depth) deriving View-Only Assessment Output Graphs, Scorecard &amp; optional Adaptation Plan from immediate parent (1.1 Health Dept); modules unlock Export/Import Model &amp; Duplicate Scorecard to own project." data-ctx-edu="Leaf node (any dynamic depth) deriving View-Only Assessment Output Graphs, Scorecard &amp; optional Adaptation Plan from immediate parent (1.1 Education Dept); modules unlock Export/Import Model &amp; Duplicate Scorecard to own project.">Leaf node (any dynamic depth) deriving View-Only Assessment Output Graphs, Scorecard &amp; optional Adaptation Plan from immediate parent (1.1 Health Dept); modules unlock Export/Import Model &amp; Duplicate Scorecard to own project.</p>
         </div>
         <div class="muted-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -116,8 +116,8 @@
             <span class="code-chip" data-ctx-health="Bir Hospital (1.1.1)" data-ctx-edu="Ramjyoti School (1.1.1)">Bir Hospital (1.1.1)</span>
           </div>
           <h3 class="card-title">3. Individual Scoped Dashboard</h3>
-          <p class="page-subtitle" data-ctx-health="Leaf portal (allow_subtree=false) deriving live default scorecard &amp; assessment strictly from immediate parent (Health Dept), with optional template duplicate to own projects." data-ctx-edu="Leaf portal (allow_subtree=false) deriving live default scorecard &amp; assessment strictly from immediate parent (Education Dept), with optional template duplicate to own projects.">
-            Leaf portal (allow_subtree=false) deriving live default scorecard &amp; assessment strictly from immediate parent (Health Dept), with optional template duplicate to own projects.
+          <p class="page-subtitle" data-ctx-health="Leaf portal (allow_subtree=false) scoped to &ge;1 parent Project &rarr; Assessment (With/Without Score Graphs only, cannot run), Scorecard &amp; optional Adaptation Plan. Modules unlock Duplicate to Own Project &amp; Export/Import Model." data-ctx-edu="Leaf portal (allow_subtree=false) scoped to &ge;1 parent Project &rarr; Assessment (With/Without Score Graphs only, cannot run), Scorecard &amp; optional Adaptation Plan. Modules unlock Duplicate to Own Project &amp; Export/Import Model.">
+            Leaf portal (allow_subtree=false) scoped to &ge;1 parent Project &rarr; Assessment (With/Without Score Graphs only, cannot run), Scorecard &amp; optional Adaptation Plan. Modules unlock Duplicate to Own Project &amp; Export/Import Model.
           </p>
         </div>
         <a class="btn btn-primary" href="./individual-scoped-dashboard.html">Open Individual Scoped &rarr;</a>
@@ -145,7 +145,7 @@
           </div>
           <h3 class="card-title">5. Analytics-Only Dashboard</h3>
           <p class="page-subtitle">
-            Invited by <strong>Workspace Root (1) only</strong> (no navbar menus, always Read-only). Scoped to Entire Workspace or Selected Project(s) — no modules or row-level scoping.
+            Invited by <strong>Workspace Root (1) only</strong> (no navbar menus, always Read-only). Scoped to Entire Workspace or Selected Project(s) — no modules or project resource scoping.
           </p>
         </div>
         <a class="btn btn-primary" href="./analytics-dashboard.html">Open Analytics Dashboard &rarr;</a>
@@ -180,7 +180,7 @@
               <th>Who Can Invite</th>
               <th>Allow Subtree</th>
               <th>Access Scope Allowed</th>
-              <th>Row Scope Support</th>
+              <th>WorkspaceUserDataScope Rule</th>
             </tr>
           </thead>
           <tbody>
@@ -194,11 +194,11 @@
             </tr>
             <tr>
               <td><strong>Individual Scoped</strong> (<span class="code-chip">individual_scoped</span>)</td>
-              <td>Dedicated single-entity portal (live immediate-parent scorecard, assessment &amp; data row + optional duplicate-to-own)</td>
-              <td>Root (<span class="code-chip">1</span>) or any <span class="code-chip">default</span> node with <span class="code-chip">allow_subtree=true</span> (immediate parent only)</td>
+              <td>Dedicated single-entity portal (View-Only parent Assessment Output Graphs, Scorecard &amp; Adaptation Plan + optional Own Projects)</td>
+              <td>Root (<span class="code-chip">1</span>) or any <span class="code-chip">default</span> node with <span class="code-chip">allow_subtree=true</span> (immediate parent only, any depth)</td>
               <td>Always Disabled (Leaf-only)</td>
-              <td><strong>Scoped Data Only</strong> or <strong>Scoped Data + Modules</strong> (no Project-level / Module+Project)</td>
-              <td><strong>Compulsory</strong> (immediate parent live view); modules unlock duplicate-to-own</td>
+              <td><strong>Scoped Projects Only</strong> (View-Only) or <strong>Scoped Projects + Modules</strong> (no Project/Module+Project tabs)</td>
+              <td><strong>Compulsory (&ge;1 Project)</strong>: single-select Project &rarr; Assessment &rarr; Scorecard &rarr; Adaptation Plan (Optional); modules unlock Export Model &amp; Duplicate to Own Project</td>
             </tr>
             <tr>
               <td><strong>Analytics-Only</strong> (<span class="code-chip">view_analytics</span>)</td>

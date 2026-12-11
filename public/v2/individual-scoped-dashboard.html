@@ -12,13 +12,52 @@
       align-items: center;
       text-align: center;
     }
+    .bar-chart-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--surface-muted);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 6px;
+      transition: width 0.25s ease;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.48);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
   <div class="proto-bar">
     <div class="proto-bar-title">
       <span class="proto-badge">V2.0 PRD Prototype</span>
-      <span data-ctx-health="Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped Dashboard)" data-ctx-edu="Persona: User C · Ramjyoti Secondary School (path: 1.1.1 · Individual Scoped Dashboard)">Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped Dashboard)</span>
+      <span data-ctx-health="Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped · Leaf-Only)" data-ctx-edu="Persona: User C · Ramjyoti Secondary School (path: 1.1.1 · Individual Scoped · Leaf-Only)">Persona: User C · Bir Hospital (path: 1.1.1 · Individual Scoped · Leaf-Only)</span>
     </div>
     <div class="proto-links">
       <a class="proto-link" href="./index.html">Overview Hub</a>
@@ -31,7 +70,7 @@
     </div>
   </div>
 
-  <!-- Dedicated Individual Scoped Portal Navbar (shows only granted items) -->
+  <!-- Dedicated Individual Scoped Portal Navbar -->
   <header class="navbar">
     <div class="nav-brand">
       <span class="brand-mark" style="background:var(--secondary);" data-ctx-health="BH" data-ctx-edu="RS">BH</span>
@@ -39,243 +78,461 @@
       <span class="pill pill-blue" style="font-size:11px;">Individual Scoped Dashboard</span>
     </div>
     <nav class="nav-items">
-      <a class="nav-item active" href="#">My Entity Risk</a>
-      <a class="nav-item" href="#scoped-data">My Data Row</a>
-      <a class="nav-item" href="#projects-section" onclick="switchTab('own', document.getElementById('btnTabOwn'))">My Own Projects (1)</a>
+      <a class="nav-item active" href="#" onclick="switchTab('shared', document.getElementById('btnTabShared')); return false;">Assigned Parent Scopes</a>
+      <a id="navOwnProjects" class="nav-item" href="#projects-section" onclick="switchTab('own', document.getElementById('btnTabOwn')); return false;">My Own Projects (<span id="ownProjCountNav">1</span>)</a>
     </nav>
     <div class="nav-user">
-      <span class="pill pill-amber" data-ctx-health="facility_name = Bir Hospital" data-ctx-edu="school_name = Ramjyoti Secondary School">facility_name = Bir Hospital</span>
+      <span class="pill pill-amber">Leaf · allow_subtree: false</span>
       <span class="avatar" style="background:var(--secondary-soft);color:var(--secondary);border-color:#bfd6f2;" data-ctx-health="BH" data-ctx-edu="RS">BH</span>
     </div>
   </header>
 
   <main class="container">
-    <!-- Scope Transparency Banner -->
-    <div class="scope-banner scope-banner-blue">
+    <!-- Scope Transparency Banner + Mode Simulator -->
+    <div class="scope-banner scope-banner-blue" style="gap:12px;flex-wrap:wrap;">
       <div>
-        <strong style="color:var(--ink-strong);">Individual Scoped Dashboard — Immediate Parent Live Sync (Leaf-Only)</strong>
-        <span style="color:var(--ink-secondary); margin-left:8px; font-size:13px;" data-ctx-health-html='Immediate Parent: <strong>Health Dept (path: 1.1)</strong> · Project: <strong>Municipality Hospital Risk 2026</strong> (<span class="code-chip">facility_name IN ["Bir Hospital"]</span> · <span class="code-chip">allow_subtree: false</span>) · Auto-updates when parent updates template or re-runs.' data-ctx-edu-html='Immediate Parent: <strong>Education Dept (path: 1.1)</strong> · Project: <strong>School Safety MCVRA 2026</strong> (<span class="code-chip">school_name IN ["Ramjyoti Secondary School"]</span> · <span class="code-chip">allow_subtree: false</span>) · Auto-updates when parent updates template or re-runs.'>
-          Immediate Parent: <strong>Health Dept (path: 1.1)</strong> · Project: <strong>Municipality Hospital Risk 2026</strong> (<span class="code-chip">facility_name IN ["Bir Hospital"]</span> · <span class="code-chip">allow_subtree: false</span>) · Auto-updates when parent updates template or re-runs.
-        </span>
+        <strong style="color:var(--ink-strong);">Immediate-Parent Multi-Project Scope (No Row Filter · Output View-Only)</strong>
+        <div style="color:var(--ink-secondary); margin-top:3px; font-size:12.5px;" data-ctx-health="Parent (1.1 Health Dept) assigned 2 Projects -> Assessment Output Graphs (With/Without Score only; no stepper & cannot run), Risk Scorecards & optional Adaptation Plans." data-ctx-edu="Parent (1.1 Education Dept) assigned 2 Projects -> Assessment Output Graphs (With/Without Score only; no stepper & cannot run), Risk Scorecards & optional Adaptation Plans.">
+          Parent (1.1 Health Dept) assigned 2 Projects -> Assessment Output Graphs (With/Without Score only; no stepper & cannot run), Risk Scorecards & optional Adaptation Plans.
+        </div>
       </div>
-      <span class="pill pill-amber" data-ctx-health="Own Full Scorecard Only · Peer &amp; Aggregate Hidden" data-ctx-edu="Own Full Scorecard Only · Peer &amp; Aggregate Hidden">Own Full Scorecard Only · Peer &amp; Aggregate Hidden</span>
+      <div class="tabs" style="background:#fff;">
+        <button id="simModeModules" class="tab-btn active" type="button" onclick="setPermissionMode(true)">With Modules (Duplicate &amp; Export)</button>
+        <button id="simModeViewOnly" class="tab-btn" type="button" onclick="setPermissionMode(false)">Project Scopes Only (View-Only)</button>
+      </div>
     </div>
 
     <div class="page-header">
       <div>
-        <h1 class="page-title" data-ctx-health="Bir Hospital — Facility Risk &amp; Scorecard" data-ctx-edu="Ramjyoti Secondary School — School Risk &amp; Scorecard">Bir Hospital — Facility Risk &amp; Scorecard</h1>
-        <p class="page-subtitle" data-ctx-health="Dedicated entity portal showing only Bir Hospital's live municipal risk scorecard &amp; assessment, plus Bir Hospital's own independent projects." data-ctx-edu="Dedicated school portal showing only Ramjyoti Secondary School's live municipal risk scorecard &amp; assessment, plus Ramjyoti's own independent projects.">Dedicated entity portal showing only Bir Hospital's live municipal risk scorecard &amp; assessment, plus Bir Hospital's own independent projects.</p>
+        <h1 class="page-title" data-ctx-health="Bir Hospital — Assigned Scopes &amp; Own Workspace" data-ctx-edu="Ramjyoti Secondary School — Assigned Scopes &amp; Own Workspace">Bir Hospital — Assigned Scopes &amp; Own Workspace</h1>
+        <p class="page-subtitle" data-ctx-health="Parent assets remain strictly View-Only. Granting workspace modules lets you duplicate Scorecards/Adaptation Plans or export &amp; import Assessment models into your own projects." data-ctx-edu="Parent assets remain strictly View-Only. Granting workspace modules lets you duplicate Scorecards/Adaptation Plans or export &amp; import Assessment models into your own projects.">
+          Parent assets remain strictly View-Only. Granting workspace modules lets you duplicate Scorecards/Adaptation Plans or export &amp; import Assessment models into your own projects.
+        </p>
       </div>
       <div class="tabs">
-        <button id="btnTabShared" class="tab-btn active" type="button" onclick="switchTab('shared', this)" data-ctx-health="Live Shared View (From Health Dept)" data-ctx-edu="Live Shared View (From Education Dept)">Live Shared View (From Health Dept)</button>
-        <button id="btnTabOwn" class="tab-btn" type="button" onclick="switchTab('own', this)" data-ctx-health="My Own Projects (Bir Hospital)" data-ctx-edu="My Own Projects (Ramjyoti School)">My Own Projects (Bir Hospital)</button>
+        <button id="btnTabShared" class="tab-btn active" type="button" onclick="switchTab('shared', this)" data-ctx-health="Assigned Scopes (From Health Dept)" data-ctx-edu="Assigned Scopes (From Education Dept)">Assigned Scopes (From Health Dept)</button>
+        <button id="btnTabOwn" class="tab-btn" type="button" onclick="switchTab('own', this)" data-ctx-health="My Own Projects" data-ctx-edu="My Own Projects">My Own Projects</button>
       </div>
     </div>
 
-    <!-- TAB 1: LIVE ROW-SCOPED VIEW FROM B -->
+    <!-- TAB 1: ASSIGNED PARENT PROJECT SCOPES -->
     <section id="tab-shared">
+      <!-- Assigned Project Switcher Bar -->
+      <div class="card" style="padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="field-label" style="margin:0;">Assigned Project Scope:</label>
+          <select id="selAssignedProject" class="select" style="width:auto;min-width:280px;" onchange="renderAssignedScope()"></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="assignedScopePills"></div>
+      </div>
+
       <div class="grid-main-side" style="margin-bottom:18px;">
-        <!-- Live Risk Scorecard -->
+        <!-- Assigned Risk Scorecard -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title" data-ctx-health="Full Risk Scorecard — Bir Hospital" data-ctx-edu="Full Risk Scorecard — Ramjyoti Secondary School">Full Risk Scorecard — Bir Hospital</h2>
-              <p class="page-subtitle" data-ctx-health-html="Live from immediate parent <strong>Health Dept (1.1)</strong> Default Scorecard Template &amp; Latest Assessment (auto-updates on parent edit/re-run)" data-ctx-edu-html="Live from immediate parent <strong>Education Dept (1.1)</strong> Default Scorecard Template &amp; Latest Assessment (auto-updates on parent edit/re-run)">Live from immediate parent <strong>Health Dept (1.1)</strong> Default Scorecard Template &amp; Latest Assessment (auto-updates on parent edit/re-run)</p>
+              <h2 class="card-title" id="scCardTitle">Assigned Risk Scorecard</h2>
+              <p class="page-subtitle" id="scCardSub">Live View-Only from immediate parent</p>
             </div>
-            <span class="pill pill-amber">View-Only · Live Parent Sync</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="pill pill-amber">View-Only Parent Original</span>
+              <button id="btnDupScorecard" class="btn btn-primary btn-sm" type="button" onclick="openDuplicateModal('scorecard')">Duplicate Scorecard to Project</button>
+            </div>
           </div>
 
           <div class="grid-2" style="align-items:center;">
             <div class="gauge-box">
-              <svg width="210" height="125" viewBox="0 0 210 125" aria-label="Risk gauge 0.62">
+              <svg width="210" height="125" viewBox="0 0 210 125" aria-label="Risk gauge">
                 <path d="M 25 105 A 80 80 0 0 1 78 30" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round"/>
                 <path d="M 84 28 A 80 80 0 0 1 132 30" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
                 <path d="M 138 33 A 80 80 0 0 1 185 105" fill="none" stroke="#dc2626" stroke-width="14" stroke-linecap="round"/>
                 <line x1="105" y1="105" x2="146" y2="54" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
                 <circle cx="105" cy="105" r="7" fill="#ffffff" stroke="#111827" stroke-width="4"/>
               </svg>
-              <div style="font-size:28px;font-weight:800;color:var(--ink-strong);margin-top:-6px;" data-ctx-health="0.62" data-ctx-edu="0.58">0.62</div>
-              <span class="pill pill-amber" style="margin-top:4px;">Medium-High Risk</span>
-              <div class="stat-meta" style="margin-top:6px;">Low 0–0.33 · Med 0.33–0.66 · High 0.66–1.00</div>
+              <div id="scOverallScore" style="font-size:28px;font-weight:800;color:var(--ink-strong);margin-top:-6px;">0.62</div>
+              <span id="scRiskBadge" class="pill pill-amber" style="margin-top:4px;">Medium-High Risk</span>
+              <div class="stat-meta" style="margin-top:6px;">Full Scorecard View (All assigned rows visible)</div>
             </div>
 
             <div>
-              <p style="margin:0 0 12px;color:var(--ink);font-size:13.5px;line-height:1.6;" data-ctx-health-html="At <strong>0.62 (Medium-High)</strong>, the overall risk for <strong>Bir Hospital</strong> (Ward 4, Kathmandu Metro) is primarily driven by <strong>Structural Exposure (0.71)</strong> and <strong>Backup Power Capacity (0.58)</strong>." data-ctx-edu-html="At <strong>0.58 (Medium-High)</strong>, the overall risk for <strong>Ramjyoti Secondary School</strong> (Ward 7, Kathmandu Metro) is primarily driven by <strong>Old Masonry Exposure (0.68)</strong> and <strong>Evacuation Readiness Gap (0.52)</strong>.">
-                At <strong>0.62 (Medium-High)</strong>, the overall risk for <strong>Bir Hospital</strong> (Ward 4, Kathmandu Metro) is primarily driven by <strong>Structural Exposure (0.71)</strong> and <strong>Backup Power Capacity (0.58)</strong>.
-              </p>
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
-                    <span>Hazard Exposure</span><span>0.71</span>
-                  </div>
-                  <div class="progress-track"><div class="progress-fill red" style="width:71%;"></div></div>
-                </div>
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
-                    <span>Vulnerability</span><span>0.58</span>
-                  </div>
-                  <div class="progress-track"><div class="progress-fill amber" style="width:58%;"></div></div>
-                </div>
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
-                    <span>Coping Capacity Gap</span><span>0.54</span>
-                  </div>
-                  <div class="progress-track"><div class="progress-fill" style="width:54%;"></div></div>
-                </div>
-              </div>
+              <p id="scSummaryText" style="margin:0 0 12px;color:var(--ink);font-size:13.5px;line-height:1.6;"></p>
+              <div id="scPillarsBox" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
-          </div>
-
-          <div class="muted-box" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#f9fcfb;border-color:var(--primary-border);">
-            <div style="font-size:12px;color:var(--ink);">
-              <strong style="color:var(--primary);">Inherited Parent Outputs (Read-Only Live):</strong>
-              <span data-ctx-health="Default Scorecard Template (Health Dept) + Latest MCVRA Assessment (Dec 10, 2026) + Future Adaptation Actions for Bir Hospital." data-ctx-edu="Default Scorecard Template (Education Dept) + Latest MCVRA Assessment (Dec 10, 2026) + Future Adaptation Actions for Ramjyoti Secondary School.">Default Scorecard Template (Health Dept) + Latest MCVRA Assessment (Dec 10, 2026) + Future Adaptation Actions for Bir Hospital.</span>
-            </div>
-            <button class="btn btn-primary btn-sm" type="button" onclick="duplicateTemplateToOwn()">Duplicate Template to Own Projects</button>
           </div>
         </div>
 
-        <!-- Facility Quick Profile -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title" data-ctx-health="Assigned Facility Profile" data-ctx-edu="Assigned School Profile">Assigned Facility Profile</h2>
+        <!-- Assigned Adaptation Plan (Optional) + Assigned Survey Snapshot -->
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div class="card-header" style="margin-bottom:10px;">
+              <h2 class="card-title" style="font-size:15px;">Adaptation Plan (Future / Optional)</h2>
+              <span id="adPlanBadge" class="pill pill-green">Assigned</span>
+            </div>
+            <div id="adPlanBody" class="muted-box" style="font-size:13px;line-height:1.5;"></div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="muted-box" style="display:flex;justify-content:space-between;">
-              <span style="color:var(--ink-secondary);" data-ctx-health="Facility Name" data-ctx-edu="School Name">Facility Name</span>
-              <strong data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti Secondary School">Bir Hospital</strong>
-            </div>
-            <div class="muted-box" style="display:flex;justify-content:space-between;">
-              <span style="color:var(--ink-secondary);">Ward</span>
-              <strong data-ctx-health="Ward 4" data-ctx-edu="Ward 7">Ward 4</strong>
-            </div>
-            <div class="muted-box" style="display:flex;justify-content:space-between;">
-              <span style="color:var(--ink-secondary);" data-ctx-health="Bed Capacity" data-ctx-edu="Enrolled Students">Bed Capacity</span>
-              <strong data-ctx-health="450 beds" data-ctx-edu="1,250 students">450 beds</strong>
-            </div>
-            <div class="muted-box" style="display:flex;justify-content:space-between;">
-              <span style="color:var(--ink-secondary);">Last Model Run</span>
-              <strong data-ctx-health="Dec 10, 2026 (by Health Dept)" data-ctx-edu="Dec 10, 2026 (by Education Dept)">Dec 10, 2026 (by Health Dept)</strong>
-            </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button id="btnDupAdaptation" class="btn btn-primary btn-sm" style="width:100%;" type="button" onclick="openDuplicateModal('adaptation')">Duplicate Adaptation Plan to Project</button>
+            <button class="btn btn-outline btn-sm" style="width:100%;" type="button" onclick="alert('Downloaded View-Only Scorecard PDF.')">Export Scorecard PDF</button>
           </div>
-          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
-            <button class="btn btn-primary btn-sm" style="width:100%;" type="button" onclick="duplicateTemplateToOwn()">Duplicate Parent Template &amp; Create Own</button>
-            <button class="btn btn-outline btn-sm" style="width:100%;" type="button">Export Scorecard PDF</button>
-          </div>
-          <p class="stat-meta" style="margin-top:8px;margin-bottom:0;">Requires <span class="code-chip">Scoped Data + Modules</span>. Live parent view above stays synced automatically.</p>
         </div>
       </div>
 
-      <!-- Row-Scoped Data Catalog Table -->
-      <div id="scoped-data" class="card">
+      <!-- Assessment Output Run Graph ONLY (No Stepper, Cannot Run Parent Model, Export Model Only) -->
+      <div class="card" style="margin-bottom:18px;">
         <div class="card-header">
           <div>
-            <h2 class="card-title" data-ctx-health="Data Catalogue — Hospitals_Survey.xlsx (Row-Scoped)" data-ctx-edu="Data Catalogue — Schools_Survey.xlsx (Row-Scoped)">Data Catalogue — Hospitals_Survey.xlsx (Row-Scoped)</h2>
-            <p class="page-subtitle" data-ctx-health-html="Backend applied <span class='code-chip'>WHERE facility_name IN ('Bir Hospital')</span> · Showing 1 of 50 total rows in Health Dept's dataset." data-ctx-edu-html="Backend applied <span class='code-chip'>WHERE school_name IN ('Ramjyoti Secondary School')</span> · Showing 1 of 124 total rows in Education Dept's dataset.">Backend applied <span class="code-chip">WHERE facility_name IN ('Bir Hospital')</span> · Showing 1 of 50 total rows in Health Dept's dataset.</p>
+            <h2 class="card-title" id="asGraphTitle">Assigned Assessment — Output Run Graph (View-Only)</h2>
+            <p class="page-subtitle" id="asGraphSub">Stepper configuration forms &amp; Run Model actions are disabled on parent assessments. Export model to import &amp; run inside your own Project.</p>
           </div>
-          <span class="pill pill-green">1 Authorized Row</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="tabs">
+              <button id="btnGraphWithScore" class="tab-btn active" type="button" onclick="setGraphMode('with_score')">With Score Graph</button>
+              <button id="btnGraphWithoutScore" class="tab-btn" type="button" onclick="setGraphMode('without_score')">Without Score Graph</button>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" disabled title="Individual Scoped users cannot run parent assessment models">Run Model (Disabled)</button>
+            <button id="btnExportModel" class="btn btn-primary btn-sm" type="button" onclick="openDuplicateModal('export_assessment')">Export Assessment Model (.json)</button>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>_id</th>
-                <th data-ctx-health="facility_name" data-ctx-edu="school_name">facility_name</th>
-                <th>ward_no</th>
-                <th data-ctx-health="beds" data-ctx-edu="students">beds</th>
-                <th data-ctx-health="backup_power_hrs" data-ctx-edu="safe_exits">backup_power_hrs</th>
-                <th>risk_score</th>
-                <th>risk_category</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td><strong data-ctx-health="Bir Hospital" data-ctx-edu="Ramjyoti Secondary School">Bir Hospital</strong></td>
-                <td data-ctx-health="4" data-ctx-edu="7">4</td>
-                <td data-ctx-health="450" data-ctx-edu="1,250">450</td>
-                <td data-ctx-health="18 hrs" data-ctx-edu="4 exits">18 hrs</td>
-                <td><strong data-ctx-health="0.62" data-ctx-edu="0.58">0.62</strong></td>
-                <td><span class="pill pill-amber">Medium-High</span></td>
-              </tr>
-            </tbody>
-          </table>
+
+        <div class="muted-box" style="background:#f9fcfb;border-color:var(--primary-border);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:12.5px;color:var(--ink);">
+            <strong>Rule:</strong> Direct duplication of parent Assessments is disabled because Assessments depend on Data Catalogue setup. View the <strong>With Score</strong> &amp; <strong>Without Score</strong> output graphs here, or export the model to import &amp; run inside your own Project.
+          </div>
+          <span class="pill pill-neutral" style="font-size:11px;">Stepper Forms Hidden</span>
         </div>
+
+        <div id="assessmentGraphBox" style="display:flex;flex-direction:column;gap:12px;"></div>
       </div>
     </section>
 
-    <!-- TAB 2: OWN INDEPENDENT PROJECTS -->
+    <!-- TAB 2: MY OWN PROJECTS (Unlocked when Workspace Modules Granted) -->
     <section id="tab-own" style="display:none;">
-      <div id="duplicateSuccessBanner" class="scope-banner" style="display:none;margin-bottom:14px;">
-        <div>
-          <strong style="color:var(--primary);">Template Duplicated into Your Own Projects</strong>
-          <span style="color:var(--ink-secondary);margin-left:8px;font-size:13px;" data-ctx-health="Copied Health Dept's Default Scorecard &amp; MCVRA Assessment structure (without municipal data rows). Attach your own survey file to run independently." data-ctx-edu="Copied Education Dept's Default Scorecard &amp; MCVRA Assessment structure (without municipal data rows). Attach your own survey file to run independently.">Copied Health Dept's Default Scorecard &amp; MCVRA Assessment structure (without municipal data rows). Attach your own survey file to run independently.</span>
-        </div>
-        <span class="pill pill-green">Ready for Own Survey</span>
+      <div id="ownNoticeBanner" class="scope-banner" style="display:none;margin-bottom:14px;">
+        <div id="ownNoticeText" style="font-size:13px;color:var(--ink);"></div>
+        <span class="pill pill-green">Independent Own Workspace</span>
       </div>
+
       <div class="card" id="projects-section">
         <div class="card-header">
           <div>
-            <h2 class="card-title" data-ctx-health="Bir Hospital's Own Projects &amp; Survey Data" data-ctx-edu="Ramjyoti School's Own Projects &amp; Survey Data">Bir Hospital's Own Projects &amp; Survey Data</h2>
-            <p class="page-subtitle" data-ctx-health-html="Full create/edit access using Bir Hospital's workspace-level modules (<span class='code-chip'>assessment</span>, <span class='code-chip'>data</span>, <span class='code-chip'>map</span>). Visible to Health Dept &amp; Municipality via ancestor roll-up; hidden from sibling hospitals." data-ctx-edu-html="Full create/edit access using Ramjyoti School's workspace-level modules (<span class='code-chip'>assessment</span>, <span class='code-chip'>data</span>, <span class='code-chip'>map</span>). Visible to Education Dept &amp; Municipality via ancestor roll-up; hidden from sibling schools.">Full create/edit access using Bir Hospital's workspace-level modules (<span class="code-chip">assessment</span>, <span class="code-chip">data</span>, <span class="code-chip">map</span>). Visible to Health Dept &amp; Municipality via ancestor roll-up; hidden from sibling hospitals.</p>
+            <h2 class="card-title" data-ctx-health="Bir Hospital's Own Projects (Independent from Parent)" data-ctx-edu="Ramjyoti School's Own Projects (Independent from Parent)">Bir Hospital's Own Projects (Independent from Parent)</h2>
+            <p class="page-subtitle">Contains your duplicated Scorecards / Adaptation Plans and imported Assessment models backed by your own Data Catalogue. Parent's original files are never changed.</p>
           </div>
-          <button class="btn btn-primary btn-sm" type="button">+ Create Own Project</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openNewProjectPrompt()">+ Create New Project</button>
         </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Project Name</th>
-                <th>Own Dataset</th>
-                <th>Assessments</th>
-                <th>Visibility</th>
+                <th>Own Project Name</th>
+                <th>Duplicated Scorecards / Plans</th>
+                <th>Own Assessments (Import &amp; Run)</th>
+                <th>Parent Originals Impacted?</th>
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="ownProjectsTbody">
-              <tr>
-                <td><strong data-ctx-health="Bir Hospital Internal ER Audit" data-ctx-edu="Ramjyoti School Earthquake Drill Audit">Bir Hospital Internal ER Audit</strong></td>
-                <td data-ctx-health="ER_Equipment_Survey_2026.xlsx (12 wards)" data-ctx-edu="Classroom_Safety_Checklist_2026.xlsx (18 rooms)">ER_Equipment_Survey_2026.xlsx (12 wards)</td>
-                <td>1 MCVRA Model (Draft)</td>
-                <td><span class="pill pill-green" data-ctx-health="Bir Hospital + Ancestors (B, A)" data-ctx-edu="Ramjyoti School + Ancestors (B, A)">Bir Hospital + Ancestors (B, A)</span></td>
-                <td><button class="btn btn-outline btn-sm" type="button">Open &amp; Edit</button></td>
-              </tr>
-            </tbody>
+            <tbody id="ownProjectsTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Select or Create Project Modal (For Duplicate Scorecard / Adaptation Plan / Export+Import Model) -->
+  <div id="projectTargetModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <strong id="modalActionTitle">Select Target Project</strong>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal()">Close</button>
+      </div>
+      <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+        <p id="modalActionDesc" class="page-subtitle" style="margin:0;"></p>
+        <div>
+          <label class="field-label">Destination Mode *</label>
+          <div class="tabs">
+            <button id="destExistingBtn" class="tab-btn active" type="button" onclick="setDestMode('existing')">Existing Own Project</button>
+            <button id="destNewBtn" class="tab-btn" type="button" onclick="setDestMode('new')">+ Create New Project</button>
+          </div>
+        </div>
+        <div id="destExistingBox">
+          <label class="field-label">Select Your Own Project *</label>
+          <select id="selTargetOwnProject" class="select"></select>
+        </div>
+        <div id="destNewBox" style="display:none;">
+          <label class="field-label">New Project Name *</label>
+          <input id="inpNewOwnProject" class="input" placeholder="e.g. Q1 2027 Internal Preparedness Project" />
+        </div>
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+        <button id="btnConfirmModal" class="btn btn-primary" type="button" onclick="confirmModalAction()">Confirm &amp; Copy</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const SCOPED_DATA = {
+      health: {
+        entity: 'Bir Hospital',
+        parent: 'Health Dept (1.1)',
+        defaultOwnProject: 'Bir Hospital Internal ER Audit',
+        assigned: [
+          {
+            id: 'p1',
+            project: 'Municipality Hospital Risk 2026',
+            assessment: 'Bir Hospital Risk MCVRA v2',
+            scorecard: 'Hospital ER & Structural Scorecard (Reviewed v2)',
+            adaptationPlan: 'Bir Hospital ER Retrofit & Backup Power Plan (Draft)',
+            overall: '0.62',
+            riskLabel: 'Medium-High Risk',
+            summary: 'Full scorecard view across Bir Hospital survey blocks uploaded by Health Dept. Driven by Structural Exposure (0.71) and Backup Power Gap (0.58).',
+            pillars: [
+              { label: 'Hazard Exposure', score: 0.71, rawCount: '14 of 18 hazards flagged', cls: 'red' },
+              { label: 'Vulnerability Index', score: 0.58, rawCount: '9 of 15 indicators triggered', cls: 'amber' },
+              { label: 'Coping Capacity Gap', score: 0.54, rawCount: '6 of 12 readiness checks unmet', cls: '' }
+            ]
+          },
+          {
+            id: 'p2',
+            project: 'Monsoon Health Preparedness 2026',
+            assessment: 'Bir Hospital Monsoon Triage Assessment',
+            scorecard: 'Monsoon Waterlogging & Oxygen Supply Card (v1)',
+            adaptationPlan: null,
+            overall: '0.47',
+            riskLabel: 'Medium Risk',
+            summary: 'Live View-Only monsoon scorecard assigned from Monsoon Health Preparedness 2026. No adaptation plan attached for this project.',
+            pillars: [
+              { label: 'Drainage & Access Risk', score: 0.52, rawCount: '5 access routes surveyed', cls: 'amber' },
+              { label: 'Cold-Chain & Fuel Reserve', score: 0.44, rawCount: '72 hrs reserve capacity', cls: '' },
+              { label: 'Staff Shift Contingency', score: 0.45, rawCount: '88% roster readiness', cls: '' }
+            ]
+          }
+        ]
+      },
+      education: {
+        entity: 'Ramjyoti Secondary School',
+        parent: 'Education Dept (1.1)',
+        defaultOwnProject: 'Ramjyoti School Earthquake Drill Audit',
+        assigned: [
+          {
+            id: 'p1',
+            project: 'School Safety MCVRA 2026',
+            assessment: 'Ramjyoti Secondary School MCVRA v2',
+            scorecard: 'Classroom Structural & WASH Scorecard (Reviewed v2)',
+            adaptationPlan: 'Ramjyoti Masonry Retrofitting & Safe Exit Plan (Draft)',
+            overall: '0.58',
+            riskLabel: 'Medium-High Risk',
+            summary: 'Full scorecard view across Ramjyoti School survey blocks uploaded by Education Dept. Driven by Masonry Exposure (0.68) and Exit Readiness (0.52).',
+            pillars: [
+              { label: 'Structural Masonry Exposure', score: 0.68, rawCount: '11 of 16 classrooms older', cls: 'red' },
+              { label: 'WASH & Safe Shelter Gap', score: 0.52, rawCount: '4 of 10 WASH checks unmet', cls: 'amber' },
+              { label: 'Evacuation Drill Readiness', score: 0.49, rawCount: '2 semi-annual drills logged', cls: '' }
+            ]
+          },
+          {
+            id: 'p2',
+            project: 'Monsoon School Preparedness 2026',
+            assessment: 'Ramjyoti Monsoon Flood Access Run',
+            scorecard: 'Rainy Season Commute & Playground Card (v1)',
+            adaptationPlan: null,
+            overall: '0.41',
+            riskLabel: 'Medium Risk',
+            summary: 'Live View-Only monsoon school scorecard assigned from Monsoon School Preparedness 2026. No adaptation plan attached for this project.',
+            pillars: [
+              { label: 'Ward 7 Access Flooding', score: 0.46, rawCount: '3 walking routes affected', cls: 'amber' },
+              { label: 'Roof Drainage Integrity', score: 0.39, rawCount: '2 blocks need guttering', cls: '' },
+              { label: 'Emergency Supply Kit', score: 0.38, rawCount: 'First aid & megaphone stocked', cls: '' }
+            ]
+          }
+        ]
+      }
+    };
+
+    let hasModules = true;
+    let graphMode = 'with_score';
+    let modalKind = 'scorecard';
+    let destMode = 'existing';
+    let ownProjectsByCtx = {
+      health: [{ name: 'Bir Hospital Internal ER Audit', scorecards: 1, plans: 0, assessments: 'Own Survey Draft (Not Run)' }],
+      education: [{ name: 'Ramjyoti School Earthquake Drill Audit', scorecards: 1, plans: 0, assessments: 'Own Survey Draft (Not Run)' }]
+    };
+
+    function getCtx() {
+      return window.getDastaaContext ? (window.getDastaaContext() === 'education' ? 'education' : 'health') : 'health';
+    }
+
+    function setPermissionMode(allowModules) {
+      hasModules = allowModules;
+      document.getElementById('simModeModules').classList.toggle('active', allowModules);
+      document.getElementById('simModeViewOnly').classList.toggle('active', !allowModules);
+
+      document.getElementById('btnDupScorecard').style.display = allowModules ? 'inline-flex' : 'none';
+      document.getElementById('btnExportModel').style.display = allowModules ? 'inline-flex' : 'none';
+      document.getElementById('btnTabOwn').style.display = allowModules ? 'inline-flex' : 'none';
+      document.getElementById('navOwnProjects').style.display = allowModules ? 'inline-flex' : 'none';
+
+      if (!allowModules) {
+        switchTab('shared', document.getElementById('btnTabShared'));
+      }
+      renderAssignedScope();
+    }
+
+    function setGraphMode(mode) {
+      graphMode = mode;
+      document.getElementById('btnGraphWithScore').classList.toggle('active', mode === 'with_score');
+      document.getElementById('btnGraphWithoutScore').classList.toggle('active', mode === 'without_score');
+      renderAssignedScope();
+    }
+
     function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.getElementById('btnTabShared').classList.toggle('active', tab === 'shared');
+      document.getElementById('btnTabOwn').classList.toggle('active', tab === 'own');
       document.getElementById('tab-shared').style.display = tab === 'shared' ? 'block' : 'none';
       document.getElementById('tab-own').style.display = tab === 'own' ? 'block' : 'none';
     }
 
-    function duplicateTemplateToOwn() {
-      const ctx = window.getDastaaContext ? window.getDastaaContext() : 'health';
-      const isEdu = ctx === 'education';
-      const tbody = document.getElementById('ownProjectsTbody');
-      if (!document.getElementById('duplicatedTemplateRow')) {
-        const tr = document.createElement('tr');
-        tr.id = 'duplicatedTemplateRow';
-        tr.innerHTML = `
-          <td>
-            <strong data-ctx-health="Bir Hospital Own Copy (From Health Dept Default Template)" data-ctx-edu="Ramjyoti School Own Copy (From Education Dept Default Template)">${isEdu ? 'Ramjyoti School Own Copy (From Education Dept Default Template)' : 'Bir Hospital Own Copy (From Health Dept Default Template)'}</strong>
-          </td>
-          <td style="color:var(--ink-secondary);">Upload own survey dataset</td>
-          <td><span class="pill pill-blue">Duplicated Structure · Ready</span></td>
-          <td><span class="pill pill-green" data-ctx-health="Bir Hospital + Ancestors (B, A)" data-ctx-edu="Ramjyoti School + Ancestors (B, A)">${isEdu ? 'Ramjyoti School + Ancestors (B, A)' : 'Bir Hospital + Ancestors (B, A)'}</span></td>
-          <td><button class="btn btn-primary btn-sm" type="button">Upload Survey &amp; Run</button></td>
-        `;
-        tbody.prepend(tr);
+    function populateProjectSelector() {
+      const data = SCOPED_DATA[getCtx()];
+      const sel = document.getElementById('selAssignedProject');
+      const prev = sel.value;
+      sel.innerHTML = data.assigned.map(a => `<option value="${a.id}">${a.project}</option>`).join('');
+      if (data.assigned.some(a => a.id === prev)) sel.value = prev;
+      renderAssignedScope();
+      renderOwnProjects();
+    }
+
+    function renderAssignedScope() {
+      const data = SCOPED_DATA[getCtx()];
+      const selId = document.getElementById('selAssignedProject').value || 'p1';
+      const item = data.assigned.find(a => a.id === selId) || data.assigned[0];
+
+      document.getElementById('assignedScopePills').innerHTML = `
+        <span class="pill pill-green">Assessment: ${item.assessment}</span>
+        <span class="pill pill-blue">Scorecard: ${item.scorecard}</span>
+        <span class="pill ${item.adaptationPlan ? 'pill-amber' : 'pill-neutral'}">${item.adaptationPlan ? 'Adaptation Plan Included' : 'No Adaptation Plan'}</span>
+      `;
+
+      document.getElementById('scCardTitle').textContent = item.scorecard;
+      document.getElementById('scCardSub').textContent = `Derived from ${data.parent} · Project: ${item.project} (Live View-Only)`;
+      document.getElementById('scOverallScore').textContent = item.overall;
+      document.getElementById('scRiskBadge').textContent = item.riskLabel;
+      document.getElementById('scSummaryText').textContent = item.summary;
+
+      document.getElementById('scPillarsBox').innerHTML = item.pillars.map(p => `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;">
+            <span>${p.label}</span><span>${p.score.toFixed(2)}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill ${p.cls}" style="width:${Math.round(p.score * 100)}%;"></div></div>
+        </div>
+      `).join('');
+
+      document.getElementById('adPlanBadge').textContent = item.adaptationPlan ? 'Assigned (View-Only)' : 'Not Assigned';
+      document.getElementById('adPlanBadge').className = `pill ${item.adaptationPlan ? 'pill-green' : 'pill-neutral'}`;
+      document.getElementById('adPlanBody').innerHTML = item.adaptationPlan
+        ? `<strong>${item.adaptationPlan}</strong><div class="stat-meta" style="margin-top:6px;">Immediate parent linked this Adaptation Plan under <strong>${item.project}</strong>. You can view it live or duplicate it into your own Project when modules are enabled.</div>`
+        : `<span style="color:var(--ink-secondary);">Parent did not attach an optional Adaptation Plan for <strong>${item.project}</strong>.</span>`;
+      document.getElementById('btnDupAdaptation').style.display = (hasModules && item.adaptationPlan) ? 'inline-flex' : 'none';
+
+      document.getElementById('asGraphTitle').textContent = `${item.assessment} — Output Run Graph (View-Only)`;
+      document.getElementById('assessmentGraphBox').innerHTML = item.pillars.map(p => `
+        <div class="bar-chart-row">
+          <strong>${p.label}</strong>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${graphMode === 'with_score' ? Math.round(p.score * 100) : 65}%;background:${graphMode === 'with_score' ? 'var(--primary)' : 'var(--secondary)'};"></div>
+          </div>
+          <strong style="text-align:right;font-variant-numeric:tabular-nums;">${graphMode === 'with_score' ? p.score.toFixed(2) : p.rawCount}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderOwnProjects() {
+      const list = ownProjectsByCtx[getCtx()];
+      document.getElementById('ownProjCountNav').textContent = list.length;
+      document.getElementById('ownProjectsTbody').innerHTML = list.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.scorecards} Scorecard(s) · ${p.plans} Adaptation Plan(s)</td>
+          <td>${p.assessments}</td>
+          <td><span class="pill pill-green">Parent Unchanged</span></td>
+          <td><button class="btn btn-outline btn-sm" type="button" onclick="alert('Opened ${p.name} with your own Data Catalogue & Assessment workspace!')">Open &amp; Run</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function openDuplicateModal(kind) {
+      modalKind = kind;
+      const sel = document.getElementById('selTargetOwnProject');
+      sel.innerHTML = ownProjectsByCtx[getCtx()].map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+      setDestMode('existing');
+
+      const titles = {
+        scorecard: 'Duplicate Parent Scorecard into Own Project',
+        adaptation: 'Duplicate Adaptation Plan into Own Project',
+        export_assessment: 'Export Parent Assessment Model & Import into Own Project'
+      };
+      const descs = {
+        scorecard: 'Select an existing own project or create a new project to receive a copy of this Risk Scorecard (parent original remains untouched).',
+        adaptation: 'Select an existing own project or create a new project to receive a copy of this Adaptation Plan.',
+        export_assessment: 'Exports parent model definition (.json) and creates/targets your own Project where you can bind your own Data Catalogue and run it.'
+      };
+      document.getElementById('modalActionTitle').textContent = titles[kind];
+      document.getElementById('modalActionDesc').textContent = descs[kind];
+      document.getElementById('btnConfirmModal').textContent = kind === 'export_assessment' ? 'Export & Import to Project' : 'Duplicate to Project';
+      document.getElementById('projectTargetModal').classList.add('open');
+    }
+
+    function setDestMode(mode) {
+      destMode = mode;
+      document.getElementById('destExistingBtn').classList.toggle('active', mode === 'existing');
+      document.getElementById('destNewBtn').classList.toggle('active', mode === 'new');
+      document.getElementById('destExistingBox').style.display = mode === 'existing' ? 'block' : 'none';
+      document.getElementById('destNewBox').style.display = mode === 'new' ? 'block' : 'none';
+    }
+
+    function closeModal() {
+      document.getElementById('projectTargetModal').classList.remove('open');
+    }
+
+    function openNewProjectPrompt() {
+      openDuplicateModal('scorecard');
+      setDestMode('new');
+    }
+
+    function confirmModalAction() {
+      const ctx = getCtx();
+      const list = ownProjectsByCtx[ctx];
+      let targetName = document.getElementById('selTargetOwnProject').value;
+      if (destMode === 'new') {
+        targetName = (document.getElementById('inpNewOwnProject').value || '').trim() || `New ${SCOPED_DATA[ctx].entity} Project`;
+        list.unshift({ name: targetName, scorecards: 0, plans: 0, assessments: 'Empty (Ready for Data Catalogue)' });
       }
-      document.getElementById('duplicateSuccessBanner').style.display = 'flex';
+      const proj = list.find(p => p.name === targetName) || list[0];
+      if (modalKind === 'scorecard') proj.scorecards += 1;
+      if (modalKind === 'adaptation') proj.plans += 1;
+      if (modalKind === 'export_assessment') proj.assessments = 'Imported Parent Model · Ready to Run on Own Data';
+
+      const msgMap = {
+        scorecard: `Duplicated parent Scorecard into "${proj.name}" without affecting parent's original scorecard.`,
+        adaptation: `Duplicated Adaptation Plan into "${proj.name}" without affecting parent's original plan.`,
+        export_assessment: `Exported parent Assessment Model (.json) and imported it into "${proj.name}" — attach your Data Catalogue to run it.`
+      };
+      document.getElementById('ownNoticeText').innerHTML = `<strong>Success:</strong> ${msgMap[modalKind]}`;
+      document.getElementById('ownNoticeBanner').style.display = 'flex';
+
+      closeModal();
+      renderOwnProjects();
       switchTab('own', document.getElementById('btnTabOwn'));
     }
+
+    window.onDastaaContextChange = function() {
+      populateProjectSelector();
+    };
+
+    populateProjectSelector();
+    setPermissionMode(true);
   </script>
   <script src="../switcher.js"></script>
 </body>
