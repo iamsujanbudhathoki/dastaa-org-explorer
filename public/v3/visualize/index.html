@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DASTAA V3.0 DB Visualizer — 4 Dashboard Types &amp; Scoped Permissions (/v3/visualize)</title>
+  <link rel="stylesheet" href="../../shared.css" />
+  <style>
+    .viz-layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .viz-layout { grid-template-columns: 1fr; }
+    }
+    .db-table-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+    .db-table-head {
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .db-table-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .db-table-wrap {
+      overflow-x: auto;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .db-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .db-table-wrap th {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .db-table-wrap td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+      color: var(--ink);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .db-table-wrap tr.row-new td {
+      background: #e9f3f0;
+    }
+    .db-table-wrap tr.row-highlight td {
+      background: #ecf3fa;
+    }
+    .db-null {
+      color: #6b7280;
+      font-style: italic;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    .fk-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #ecf3fa;
+      color: #1d4ed8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pk-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #e9f3f0;
+      color: #166534;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tree-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .node-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .node-chip:hover {
+      border-color: var(--primary);
+    }
+    .node-chip.active {
+      border-color: var(--secondary);
+      background: #ecf3fa;
+      color: var(--ink-strong);
+      font-weight: 600;
+    }
+    .tx-log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 14px;
+      max-height: 155px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+    .tx-log .tx-insert { color: #6ee7b7; }
+    .tx-log .tx-meta { color: #93c5fd; }
+    .builder-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .builder-tabs .tab-btn {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    .scope-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sticky-left {
+      position: sticky;
+      top: 16px;
+    }
+    .empty-cell {
+      text-align: center;
+      padding: 14px !important;
+      color: var(--ink-secondary);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V3.0 PRD DB Visualizer</span>
+      <span>4 Dashboard Types &amp; Multi-Project Scoped Permissions (<span class="code-chip" style="background:rgba(255,255,255,0.14);color:#fff;border-color:transparent;">/v3/visualize</span>)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="../../v2/index.html">Overview Hub</a>
+      <a class="proto-link" href="../../v1/visualize/">V1 DB Visualizer</a>
+      <a class="proto-link" href="../../v2/visualize/">V2 DB Visualizer</a>
+      <a class="proto-link active" href="./index.html">V3 DB Visualizer</a>
+    </div>
+  </div>
+
+  <main class="container" style="max-width: 1440px;">
+    <!-- Top Header + Presets -->
+    <div class="page-header" style="margin-bottom: 16px;">
+      <div>
+        <h1 class="page-title">Database Tables &amp; Rows Visualizer</h1>
+        <p class="page-subtitle">Create users, projects, datasets, assessments, scorecards, and assignments on the left — inspect the exact rows inserted across DASTAA's database tables in real time on the right.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" type="button" onclick="loadPreset('health')">Load Health Scenario</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="loadPreset('education')">Load Education Scenario</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="resetDatabase()">Reset Empty DB</button>
+      </div>
+    </div>
+
+    <div class="viz-layout">
+      <!-- LEFT: ACTION BUILDER -->
+      <div class="card sticky-left" style="padding: 16px;">
+        <div class="builder-tabs" role="tablist">
+          <button class="tab-btn active" id="tabBtnRoot" type="button" onclick="switchBuilder('root')">1. Root</button>
+          <button class="tab-btn" id="tabBtnInvite" type="button" onclick="switchBuilder('invite')">2. Invite User</button>
+          <button class="tab-btn" id="tabBtnProject" type="button" onclick="switchBuilder('project')">3. Project</button>
+          <button class="tab-btn" id="tabBtnData" type="button" onclick="switchBuilder('data')">4. Data &amp; Assets</button>
+          <button class="tab-btn" id="tabBtnAssign" type="button" onclick="switchBuilder('assign')">5. Assign / Dup</button>
+        </div>
+
+        <!-- TAB 1: APPROVE ROOT USER -->
+        <section id="builder-root" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            <strong>Superadmin Root Approval:</strong> Inserts into <span class="code-chip">core_workspace</span>, <span class="code-chip">core_workspaceuser</span> (<span class="code-chip">path='1'</span>), and seeds all <span class="code-chip">WPMPMTU</span> rows (<span class="code-chip">project_id = NULL</span>) for selected modules.
+          </div>
+          <div>
+            <label class="field-label">Workspace Name *</label>
+            <input id="rootWsName" class="input" value="Kathmandu Metro" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Root Label *</label>
+              <input id="rootLabel" class="input" value="Kathmandu Metro (Root)" />
+            </div>
+            <div>
+              <label class="field-label">Root Email *</label>
+              <input id="rootEmail" class="input" value="root@ktm.gov.np" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Approved Modules (Default: data, map always included)</label>
+            <div id="rootModulesBox" class="grid-2" style="gap:6px;"></div>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="handleCreateRoot()">Approve &amp; Create Root Workspace</button>
+        </section>
+
+        <!-- TAB 2: INVITE MEMBER -->
+        <section id="builder-invite" style="display:none;flex-direction:column;gap:12px;">
+          <div>
+            <label class="field-label">Inviter (Superadmin or Default Node with allow_subtree=true) *</label>
+            <select id="invInviter" class="select" onchange="onInviterChange()"></select>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Label (Person / Dept / Entity) *</label>
+              <input id="invLabel" class="input" placeholder="e.g. Bir Hospital" />
+            </div>
+            <div>
+              <label class="field-label">Sub-label</label>
+              <input id="invSubLabel" class="input" placeholder="e.g. Ward 4 Referral Hospital" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Email *</label>
+            <input id="invEmail" class="input" placeholder="e.g. admin@birhospital.gov.np" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Dashboard Type *</label>
+              <select id="invDashType" class="select" onchange="onInviteDashChange()"></select>
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+                <input id="invAllowSubtree" type="checkbox" checked />
+                <span><strong>allow_subtree</strong></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Default Modules & Optional Project -->
+          <div id="invDefaultPanel" class="muted-box" style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="field-label">Workspace-Level Modules (WPMPMTU, project_id = NULL)</label>
+              <div id="invDefaultMods" class="grid-2" style="gap:6px;"></div>
+            </div>
+            <div>
+              <label class="field-label">Optional Shared Project Permission (WPMPMTU, project_id = pid)</label>
+              <select id="invDefaultProj" class="select"></select>
+            </div>
+          </div>
+
+          <!-- Individual Scoped Panel -->
+          <div id="invScopedPanel" class="muted-box" style="display:none;flex-direction:column;gap:10px;border-color:var(--primary-border);background:#f9fcfb;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:12px;color:var(--primary);">Project Scopes (Min 1 Required · Leaf-Only)</strong>
+              <button class="btn btn-outline btn-sm" type="button" onclick="addInvScopeBlock()">+ Add Project</button>
+            </div>
+            <div id="invScopeBlocks" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+              <input id="invScopedHasMods" type="checkbox" checked onchange="toggleInvScopedMods()" />
+              <span><strong>Also grant Workspace Modules</strong> (unlocks Duplicate Scorecard &amp; Export Model)</span>
+            </label>
+            <div id="invScopedModsBox" class="grid-2" style="gap:6px;"></div>
+          </div>
+
+          <!-- Analytics-Only Panel -->
+          <div id="invAnalyticsPanel" class="muted-box" style="display:none;flex-direction:column;gap:8px;">
+            <label class="field-label">Analytics Scope (Root-Only · Read-Only)</label>
+            <select id="invAnalyticsMode" class="select" onchange="toggleInvAnalyticsProj()">
+              <option value="entire_workspace">Entire Workspace</option>
+              <option value="selected_project">Selected Project</option>
+            </select>
+            <select id="invAnalyticsProj" class="select" style="display:none;"></select>
+          </div>
+
+          <!-- Impact Panel -->
+          <div id="invImpactPanel" class="muted-box" style="display:none;font-size:12px;">
+            <strong>Superadmin Impact Invite:</strong> Locked to <span class="code-chip">dashboard_type = impact</span>, <span class="code-chip">allow_subtree = false</span>, View-Only workspace KPIs + Superadmin updates.
+          </div>
+
+          <button class="btn btn-primary" type="button" onclick="handleInviteMember()">Insert Member &amp; Permissions</button>
+        </section>
+
+        <!-- TAB 3: CREATE PROJECT -->
+        <section id="builder-project" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Inserts into <span class="code-chip">core_project</span> (<span class="code-chip">created_by = wuid</span>), <span class="code-chip">core_projectuser</span>, and maps selected project modules into <span class="code-chip">WPMPMTU</span> (<span class="code-chip">project_id = pid</span>).
+          </div>
+          <div>
+            <label class="field-label">Created By (WorkspaceUser with project module) *</label>
+            <select id="projCreator" class="select" onchange="renderProjCreatorModules()"></select>
+          </div>
+          <div>
+            <label class="field-label">Project Name *</label>
+            <input id="projName" class="input" placeholder="e.g. Ward 4 Emergency Preparedness 2026" />
+          </div>
+          <div>
+            <label class="field-label">Modules Attached to Project</label>
+            <div id="projModulesBox" class="grid-2" style="gap:6px;"></div>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="handleCreateProject()">Insert Project &amp; ProjectUser Rows</button>
+        </section>
+
+        <!-- TAB 4: CREATE DATA / ASSESSMENT / SCORECARD / ADAPTATION / IMPACT UPDATE -->
+        <section id="builder-data" style="display:none;flex-direction:column;gap:12px;">
+          <div>
+            <label class="field-label">Record Type to Insert *</label>
+            <select id="assetType" class="select" onchange="renderAssetForm()">
+              <option value="dataset">1. Survey / Dataset (core_datamanagement)</option>
+              <option value="assessment">2. Risk Assessment (assessment_assessment)</option>
+              <option value="scorecard">3. Risk Scorecard (scorecard_versions)</option>
+              <option value="adaptation">4. Adaptation Plan (adaptation_plans)</option>
+              <option value="impact_update">5. Superadmin Update (core_workspaceimpactupdate)</option>
+            </select>
+          </div>
+          <div id="assetDynamicFields" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button class="btn btn-primary" type="button" onclick="handleCreateAsset()">Insert Record into DB</button>
+        </section>
+
+        <!-- TAB 5: ASSIGN EXISTING / DUPLICATE SCORECARD -->
+        <section id="builder-assign" style="display:none;flex-direction:column;gap:12px;">
+          <div>
+            <label class="field-label">Action *</label>
+            <select id="assignAction" class="select" onchange="renderAssignForm()">
+              <option value="assign_wpmpmtu">Assign Project Permission (WPMPMTU) to Default User</option>
+              <option value="add_data_scope">Add Project Scope (PATCH WorkspaceUserDataScope) to Scoped User</option>
+              <option value="duplicate_scorecard">Duplicate Parent Scorecard -> Own Project -> Own Assessment</option>
+            </select>
+          </div>
+          <div id="assignDynamicFields" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button class="btn btn-primary" type="button" onclick="handleAssignAction()">Execute &amp; Insert DB Rows</button>
+        </section>
+
+        <!-- Transaction Feed -->
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:12px;">Latest DB Insert Log</strong>
+            <span id="txCounter" class="pill pill-green" style="font-size:11px;">0 ops</span>
+          </div>
+          <div id="txLog" class="tx-log">Waiting for actions...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE DATABASE TABLES -->
+      <div>
+        <!-- Hierarchy + Highlight Filter Card -->
+        <div class="card" style="padding:14px 16px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:13.5px;color:var(--ink-strong);">Workspace Hierarchy &amp; Row Highlighter</strong>
+              <span class="stat-meta" style="margin-left:8px;">Click any user node to highlight all their rows across every DB table below.</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="tab-btn active" id="fltAll" type="button" onclick="setTableFilter('all')">All Tables</button>
+              <button class="tab-btn" id="fltIam" type="button" onclick="setTableFilter('iam')">IAM &amp; Users</button>
+              <button class="tab-btn" id="fltProjects" type="button" onclick="setTableFilter('projects')">Projects &amp; Assets</button>
+              <button class="tab-btn" id="fltV3" type="button" onclick="setTableFilter('v3')">V3 Scope &amp; Impact</button>
+            </div>
+          </div>
+          <div id="hierarchyStrip" class="tree-pill-bar"></div>
+        </div>
+
+        <!-- Dynamic DB Tables Mount -->
+        <div id="dbTablesMount"></div>
+
+        <!-- Collapsible Seeded Reference Tables -->
+        <details class="db-table-card" style="margin-top:8px;">
+          <summary class="db-table-head" style="cursor:pointer;list-style:none;">
+            <span class="db-table-name">Seeded Reference Tables: core_module (7) &amp; core_modulepermission (mpid catalog)</span>
+            <span class="pill pill-neutral">Click to Expand</span>
+          </summary>
+          <div class="db-table-wrap" id="seededTablesMount"></div>
+        </details>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SEEDED_MODULES = [
+      { id: 1, code: 'data', name: 'Data Catalogue', is_default: true },
+      { id: 2, code: 'map', name: 'Maps', is_default: true },
+      { id: 3, code: 'project', name: 'Projects', is_default: false },
+      { id: 4, code: 'assessment', name: 'Risk Assessment & Scorecards', is_default: false },
+      { id: 5, code: 'weather', name: 'Weather Monitoring', is_default: false },
+      { id: 6, code: 'communication', name: 'Risk Communication', is_default: false },
+      { id: 7, code: 'dashboard', name: 'Dashboard Builder', is_default: false }
+    ];
+
+    const SEEDED_MP = [
+      { mpid: 101, module_code: 'data', perm_code: 'data:view' },
+      { mpid: 102, module_code: 'data', perm_code: 'data:create' },
+      { mpid: 201, module_code: 'map', perm_code: 'map:view' },
+      { mpid: 202, module_code: 'map', perm_code: 'map:edit' },
+      { mpid: 301, module_code: 'project', perm_code: 'project:view' },
+      { mpid: 302, module_code: 'project', perm_code: 'project:create' },
+      { mpid: 303, module_code: 'project', perm_code: 'project:edit' },
+      { mpid: 401, module_code: 'assessment', perm_code: 'assessment:view' },
+      { mpid: 402, module_code: 'assessment', perm_code: 'assessment:run' },
+      { mpid: 403, module_code: 'assessment', perm_code: 'scorecard:manage' },
+      { mpid: 501, module_code: 'weather', perm_code: 'weather:view' },
+      { mpid: 601, module_code: 'communication', perm_code: 'comm:send_alert' },
+      { mpid: 701, module_code: 'dashboard', perm_code: 'dashboard:build' }
+    ];
+
+    let db = null;
+    let tableFilter = 'all';
+    let highlightWuid = null;
+    let lastBatchId = 0;
+    let invScopeDrafts = [];
+    let txEntries = [];
+
+    function freshDb() {
+      return {
+        seq: { ws: 1, wuid: 1, pid: 1, pu: 1, wpm: 1, scope: 1, ds: 1, asmt: 1, sc: 1, ad: 1, imp: 1 },
+        workspaces: [],
+        workspaceUsers: [],
+        projects: [],
+        projectUsers: [],
+        wpmpmtu: [],
+        dataScopes: [],
+        datasets: [],
+        assessments: [],
+        scorecards: [],
+        adaptations: [],
+        impactUpdates: []
+      };
+    }
+
+    function nextBatch() {
+      lastBatchId += 1;
+      return lastBatchId;
+    }
+
+    function logTx(lines) {
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      txEntries.unshift({ stamp, lines });
+      document.getElementById('txCounter').textContent = `${txEntries.length} ops`;
+      document.getElementById('txLog').innerHTML = txEntries.slice(0, 12).map(e => `
+        <div style="margin-bottom:8px;">
+          <span class="tx-meta">[${e.stamp}]</span>
+          ${e.lines.map(l => `<div class="tx-insert">&nbsp;&nbsp;+ ${l}</div>`).join('')}
+        </div>
+      `).join('');
+    }
+
+    function getUserModules(wuid) {
+      const mpids = new Set(db.wpmpmtu.filter(r => r.workspace_user_id === wuid && r.project_id === null).map(r => r.mpid));
+      const codes = new Set();
+      SEEDED_MP.forEach(mp => { if (mpids.has(mp.mpid)) codes.add(mp.module_code); });
+      return Array.from(codes);
+    }
+
+    function nextChildPath(parentPath) {
+      const prefix = parentPath + '.';
+      const siblings = db.workspaceUsers.filter(u => {
+        if (!u.path || !u.path.startsWith(prefix)) return false;
+        const rest = u.path.slice(prefix.length);
+        return !rest.includes('.');
+      });
+      return `${parentPath}.${siblings.length + 1}`;
+    }
+
+    function insertRoot({ wsName, label, email, moduleCodes }) {
+      const b = nextBatch();
+      const ws = { id: db.seq.ws++, name: wsName, _batch: b };
+      db.workspaces.push(ws);
+
+      const wu = {
+        id: db.seq.wuid++,
+        workspace_id: ws.id,
+        label,
+        sub_label: 'Workspace Root',
+        email,
+        path: '1',
+        allow_subtree: true,
+        dashboard_type: 'default',
+        homepage_mode: 'default',
+        _batch: b
+      };
+      db.workspaceUsers.push(wu);
+
+      const mods = Array.from(new Set(['data', 'map', ...moduleCodes]));
+      let wpmCount = 0;
+      SEEDED_MP.filter(mp => mods.includes(mp.module_code)).forEach(mp => {
+        db.wpmpmtu.push({
+          id: db.seq.wpm++,
+          workspace_user_id: wu.id,
+          mpid: mp.mpid,
+          perm_label: `${mp.module_code}:${mp.perm_code.split(':')[1]}`,
+          project_id: null,
+          _batch: b
+        });
+        wpmCount++;
+      });
+
+      logTx([
+        `core_workspace (id=${ws.id}, name="${ws.name}")`,
+        `core_workspaceuser (id=${wu.id}, path="1", dashboard_type="default", allow_subtree=true)`,
+        `core_wpmpmtu (${wpmCount} rows with project_id=NULL for [${mods.join(', ')}])`
+      ]);
+      return wu;
+    }
+
+    function insertProject({ creatorWuid, name, moduleCodes }) {
+      const b = nextBatch();
+      const creator = db.workspaceUsers.find(u => u.id === creatorWuid);
+      if (!creator) return null;
+      const proj = { id: db.seq.pid++, workspace_id: creator.workspace_id, created_by: creator.id, name, _batch: b };
+      db.projects.push(proj);
+
+      const pu = { id: db.seq.pu++, project_id: proj.id, workspace_user_id: creator.id, _batch: b };
+      db.projectUsers.push(pu);
+
+      const mods = Array.from(new Set(['project', ...moduleCodes]));
+      let wpmCount = 0;
+      SEEDED_MP.filter(mp => mods.includes(mp.module_code)).forEach(mp => {
+        db.wpmpmtu.push({
+          id: db.seq.wpm++,
+          workspace_user_id: creator.id,
+          mpid: mp.mpid,
+          perm_label: `${mp.module_code}:${mp.perm_code.split(':')[1]}`,
+          project_id: proj.id,
+          _batch: b
+        });
+        wpmCount++;
+      });
+
+      logTx([
+        `core_project (id=${proj.id}, created_by=wuid:${creator.id}, name="${proj.name}")`,
+        `core_projectuser (project_id=${proj.id}, wuid=${creator.id})`,
+        `core_wpmpmtu (${wpmCount} rows with project_id=${proj.id})`
+      ]);
+      return proj;
+    }
+
+    function insertDataset({ projectId, name, rows, creatorWuid }) {
+      const b = nextBatch();
+      const ds = { id: db.seq.ds++, project_id: projectId, name, rows, created_by: creatorWuid, _batch: b };
+      db.datasets.push(ds);
+      logTx([`core_datamanagement (id=${ds.id}, project_id=${projectId}, name="${name}", rows=${rows})`]);
+      return ds;
+    }
+
+    function insertAssessment({ projectId, dataSourceId, name }) {
+      const b = nextBatch();
+      const a = { id: db.seq.asmt++, project_id: projectId, data_source_id: dataSourceId, name, status: 'completed', _batch: b };
+      db.assessments.push(a);
+      logTx([`assessment_assessment (id=${a.id}, project_id=${projectId}, data_source_id=${dataSourceId}, name="${name}")`]);
+      return a;
+    }
+
+    function insertScorecard({ assessmentId, title, versionType, creatorWuid }) {
+      const b = nextBatch();
+      const existing = db.scorecards.filter(s => s.assessment_id === assessmentId).length;
+      const sc = { id: db.seq.sc++, assessment_id: assessmentId, version: existing + 1, version_type: versionType, title, created_by: creatorWuid, _batch: b };
+      db.scorecards.push(sc);
+      logTx([`scorecard_versions (id=${sc.id}, assessment_id=${assessmentId}, v${sc.version} ${versionType}, title="${title}")`]);
+      return sc;
+    }
+
+    function insertAdaptation({ projectId, title, creatorWuid }) {
+      const b = nextBatch();
+      const ad = { id: db.seq.ad++, project_id: projectId, title, status: 'draft', created_by: creatorWuid, _batch: b };
+      db.adaptations.push(ad);
+      logTx([`adaptation_plans (id=${ad.id}, project_id=${projectId}, title="${title}")`]);
+      return ad;
+    }
+
+    function insertImpactUpdate({ workspaceId, updateType, title }) {
+      const b = nextBatch();
+      const imp = { id: db.seq.imp++, workspace_id: workspaceId, update_type: updateType, title, published_by: 'Superadmin', _batch: b };
+      db.impactUpdates.push(imp);
+      logTx([`core_workspaceimpactupdate (id=${imp.id}, ws=${workspaceId}, type=${updateType}, title="${title}")`]);
+      return imp;
+    }
+
+    function insertMember({ inviterValue, label, subLabel, email, dashType, allowSubtree, moduleCodes, sharedProjectId, scopes, analyticsMode, analyticsProjId }) {
+      const b = nextBatch();
+      const isSuperadmin = inviterValue === 'SUPERADMIN';
+      const parent = isSuperadmin ? null : db.workspaceUsers.find(u => u.id === Number(inviterValue));
+      const wsId = parent ? parent.workspace_id : (db.workspaces[0]?.id || 1);
+      const isLeaf = dashType !== 'default';
+      const finalSubtree = isLeaf ? false : Boolean(allowSubtree);
+      const assignedPath = isSuperadmin ? 'external:impact' : nextChildPath(parent.path);
+
+      const wu = {
+        id: db.seq.wuid++,
+        workspace_id: wsId,
+        label,
+        sub_label: subLabel || '-',
+        email,
+        path: assignedPath,
+        allow_subtree: finalSubtree,
+        dashboard_type: dashType,
+        homepage_mode: dashType === 'default' ? 'default' : null,
+        _batch: b
+      };
+      db.workspaceUsers.push(wu);
+
+      const logs = [
+        `core_workspaceuser (id=${wu.id}, path="${wu.path}", dashboard_type="${dashType}", allow_subtree=${finalSubtree})`
+      ];
+
+      if (dashType === 'default') {
+        const mods = Array.from(new Set(['data', 'map', ...(moduleCodes || [])]));
+        let wpmCount = 0;
+        SEEDED_MP.filter(mp => mods.includes(mp.module_code)).forEach(mp => {
+          db.wpmpmtu.push({
+            id: db.seq.wpm++,
+            workspace_user_id: wu.id,
+            mpid: mp.mpid,
+            perm_label: `${mp.module_code}:${mp.perm_code.split(':')[1]}`,
+            project_id: null,
+            _batch: b
+          });
+          wpmCount++;
+        });
+        logs.push(`core_wpmpmtu (${wpmCount} workspace-level rows, project_id=NULL)`);
+
+        if (sharedProjectId) {
+          db.projectUsers.push({ id: db.seq.pu++, project_id: sharedProjectId, workspace_user_id: wu.id, _batch: b });
+          SEEDED_MP.filter(mp => mp.module_code === 'project' || mp.module_code === 'assessment').forEach(mp => {
+            db.wpmpmtu.push({
+              id: db.seq.wpm++,
+              workspace_user_id: wu.id,
+              mpid: mp.mpid,
+              perm_label: `${mp.module_code}:${mp.perm_code.split(':')[1]}`,
+              project_id: sharedProjectId,
+              _batch: b
+            });
+          });
+          logs.push(`core_projectuser + core_wpmpmtu (project_id=${sharedProjectId})`);
+        }
+      } else if (dashType === 'individual_scoped') {
+        (scopes || []).forEach(sc => {
+          const row = {
+            id: db.seq.scope++,
+            workspace_user_id: wu.id,
+            created_by_id: parent.id,
+            project_id: sc.project_id,
+            assessment_id: sc.assessment_id,
+            scorecard_id: sc.scorecard_id || null,
+            adaptation_plan_id: sc.adaptation_plan_id || null,
+            is_active: true,
+            _batch: b
+          };
+          db.dataScopes.push(row);
+          logs.push(`core_workspaceuserdatascope (id=${row.id}, wuid=${wu.id}, parent=${parent.id}, project=${row.project_id}, asmt=${row.assessment_id}, sc=${row.scorecard_id}, adapt=${row.adaptation_plan_id})`);
+        });
+        if (moduleCodes && moduleCodes.length > 0) {
+          let wpmCount = 0;
+          SEEDED_MP.filter(mp => moduleCodes.includes(mp.module_code)).forEach(mp => {
+            db.wpmpmtu.push({
+              id: db.seq.wpm++,
+              workspace_user_id: wu.id,
+              mpid: mp.mpid,
+              perm_label: `${mp.module_code}:${mp.perm_code.split(':')[1]}`,
+              project_id: null,
+              _batch: b
+            });
+            wpmCount++;
+          });
+          logs.push(`core_wpmpmtu (${wpmCount} optional workspace-level rows, project_id=NULL; NO parent ProjectUser row)`);
+        }
+      } else if (dashType === 'view_analytics') {
+        const pid = analyticsMode === 'selected_project' && analyticsProjId ? Number(analyticsProjId) : null;
+        db.wpmpmtu.push({
+          id: db.seq.wpm++,
+          workspace_user_id: wu.id,
+          mpid: 301,
+          perm_label: 'analytics:view (read_only)',
+          project_id: pid,
+          _batch: b
+        });
+        logs.push(`core_wpmpmtu (analytics:view, project_id=${pid === null ? 'NULL (entire workspace)' : pid})`);
+      } else if (dashType === 'impact') {
+        logs.push(`View-only Impact grant (no WPMPMTU write rows, reads workspace KPIs + core_workspaceimpactupdate)`);
+      }
+
+      logTx(logs);
+      return wu;
+    }
+
+    function loadPreset(kind) {
+      db = freshDb();
+      txEntries = [];
+      lastBatchId = 0;
+      highlightWuid = null;
+
+      const isEdu = kind === 'education';
+      const root = insertRoot({
+        wsName: 'Kathmandu Metro',
+        label: 'Kathmandu Metro (Root)',
+        email: 'root@ktm.gov.np',
+        moduleCodes: ['project', 'assessment', 'weather', 'communication', 'dashboard']
+      });
+
+      const dept = insertMember({
+        inviterValue: String(root.id),
+        label: isEdu ? 'Education Department' : 'Health Department',
+        subLabel: isEdu ? 'Municipal Education Division' : 'Municipal Health Division',
+        email: isEdu ? 'edu@ktm.gov.np' : 'health@ktm.gov.np',
+        dashType: 'default',
+        allowSubtree: true,
+        moduleCodes: ['project', 'assessment', 'dashboard']
+      });
+
+      const p1 = insertProject({
+        creatorWuid: dept.id,
+        name: isEdu ? 'School Safety MCVRA 2026' : 'Municipality Hospital Risk 2026',
+        moduleCodes: ['project', 'data', 'assessment']
+      });
+      const ds1 = insertDataset({
+        projectId: p1.id,
+        name: isEdu ? 'Ramjyoti_School_Survey.xlsx' : 'Bir_Hospital_Survey.xlsx',
+        rows: isEdu ? 18 : 24,
+        creatorWuid: dept.id
+      });
+      const a1 = insertAssessment({
+        projectId: p1.id,
+        dataSourceId: ds1.id,
+        name: isEdu ? 'Ramjyoti Secondary School MCVRA v2' : 'Bir Hospital Risk MCVRA v2'
+      });
+      const sc1 = insertScorecard({
+        assessmentId: a1.id,
+        title: isEdu ? 'Classroom Structural & WASH Scorecard' : 'Hospital ER & Structural Scorecard',
+        versionType: 'reviewed',
+        creatorWuid: dept.id
+      });
+      const ad1 = insertAdaptation({
+        projectId: p1.id,
+        title: isEdu ? 'Ramjyoti Masonry Retrofitting Plan' : 'Bir Hospital ER Retrofit & Backup Power Plan',
+        creatorWuid: dept.id
+      });
+
+      const entity = insertMember({
+        inviterValue: String(dept.id),
+        label: isEdu ? 'Ramjyoti Secondary School' : 'Bir Hospital',
+        subLabel: isEdu ? 'Ward 12 Public School' : 'Ward 4 Referral Hospital',
+        email: isEdu ? 'principal@ramjyoti.edu.np' : 'admin@birhospital.gov.np',
+        dashType: 'individual_scoped',
+        allowSubtree: false,
+        moduleCodes: ['project', 'assessment'],
+        scopes: [{ project_id: p1.id, assessment_id: a1.id, scorecard_id: sc1.id, adaptation_plan_id: ad1.id }]
+      });
+
+      insertMember({
+        inviterValue: String(root.id),
+        label: 'City Risk Analyst',
+        subLabel: 'Municipal BI Team',
+        email: 'analyst@ktm.gov.np',
+        dashType: 'view_analytics',
+        allowSubtree: false,
+        analyticsMode: 'entire_workspace'
+      });
+
+      insertMember({
+        inviterValue: 'SUPERADMIN',
+        label: 'UNDP Nepal DRR Team',
+        subLabel: 'Funding Partner',
+        email: 'partner@undp.org',
+        dashType: 'impact',
+        allowSubtree: false
+      });
+
+      insertImpactUpdate({
+        workspaceId: root.workspace_id,
+        updateType: 'report',
+        title: isEdu ? 'School Safety Adaptation Summary.pdf' : 'Hospital Adaptation Plan Summary.pdf'
+      });
+
+      refreshAllUI();
+    }
+
+    function resetDatabase() {
+      db = freshDb();
+      txEntries = [];
+      lastBatchId = 0;
+      highlightWuid = null;
+      document.getElementById('txCounter').textContent = '0 ops';
+      document.getElementById('txLog').textContent = 'Database cleared. Start from Tab 1 (Approve Root Workspace).';
+      refreshAllUI();
+    }
+
+    function switchBuilder(tab) {
+      ['root', 'invite', 'project', 'data', 'assign'].forEach(k => {
+        document.getElementById(`builder-${k}`).style.display = k === tab ? 'flex' : 'none';
+        document.getElementById(`tabBtn${k.charAt(0).toUpperCase() + k.slice(1)}`).classList.toggle('active', k === tab);
+      });
+      refreshBuilderControls();
+    }
+
+    function setTableFilter(flt) {
+      tableFilter = flt;
+      ['All', 'Iam', 'Projects', 'V3'].forEach(k => {
+        document.getElementById(`flt${k}`).classList.toggle('active', k.toLowerCase() === flt);
+      });
+      renderDbTables();
+    }
+
+    function toggleHighlightUser(wuid) {
+      highlightWuid = highlightWuid === wuid ? null : wuid;
+      renderHierarchyStrip();
+      renderDbTables();
+    }
+
+    function renderRootModuleChecks() {
+      const box = document.getElementById('rootModulesBox');
+      if (box.innerHTML.trim()) return;
+      box.innerHTML = SEEDED_MODULES.map(m => `
+        <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+          <input type="checkbox" class="root-mod-chk" value="${m.code}" ${m.is_default || ['project', 'assessment', 'dashboard'].includes(m.code) ? 'checked' : ''} ${m.is_default ? 'disabled' : ''} />
+          <span>${m.name}</span>
+        </label>
+      `).join('');
+    }
+
+    function handleCreateRoot() {
+      const wsName = document.getElementById('rootWsName').value.trim();
+      const label = document.getElementById('rootLabel').value.trim();
+      const email = document.getElementById('rootEmail').value.trim();
+      if (!wsName || !label || !email) return alert('Workspace name, root label, and email are required.');
+      const mods = Array.from(document.querySelectorAll('.root-mod-chk:checked')).map(c => c.value);
+      insertRoot({ wsName, label, email, moduleCodes: mods });
+      refreshAllUI();
+    }
+
+    function refreshInviteControls() {
+      const sel = document.getElementById('invInviter');
+      const prev = sel.value;
+      const eligible = db.workspaceUsers.filter(u => u.dashboard_type === 'default' && u.allow_subtree);
+      const opts = [
+        ...eligible.map(u => `<option value="${u.id}">${u.label} (path: ${u.path} · wuid:${u.id})</option>`),
+        ...(db.workspaces.length ? [`<option value="SUPERADMIN">Superadmin Console (Impact Donor Invite)</option>`] : [])
+      ];
+      sel.innerHTML = opts.length ? opts.join('') : '<option value="">Create a Root Workspace first</option>';
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+      onInviterChange();
+    }
+
+    function onInviterChange() {
+      const val = document.getElementById('invInviter').value;
+      const dashSel = document.getElementById('invDashType');
+      const prevDash = dashSel.value;
+      if (val === 'SUPERADMIN') {
+        dashSel.innerHTML = `<option value="impact">Impact / Donor Dashboard (Superadmin-only)</option>`;
+      } else {
+        const inviter = db.workspaceUsers.find(u => u.id === Number(val));
+        const isRoot = inviter && inviter.path === '1';
+        dashSel.innerHTML = `
+          <option value="default">Default Dashboard</option>
+          <option value="individual_scoped">Individual Scoped (Leaf-only)</option>
+          ${isRoot ? '<option value="view_analytics">Analytics-Only (Root-only)</option>' : ''}
+        `;
+      }
+      if (prevDash && Array.from(dashSel.options).some(o => o.value === prevDash)) dashSel.value = prevDash;
+      onInviteDashChange();
+    }
+
+    function onInviteDashChange() {
+      const dash = document.getElementById('invDashType').value;
+      const chkSub = document.getElementById('invAllowSubtree');
+      const isLeaf = dash !== 'default';
+      chkSub.disabled = isLeaf;
+      if (isLeaf) chkSub.checked = false;
+
+      document.getElementById('invDefaultPanel').style.display = dash === 'default' ? 'flex' : 'none';
+      document.getElementById('invScopedPanel').style.display = dash === 'individual_scoped' ? 'flex' : 'none';
+      document.getElementById('invAnalyticsPanel').style.display = dash === 'view_analytics' ? 'flex' : 'none';
+      document.getElementById('invImpactPanel').style.display = dash === 'impact' ? 'block' : 'none';
+
+      const inviterId = Number(document.getElementById('invInviter').value);
+      const invMods = inviterId ? getUserModules(inviterId) : [];
+
+      document.getElementById('invDefaultMods').innerHTML = SEEDED_MODULES
+        .filter(m => invMods.includes(m.code))
+        .map(m => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+            <input type="checkbox" class="inv-def-mod" value="${m.code}" ${m.is_default || m.code === 'project' ? 'checked' : ''} ${m.is_default ? 'disabled' : ''} />
+            <span>${m.name}</span>
+          </label>
+        `).join('') || '<span class="stat-meta">No modules available</span>';
+
+      document.getElementById('invDefaultProj').innerHTML = `<option value="">-- None (Workspace Modules Only) --</option>` +
+        db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('');
+
+      document.getElementById('invScopedModsBox').innerHTML = SEEDED_MODULES
+        .filter(m => !m.is_default && invMods.includes(m.code))
+        .map(m => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+            <input type="checkbox" class="inv-sc-mod" value="${m.code}" ${m.code === 'project' || m.code === 'assessment' ? 'checked' : ''} />
+            <span>${m.name}</span>
+          </label>
+        `).join('');
+
+      document.getElementById('invAnalyticsProj').innerHTML = db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('');
+
+      if (dash === 'individual_scoped') {
+        if (!invScopeDrafts.length) addInvScopeBlock();
+        else renderInvScopeBlocks();
+        toggleInvScopedMods();
+      }
+    }
+
+    function toggleInvScopedMods() {
+      const checked = document.getElementById('invScopedHasMods').checked;
+      document.getElementById('invScopedModsBox').style.display = checked ? 'grid' : 'none';
+    }
+
+    function toggleInvAnalyticsProj() {
+      const m = document.getElementById('invAnalyticsMode').value;
+      document.getElementById('invAnalyticsProj').style.display = m === 'selected_project' ? 'block' : 'none';
+    }
+
+    function addInvScopeBlock() {
+      const firstProj = db.projects[0];
+      if (!firstProj) {
+        invScopeDrafts = [];
+        renderInvScopeBlocks();
+        return;
+      }
+      const firstAsmt = db.assessments.find(a => a.project_id === firstProj.id);
+      const firstSc = firstAsmt ? db.scorecards.find(s => s.assessment_id === firstAsmt.id) : null;
+      invScopeDrafts.push({
+        project_id: firstProj.id,
+        assessment_id: firstAsmt ? firstAsmt.id : '',
+        scorecard_id: firstSc ? firstSc.id : '',
+        adaptation_plan_id: ''
+      });
+      renderInvScopeBlocks();
+    }
+
+    function removeInvScopeBlock(idx) {
+      if (invScopeDrafts.length <= 1) return;
+      invScopeDrafts.splice(idx, 1);
+      renderInvScopeBlocks();
+    }
+
+    function onDraftScopeChange(idx, field, val) {
+      const row = invScopeDrafts[idx];
+      row[field] = val ? Number(val) : '';
+      if (field === 'project_id') {
+        const a = db.assessments.find(x => x.project_id === row.project_id);
+        row.assessment_id = a ? a.id : '';
+        const sc = a ? db.scorecards.find(s => s.assessment_id === a.id) : null;
+        row.scorecard_id = sc ? sc.id : '';
+        row.adaptation_plan_id = '';
+      } else if (field === 'assessment_id') {
+        const sc = db.scorecards.find(s => s.assessment_id === row.assessment_id);
+        row.scorecard_id = sc ? sc.id : '';
+      }
+      renderInvScopeBlocks();
+    }
+
+    function renderInvScopeBlocks() {
+      const box = document.getElementById('invScopeBlocks');
+      if (!db.projects.length) {
+        box.innerHTML = '<div class="stat-meta" style="color:var(--danger);">Create at least 1 Project (Tab 3) &amp; Assessment (Tab 4) first.</div>';
+        return;
+      }
+      box.innerHTML = invScopeDrafts.map((row, idx) => {
+        const asmts = db.assessments.filter(a => a.project_id === row.project_id);
+        const cards = db.scorecards.filter(s => s.assessment_id === row.assessment_id);
+        const plans = db.adaptations.filter(p => p.project_id === row.project_id);
+        return `
+          <div class="scope-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:11.5px;">Scope #${idx + 1}</strong>
+              <button class="btn btn-outline btn-sm" type="button" ${invScopeDrafts.length <= 1 ? 'disabled' : ''} onclick="removeInvScopeBlock(${idx})">Remove</button>
+            </div>
+            <select class="select" onchange="onDraftScopeChange(${idx}, 'project_id', this.value)">
+              ${db.projects.map(p => `<option value="${p.id}" ${p.id === row.project_id ? 'selected' : ''}>Project #${p.id}: ${p.name}</option>`).join('')}
+            </select>
+            <select class="select" onchange="onDraftScopeChange(${idx}, 'assessment_id', this.value)">
+              ${asmts.length ? asmts.map(a => `<option value="${a.id}" ${a.id === row.assessment_id ? 'selected' : ''}>Assessment #${a.id}: ${a.name}</option>`).join('') : '<option value="">-- No Assessment in Project --</option>'}
+            </select>
+            <select class="select" onchange="onDraftScopeChange(${idx}, 'scorecard_id', this.value)">
+              ${cards.length ? cards.map(s => `<option value="${s.id}" ${s.id === row.scorecard_id ? 'selected' : ''}>Scorecard #${s.id} (v${s.version}): ${s.title}</option>`).join('') : '<option value="">-- No Scorecard for Assessment --</option>'}
+            </select>
+            <select class="select" onchange="onDraftScopeChange(${idx}, 'adaptation_plan_id', this.value)">
+              <option value="">-- Adaptation Plan (Optional) --</option>
+              ${plans.map(pl => `<option value="${pl.id}" ${pl.id === row.adaptation_plan_id ? 'selected' : ''}>Adaptation #${pl.id}: ${pl.title}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleInviteMember() {
+      const inviterValue = document.getElementById('invInviter').value;
+      const label = document.getElementById('invLabel').value.trim();
+      const subLabel = document.getElementById('invSubLabel').value.trim();
+      const email = document.getElementById('invEmail').value.trim();
+      const dashType = document.getElementById('invDashType').value;
+      if (!inviterValue || !label || !email) return alert('Inviter, Label, and Email are required.');
+
+      let moduleCodes = [];
+      let sharedProjectId = null;
+      let scopes = [];
+
+      if (dashType === 'default') {
+        moduleCodes = Array.from(document.querySelectorAll('.inv-def-mod:checked')).map(c => c.value);
+        const sp = document.getElementById('invDefaultProj').value;
+        sharedProjectId = sp ? Number(sp) : null;
+      } else if (dashType === 'individual_scoped') {
+        if (!invScopeDrafts.length || !invScopeDrafts[0].project_id) {
+          return alert('At least 1 Project Scope is required for Individual Scoped users.');
+        }
+        scopes = invScopeDrafts.map(s => ({
+          project_id: s.project_id,
+          assessment_id: s.assessment_id || null,
+          scorecard_id: s.scorecard_id || null,
+          adaptation_plan_id: s.adaptation_plan_id || null
+        }));
+        if (document.getElementById('invScopedHasMods').checked) {
+          moduleCodes = Array.from(document.querySelectorAll('.inv-sc-mod:checked')).map(c => c.value);
+        }
+      }
+
+      insertMember({
+        inviterValue,
+        label,
+        subLabel,
+        email,
+        dashType,
+        allowSubtree: document.getElementById('invAllowSubtree').checked,
+        moduleCodes,
+        sharedProjectId,
+        scopes,
+        analyticsMode: document.getElementById('invAnalyticsMode').value,
+        analyticsProjId: document.getElementById('invAnalyticsProj').value
+      });
+
+      document.getElementById('invLabel').value = '';
+      document.getElementById('invSubLabel').value = '';
+      document.getElementById('invEmail').value = '';
+      refreshAllUI();
+    }
+
+    function refreshProjectControls() {
+      const sel = document.getElementById('projCreator');
+      const eligible = db.workspaceUsers.filter(u => getUserModules(u.id).includes('project'));
+      sel.innerHTML = eligible.length
+        ? eligible.map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label} (${u.dashboard_type})</option>`).join('')
+        : '<option value="">No user with project module yet</option>';
+      renderProjCreatorModules();
+    }
+
+    function renderProjCreatorModules() {
+      const wuid = Number(document.getElementById('projCreator').value);
+      const mods = wuid ? getUserModules(wuid) : [];
+      document.getElementById('projModulesBox').innerHTML = SEEDED_MODULES
+        .filter(m => mods.includes(m.code))
+        .map(m => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+            <input type="checkbox" class="proj-mod-chk" value="${m.code}" ${['project', 'data', 'assessment'].includes(m.code) ? 'checked' : ''} />
+            <span>${m.name}</span>
+          </label>
+        `).join('');
+    }
+
+    function handleCreateProject() {
+      const creatorWuid = Number(document.getElementById('projCreator').value);
+      const name = document.getElementById('projName').value.trim();
+      if (!creatorWuid || !name) return alert('Creator and Project Name are required.');
+      const mods = Array.from(document.querySelectorAll('.proj-mod-chk:checked')).map(c => c.value);
+      insertProject({ creatorWuid, name, moduleCodes: mods });
+      document.getElementById('projName').value = '';
+      refreshAllUI();
+    }
+
+    function renderAssetForm() {
+      const type = document.getElementById('assetType').value;
+      const box = document.getElementById('assetDynamicFields');
+      const projOpts = db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('') || '<option value="">Create a Project first</option>';
+      const dsOpts = db.datasets.map(d => `<option value="${d.id}">#${d.id} ${d.name} (proj:${d.project_id})</option>`).join('') || '<option value="">None</option>';
+      const asmtOpts = db.assessments.map(a => `<option value="${a.id}">#${a.id} ${a.name} (proj:${a.project_id})</option>`).join('') || '<option value="">Create an Assessment first</option>';
+      const wsOpts = db.workspaces.map(w => `<option value="${w.id}">#${w.id} ${w.name}</option>`).join('') || '<option value="">Create a Workspace first</option>';
+
+      if (type === 'dataset') {
+        box.innerHTML = `
+          <div><label class="field-label">Project *</label><select id="asProj" class="select">${projOpts}</select></div>
+          <div><label class="field-label">Dataset File Name *</label><input id="asName" class="input" placeholder="e.g. Ward4_Clinic_Survey.xlsx" /></div>
+          <div><label class="field-label">Row Count</label><input id="asRows" class="input" type="number" value="25" /></div>
+        `;
+      } else if (type === 'assessment') {
+        box.innerHTML = `
+          <div><label class="field-label">Project *</label><select id="asProj" class="select">${projOpts}</select></div>
+          <div><label class="field-label">Linked Dataset (Optional)</label><select id="asDs" class="select"><option value="">-- Optional --</option>${dsOpts}</select></div>
+          <div><label class="field-label">Assessment Name *</label><input id="asName" class="input" placeholder="e.g. Ward 4 Seismic MCVRA" /></div>
+        `;
+      } else if (type === 'scorecard') {
+        box.innerHTML = `
+          <div><label class="field-label">Assessment *</label><select id="asAsmt" class="select">${asmtOpts}</select></div>
+          <div><label class="field-label">Scorecard Title *</label><input id="asName" class="input" placeholder="e.g. Ward 4 Risk Scorecard" /></div>
+          <div><label class="field-label">Version Type</label><select id="asVerType" class="select"><option value="reviewed">reviewed</option><option value="draft">draft</option></select></div>
+        `;
+      } else if (type === 'adaptation') {
+        box.innerHTML = `
+          <div><label class="field-label">Project *</label><select id="asProj" class="select">${projOpts}</select></div>
+          <div><label class="field-label">Adaptation Plan Title *</label><input id="asName" class="input" placeholder="e.g. Emergency Generator Retrofit Plan" /></div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div><label class="field-label">Workspace *</label><select id="asWs" class="select">${wsOpts}</select></div>
+          <div><label class="field-label">Update Type</label><select id="asImpType" class="select"><option value="report">report</option><option value="document">document</option><option value="photo">photo</option><option value="log">log</option></select></div>
+          <div><label class="field-label">Title / Caption *</label><input id="asName" class="input" placeholder="e.g. Q1 2027 Donor Progress Brief.pdf" /></div>
+        `;
+      }
+    }
+
+    function handleCreateAsset() {
+      const type = document.getElementById('assetType').value;
+      const name = (document.getElementById('asName')?.value || '').trim();
+      if (!name) return alert('Title / Name is required.');
+      const defaultCreator = db.workspaceUsers[0]?.id || 1;
+
+      if (type === 'dataset') {
+        const pid = Number(document.getElementById('asProj').value);
+        if (!pid) return alert('Select a project.');
+        insertDataset({ projectId: pid, name, rows: Number(document.getElementById('asRows').value) || 10, creatorWuid: defaultCreator });
+      } else if (type === 'assessment') {
+        const pid = Number(document.getElementById('asProj').value);
+        if (!pid) return alert('Select a project.');
+        const dsVal = document.getElementById('asDs').value;
+        insertAssessment({ projectId: pid, dataSourceId: dsVal ? Number(dsVal) : null, name });
+      } else if (type === 'scorecard') {
+        const aid = Number(document.getElementById('asAsmt').value);
+        if (!aid) return alert('Select an assessment.');
+        insertScorecard({ assessmentId: aid, title: name, versionType: document.getElementById('asVerType').value, creatorWuid: defaultCreator });
+      } else if (type === 'adaptation') {
+        const pid = Number(document.getElementById('asProj').value);
+        if (!pid) return alert('Select a project.');
+        insertAdaptation({ projectId: pid, title: name, creatorWuid: defaultCreator });
+      } else {
+        const wid = Number(document.getElementById('asWs').value);
+        if (!wid) return alert('Select a workspace.');
+        insertImpactUpdate({ workspaceId: wid, updateType: document.getElementById('asImpType').value, title: name });
+      }
+      refreshAllUI();
+    }
+
+    function renderAssignForm() {
+      const act = document.getElementById('assignAction').value;
+      const box = document.getElementById('assignDynamicFields');
+      const defUsers = db.workspaceUsers.filter(u => u.dashboard_type === 'default');
+      const scopedUsers = db.workspaceUsers.filter(u => u.dashboard_type === 'individual_scoped');
+
+      if (act === 'assign_wpmpmtu') {
+        box.innerHTML = `
+          <div><label class="field-label">Target Default User *</label><select id="asgUser" class="select">${defUsers.map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label}</option>`).join('') || '<option value="">None</option>'}</select></div>
+          <div><label class="field-label">Project *</label><select id="asgProj" class="select">${db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('') || '<option value="">None</option>'}</select></div>
+        `;
+      } else if (act === 'add_data_scope') {
+        box.innerHTML = `
+          <div><label class="field-label">Individual Scoped User *</label><select id="asgUser" class="select">${scopedUsers.map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label}</option>`).join('') || '<option value="">None</option>'}</select></div>
+          <div><label class="field-label">Project *</label><select id="asgProj" class="select">${db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('') || '<option value="">None</option>'}</select></div>
+          <div><label class="field-label">Assessment *</label><select id="asgAsmt" class="select">${db.assessments.map(a => `<option value="${a.id}">#${a.id} ${a.name}</option>`).join('') || '<option value="">None</option>'}</select></div>
+          <div><label class="field-label">Scorecard *</label><select id="asgSc" class="select">${db.scorecards.map(s => `<option value="${s.id}">#${s.id} ${s.title}</option>`).join('') || '<option value="">None</option>'}</select></div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="muted-box" style="font-size:12px;">Simulates <strong>Duplicate Scorecard</strong> into a child-owned <strong>Own Project &rarr; Own Assessment</strong> (parent scorecard row stays unchanged).</div>
+          <div><label class="field-label">Individual Scoped User (With Modules) *</label><select id="asgUser" class="select">${scopedUsers.map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label}</option>`).join('') || '<option value="">None</option>'}</select></div>
+          <div><label class="field-label">Source Parent Scorecard *</label><select id="asgSc" class="select">${db.scorecards.map(s => `<option value="${s.id}">#${s.id} ${s.title}</option>`).join('') || '<option value="">None</option>'}</select></div>
+          <div><label class="field-label">New Own Project Name *</label><input id="asgOwnProj" class="input" value="Own Hospital Preparedness Project" /></div>
+          <div><label class="field-label">Own Imported Assessment Name *</label><input id="asgOwnAsmt" class="input" value="Imported Parent MCVRA Model v1" /></div>
+        `;
+      }
+    }
+
+    function handleAssignAction() {
+      const act = document.getElementById('assignAction').value;
+      const wuid = Number(document.getElementById('asgUser')?.value);
+      if (!wuid) return alert('Select a valid target user.');
+      const b = nextBatch();
+
+      if (act === 'assign_wpmpmtu') {
+        const pid = Number(document.getElementById('asgProj').value);
+        if (!pid) return alert('Select a project.');
+        db.projectUsers.push({ id: db.seq.pu++, project_id: pid, workspace_user_id: wuid, _batch: b });
+        SEEDED_MP.filter(mp => mp.module_code === 'project' || mp.module_code === 'assessment').forEach(mp => {
+          db.wpmpmtu.push({ id: db.seq.wpm++, workspace_user_id: wuid, mpid: mp.mpid, perm_label: `${mp.module_code}:${mp.perm_code.split(':')[1]}`, project_id: pid, _batch: b });
+        });
+        logTx([`core_projectuser (project_id=${pid}, wuid=${wuid})`, `core_wpmpmtu (assigned project & assessment perms for project_id=${pid})`]);
+      } else if (act === 'add_data_scope') {
+        const pid = Number(document.getElementById('asgProj').value);
+        const aid = Number(document.getElementById('asgAsmt').value) || null;
+        const sid = Number(document.getElementById('asgSc').value) || null;
+        const parent = db.workspaceUsers.find(u => u.dashboard_type === 'default' && u.allow_subtree) || db.workspaceUsers[0];
+        const row = { id: db.seq.scope++, workspace_user_id: wuid, created_by_id: parent.id, project_id: pid, assessment_id: aid, scorecard_id: sid, adaptation_plan_id: null, is_active: true, _batch: b };
+        db.dataScopes.push(row);
+        logTx([`PATCH core_workspaceuserdatascope (+row id=${row.id}, wuid=${wuid}, project=${pid}, asmt=${aid}, sc=${sid})`]);
+      } else {
+        const srcSc = db.scorecards.find(s => s.id === Number(document.getElementById('asgSc').value));
+        const projName = document.getElementById('asgOwnProj').value.trim();
+        const asmtName = document.getElementById('asgOwnAsmt').value.trim();
+        if (!srcSc || !projName || !asmtName) return alert('Fill all duplication fields.');
+        const ownProj = insertProject({ creatorWuid: wuid, name: projName, moduleCodes: ['project', 'assessment'] });
+        const ownAsmt = insertAssessment({ projectId: ownProj.id, dataSourceId: null, name: asmtName });
+        insertScorecard({ assessmentId: ownAsmt.id, title: `${srcSc.title} (Own Copy)`, versionType: 'draft', creatorWuid: wuid });
+      }
+      refreshAllUI();
+    }
+
+    function renderHierarchyStrip() {
+      const strip = document.getElementById('hierarchyStrip');
+      if (!db.workspaceUsers.length) {
+        strip.innerHTML = '<span class="stat-meta">No users yet — click "Load Health Scenario" or create a Root Workspace.</span>';
+        return;
+      }
+      strip.innerHTML = db.workspaceUsers.map(u => `
+        <button type="button" class="node-chip ${highlightWuid === u.id ? 'active' : ''}" onclick="toggleHighlightUser(${u.id})">
+          <span class="pk-chip">wuid:${u.id}</span>
+          <span>${u.label}</span>
+          <span class="code-chip">${u.path}</span>
+          <span class="pill ${u.dashboard_type === 'default' ? 'pill-green' : u.dashboard_type === 'individual_scoped' ? 'pill-blue' : u.dashboard_type === 'impact' ? 'pill-amber' : 'pill-neutral'}" style="font-size:10px;padding:1px 6px;">${u.dashboard_type}</span>
+        </button>
+      `).join('') + (highlightWuid ? `<button type="button" class="btn btn-outline btn-sm" onclick="toggleHighlightUser(null)">Clear Highlight</button>` : '');
+    }
+
+    function cellNull(v) {
+      return v === null || v === undefined || v === '' ? '<span class="db-null">NULL</span>' : v;
+    }
+
+    function renderTableCard(tableName, group, badgeText, columns, rows, wuidExtractor) {
+      if (tableFilter !== 'all' && tableFilter !== group) return '';
+      const body = rows.length ? rows.map(r => {
+        const isNew = r._batch && r._batch === lastBatchId;
+        const isHl = highlightWuid && wuidExtractor && wuidExtractor(r) === highlightWuid;
+        const cls = isHl ? 'row-highlight' : (isNew ? 'row-new' : '');
+        return `<tr class="${cls}">${columns.map(c => `<td>${c.render(r)}</td>`).join('')}</tr>`;
+      }).join('') : `<tr><td colspan="${columns.length}" class="empty-cell">0 rows</td></tr>`;
+
+      return `
+        <div class="db-table-card">
+          <div class="db-table-head">
+            <div>
+              <span class="db-table-name">${tableName}</span>
+              <span class="stat-meta" style="margin-left:8px;">${badgeText}</span>
+            </div>
+            <span class="pill ${rows.length ? 'pill-green' : 'pill-neutral'}">${rows.length} row(s)</span>
+          </div>
+          <div class="db-table-wrap">
+            <table>
+              <thead><tr>${columns.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
+              <tbody>${body}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDbTables() {
+      const html = [
+        renderTableCard('core_workspace', 'iam', 'Tenant Root', [
+          { label: 'id (PK)', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'name', render: r => `<strong>${r.name}</strong>` }
+        ], db.workspaces),
+
+        renderTableCard('core_workspaceuser', 'iam', 'Hierarchy + Dashboard Type', [
+          { label: 'id (wuid)', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'workspace_id', render: r => `<span class="fk-chip">ws:${r.workspace_id}</span>` },
+          { label: 'label', render: r => `<strong>${r.label}</strong>` },
+          { label: 'email', render: r => r.email },
+          { label: 'path', render: r => `<span class="code-chip">${r.path}</span>` },
+          { label: 'dashboard_type', render: r => `<span class="pill pill-blue" style="font-size:11px;">${r.dashboard_type}</span>` },
+          { label: 'allow_subtree', render: r => `<span class="pill ${r.allow_subtree ? 'pill-green' : 'pill-neutral'}" style="font-size:11px;">${r.allow_subtree}</span>` },
+          { label: 'homepage_mode', render: r => cellNull(r.homepage_mode) }
+        ], db.workspaceUsers, r => r.id),
+
+        renderTableCard('core_wpmpmtu (WorkspaceProjectModulesPermissionMapperToUser)', 'iam', 'Modular IAM Source of Truth', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'workspace_user_id', render: r => `<span class="fk-chip">wuid:${r.workspace_user_id}</span>` },
+          { label: 'mpid', render: r => `<span class="code-chip">${r.mpid}</span>` },
+          { label: 'permission', render: r => r.perm_label },
+          { label: 'project_id', render: r => r.project_id === null ? '<span class="db-null">NULL (workspace-level)</span>' : `<span class="fk-chip">pid:${r.project_id}</span>` }
+        ], db.wpmpmtu, r => r.workspace_user_id),
+
+        renderTableCard('core_workspaceuserdatascope', 'v3', 'V3 Individual Scoped Multi-Project Scope', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'workspace_user_id', render: r => `<span class="fk-chip">wuid:${r.workspace_user_id}</span>` },
+          { label: 'created_by_id (immediate parent)', render: r => `<span class="fk-chip">wuid:${r.created_by_id}</span>` },
+          { label: 'project_id', render: r => `<span class="fk-chip">pid:${r.project_id}</span>` },
+          { label: 'assessment_id', render: r => r.assessment_id ? `<span class="fk-chip">asmt:${r.assessment_id}</span>` : cellNull(null) },
+          { label: 'scorecard_id', render: r => r.scorecard_id ? `<span class="fk-chip">sc:${r.scorecard_id}</span>` : cellNull(null) },
+          { label: 'adaptation_plan_id', render: r => r.adaptation_plan_id ? `<span class="fk-chip">adapt:${r.adaptation_plan_id}</span>` : cellNull(null) },
+          { label: 'is_active', render: r => `<span class="pill pill-green" style="font-size:11px;">${r.is_active}</span>` }
+        ], db.dataScopes, r => r.workspace_user_id),
+
+        renderTableCard('core_project', 'projects', 'Projects Table', [
+          { label: 'id (pid)', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'workspace_id', render: r => `<span class="fk-chip">ws:${r.workspace_id}</span>` },
+          { label: 'created_by (wuid)', render: r => `<span class="fk-chip">wuid:${r.created_by}</span>` },
+          { label: 'name', render: r => `<strong>${r.name}</strong>` }
+        ], db.projects, r => r.created_by),
+
+        renderTableCard('core_projectuser', 'projects', 'Project Membership', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'project_id', render: r => `<span class="fk-chip">pid:${r.project_id}</span>` },
+          { label: 'workspace_user_id', render: r => `<span class="fk-chip">wuid:${r.workspace_user_id}</span>` }
+        ], db.projectUsers, r => r.workspace_user_id),
+
+        renderTableCard('core_datamanagement', 'projects', 'Data Catalogue Surveys', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'project_id', render: r => `<span class="fk-chip">pid:${r.project_id}</span>` },
+          { label: 'name', render: r => `<strong>${r.name}</strong>` },
+          { label: 'rows', render: r => r.rows },
+          { label: 'created_by', render: r => `<span class="fk-chip">wuid:${r.created_by}</span>` }
+        ], db.datasets, r => r.created_by),
+
+        renderTableCard('assessment_assessment', 'projects', 'Risk Assessments', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'project_id', render: r => `<span class="fk-chip">pid:${r.project_id}</span>` },
+          { label: 'data_source_id', render: r => r.data_source_id ? `<span class="fk-chip">ds:${r.data_source_id}</span>` : cellNull(null) },
+          { label: 'name', render: r => `<strong>${r.name}</strong>` },
+          { label: 'status', render: r => `<span class="pill pill-green" style="font-size:11px;">${r.status}</span>` }
+        ], db.assessments),
+
+        renderTableCard('scorecard_versions', 'projects', 'Risk Scorecards (Bound to assessment_id)', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'assessment_id', render: r => `<span class="fk-chip">asmt:${r.assessment_id}</span>` },
+          { label: 'version', render: r => `v${r.version}` },
+          { label: 'version_type', render: r => `<span class="pill ${r.version_type === 'reviewed' ? 'pill-green' : 'pill-amber'}" style="font-size:11px;">${r.version_type}</span>` },
+          { label: 'title', render: r => `<strong>${r.title}</strong>` },
+          { label: 'created_by', render: r => `<span class="fk-chip">wuid:${r.created_by}</span>` }
+        ], db.scorecards, r => r.created_by),
+
+        renderTableCard('adaptation_plans', 'projects', 'Adaptation Plans (Future)', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'project_id', render: r => `<span class="fk-chip">pid:${r.project_id}</span>` },
+          { label: 'title', render: r => `<strong>${r.title}</strong>` },
+          { label: 'status', render: r => r.status },
+          { label: 'created_by', render: r => `<span class="fk-chip">wuid:${r.created_by}</span>` }
+        ], db.adaptations, r => r.created_by),
+
+        renderTableCard('core_workspaceimpactupdate', 'v3', 'Superadmin Updates & Progress Feed', [
+          { label: 'id', render: r => `<span class="pk-chip">${r.id}</span>` },
+          { label: 'workspace_id', render: r => `<span class="fk-chip">ws:${r.workspace_id}</span>` },
+          { label: 'update_type', render: r => `<span class="pill pill-amber" style="font-size:11px;">${r.update_type}</span>` },
+          { label: 'title', render: r => `<strong>${r.title}</strong>` },
+          { label: 'published_by', render: r => r.published_by }
+        ], db.impactUpdates)
+      ].join('');
+
+      document.getElementById('dbTablesMount').innerHTML = html;
+    }
+
+    function renderSeededReference() {
+      document.getElementById('seededTablesMount').innerHTML = `
+        <table>
+          <thead><tr><th>mpid (PK)</th><th>module_code</th><th>permission_code</th></tr></thead>
+          <tbody>
+            ${SEEDED_MP.map(m => `<tr><td><span class="pk-chip">${m.mpid}</span></td><td><span class="code-chip">${m.module_code}</span></td><td>${m.perm_code}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function refreshBuilderControls() {
+      renderRootModuleChecks();
+      refreshInviteControls();
+      refreshProjectControls();
+      renderAssetForm();
+      renderAssignForm();
+    }
+
+    function refreshAllUI() {
+      refreshBuilderControls();
+      renderHierarchyStrip();
+      renderDbTables();
+    }
+
+    renderSeededReference();
+    loadPreset('health');
+  </script>
+  <script src="../../switcher.js"></script>
+</body>
+</html>

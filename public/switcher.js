@@ -1,7 +1,9 @@
 (function () {
   const path = window.location.pathname;
+  const isVisualize = path.includes('/visualize');
   const isV1 = path.includes('/v1/');
-  const currentVersion = isV1 ? 'v1' : 'v2';
+  const isV3 = path.includes('/v3/');
+  const currentVersion = isV1 ? 'v1' : isV3 ? 'v3' : 'v2';
   const file = path.split('/').pop() || 'index.html';
   const STORAGE_KEY = 'dastaa_prd_v2_context';
 
@@ -27,11 +29,12 @@
     return currentContext;
   };
 
+  const showContext = !isV1 && !isVisualize;
   const wrap = document.createElement('div');
   wrap.className = 'version-float';
   wrap.innerHTML = `
     ${
-      !isV1
+      showContext
         ? `<div style="display:flex;align-items:center;gap:6px;">
              <label for="dastaaContextSelect">Context</label>
              <select id="dastaaContextSelect" aria-label="Select domain context">
@@ -43,10 +46,11 @@
         : ''
     }
     <div style="display:flex;align-items:center;gap:6px;">
-      <label for="dastaaUiVersion">UI Version</label>
-      <select id="dastaaUiVersion" aria-label="Select UI version">
-        <option value="v1" ${currentVersion === 'v1' ? 'selected' : ''}>V1 — Default DASTAA + Superadmin</option>
-        <option value="v2" ${currentVersion === 'v2' ? 'selected' : ''}>V2 — Multi-Dashboard &amp; Row-Scope</option>
+      <label for="dastaaUiVersion">PRD Version</label>
+      <select id="dastaaUiVersion" aria-label="Select PRD version">
+        <option value="v1" ${currentVersion === 'v1' ? 'selected' : ''}>V1 — RBAC (Roles &amp; Permissions)</option>
+        <option value="v2" ${currentVersion === 'v2' ? 'selected' : ''}>V2 — Multi-Level Modular IAM</option>
+        <option value="v3" ${currentVersion === 'v3' ? 'selected' : ''}>V3 — 4 Dashboard Types &amp; Scopes</option>
       </select>
     </div>
   `;
@@ -79,7 +83,6 @@
       setStoredContext(currentContext);
       notifyContext(currentContext);
     });
-    // Apply stored context on initial load
     notifyContext(currentContext);
   }
 
@@ -87,6 +90,11 @@
   select.addEventListener('change', function () {
     const targetVersion = this.value;
     if (targetVersion === currentVersion) return;
+
+    if (isVisualize) {
+      window.location.href = `/${targetVersion}/visualize/`;
+      return;
+    }
 
     if (targetVersion === 'v1') {
       const v1Map = {
@@ -96,8 +104,8 @@
         'invite-row-scope.html': 'invite-member.html',
       };
       const targetFile = v1Map[file] || 'index.html';
-      window.location.href = `../v1/${targetFile}`;
-    } else {
+      window.location.href = `/v1/${targetFile}`;
+    } else if (targetVersion === 'v2') {
       const v2Map = {
         'index.html': 'index.html',
         'superadmin-dashboard.html': 'superadmin-dashboard.html',
@@ -105,7 +113,9 @@
         'invite-member.html': 'invite-row-scope.html',
       };
       const targetFile = v2Map[file] || 'index.html';
-      window.location.href = `../v2/${targetFile}`;
+      window.location.href = `/v2/${targetFile}`;
+    } else {
+      window.location.href = '/v3/visualize/';
     }
   });
 })();

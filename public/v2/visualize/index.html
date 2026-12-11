@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DASTAA V2.0 DB Visualizer — Multi-Level Modular IAM (/v2/visualize)</title>
+  <link rel="stylesheet" href="../../shared.css" />
+  <style>
+    .viz-layout { display: grid; grid-template-columns: minmax(360px, 430px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .viz-layout { grid-template-columns: 1fr; } }
+    .db-table-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+    .db-table-head { padding: 10px 14px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .db-table-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; color: var(--ink-strong); }
+    .db-table-wrap { overflow-x: auto; max-height: 270px; overflow-y: auto; }
+    .db-table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .db-table-wrap th { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--border); text-align: left; padding: 7px 10px; font-size: 11px; font-weight: 700; color: var(--ink-secondary); white-space: nowrap; }
+    .db-table-wrap td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: var(--ink); white-space: nowrap; }
+    .db-table-wrap tr.row-new td { background: #e9f3f0; }
+    .db-table-wrap tr.row-highlight td { background: #ecf3fa; }
+    .db-null { color: #6b7280; font-style: italic; font-family: ui-monospace, monospace; font-size: 11px; }
+    .fk-chip { display: inline-block; padding: 1px 6px; border-radius: 5px; background: #ecf3fa; color: #1d4ed8; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+    .pk-chip { display: inline-block; padding: 1px 6px; border-radius: 5px; background: #e9f3f0; color: #166534; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+    .tree-pill-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .node-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; }
+    .node-chip.active { border-color: var(--secondary); background: #ecf3fa; font-weight: 600; }
+    .tx-log { font-family: ui-monospace, monospace; font-size: 11.5px; background: #111827; color: #e5e7eb; border-radius: 10px; padding: 12px 14px; max-height: 150px; overflow-y: auto; line-height: 1.55; }
+    .tx-log .tx-insert { color: #6ee7b7; }
+    .tx-log .tx-meta { color: #93c5fd; }
+    .builder-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .builder-tabs .tab-btn { font-size: 12px; padding: 6px 10px; }
+    .sticky-left { position: sticky; top: 16px; }
+    .empty-cell { text-align: center; padding: 14px !important; color: var(--ink-secondary); font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V2.0 PRD DB Visualizer</span>
+      <span>Multi-Level Hierarchy + Granular Modular IAM — No Dashboard Types (<span class="code-chip" style="background:rgba(255,255,255,0.14);color:#fff;border-color:transparent;">/v2/visualize</span>)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="../index.html">Overview Hub</a>
+      <a class="proto-link" href="../../v1/visualize/">V1 DB Visualizer</a>
+      <a class="proto-link active" href="./index.html">V2 DB Visualizer</a>
+      <a class="proto-link" href="../../v3/visualize/">V3 DB Visualizer</a>
+    </div>
+  </div>
+
+  <main class="container" style="max-width: 1440px;">
+    <div class="page-header" style="margin-bottom:16px;">
+      <div>
+        <h1 class="page-title">V2.0 Multi-Level Modular IAM — Database Tables &amp; Rows Visualizer</h1>
+        <p class="page-subtitle">Removes <span class="code-chip">core_role</span> and introduces dynamic <span class="code-chip">WorkspaceUser.path</span> (<span class="code-chip">1 → 1.1 → 1.1.1</span>), <span class="code-chip">allow_subtree</span>, and <span class="code-chip">WPMPMTU</span> (<span class="code-chip">Project → Modules → Permissions</span>). All users share the same DASTAA UI — <strong>no Dashboard Types</strong> in V2.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" type="button" onclick="loadV2Preset('education')">Load Education Hierarchy</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="loadV2Preset('health')">Load Health Hierarchy</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="resetDb()">Reset Empty DB</button>
+      </div>
+    </div>
+
+    <div class="viz-layout">
+      <!-- LEFT BUILDER -->
+      <div class="card sticky-left" style="padding:16px;">
+        <div class="builder-tabs">
+          <button class="tab-btn active" id="tbRoot" type="button" onclick="switchTab('root')">1. Approve Root</button>
+          <button class="tab-btn" id="tbInvite" type="button" onclick="switchTab('invite')">2. Invite Member</button>
+          <button class="tab-btn" id="tbProj" type="button" onclick="switchTab('proj')">3. Project</button>
+          <button class="tab-btn" id="tbData" type="button" onclick="switchTab('data')">4. Data &amp; Assets</button>
+          <button class="tab-btn" id="tbAssign" type="button" onclick="switchTab('assign')">5. Assign Project</button>
+        </div>
+
+        <!-- TAB 1: ROOT -->
+        <section id="pane-root" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Superadmin approves Root user (<span class="code-chip">path='1'</span>, <span class="code-chip">allow_subtree=true</span>) and inserts all <span class="code-chip">mpid</span> rows for approved modules into <span class="code-chip">WPMPMTU</span> (<span class="code-chip">project_id = NULL</span>).
+          </div>
+          <div><label class="field-label">Workspace Name *</label><input id="rtWs" class="input" value="Kathmandu Metro" /></div>
+          <div class="grid-2">
+            <div><label class="field-label">Root Label *</label><input id="rtLabel" class="input" value="Kathmandu Municipality" /></div>
+            <div><label class="field-label">Root Email *</label><input id="rtEmail" class="input" value="root@ktm.gov.np" /></div>
+          </div>
+          <div><label class="field-label">Approved Modules (data, map always auto-checked)</label><div id="rtMods" class="grid-2" style="gap:6px;"></div></div>
+          <button class="btn btn-primary" type="button" onclick="createRoot()">Approve Root Workspace</button>
+        </section>
+
+        <!-- TAB 2: INVITE -->
+        <section id="pane-invite" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Any node with <span class="code-chip">allow_subtree=true</span> can invite children. Access Scope is <strong>Module-Only</strong>, <strong>Project-Only</strong>, or <strong>Module + Project</strong> — no Dashboard Type picker in V2.
+          </div>
+          <div><label class="field-label">Parent Node (allow_subtree = true) *</label><select id="inParent" class="select" onchange="refreshInviteMods()"></select></div>
+          <div class="grid-2">
+            <div><label class="field-label">Label (Dept / Person / School) *</label><input id="inLabel" class="input" placeholder="e.g. Ramjyoti School" /></div>
+            <div><label class="field-label">Sub-label</label><input id="inSub" class="input" placeholder="e.g. Ward 12 School" /></div>
+          </div>
+          <div><label class="field-label">Email *</label><input id="inEmail" class="input" placeholder="e.g. principal@ramjyoti.edu.np" /></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+            <input id="inSubtree" type="checkbox" checked />
+            <span><strong>allow_subtree</strong> (Yes = Branch can create children; No = Leaf employee)</span>
+          </label>
+          <div>
+            <label class="field-label">Access Scope Mode *</label>
+            <select id="inScopeMode" class="select" onchange="toggleInviteScope()">
+              <option value="module_only">Module-level Only (project_id = NULL)</option>
+              <option value="project_only">Project-level Only (project_id = pid)</option>
+              <option value="both">Module + Project (Both)</option>
+            </select>
+          </div>
+          <div id="inModSection">
+            <label class="field-label">Workspace Modules (Bounded by Parent's Modules)</label>
+            <div id="inModsBox" class="grid-2" style="gap:6px;"></div>
+          </div>
+          <div id="inProjSection" style="display:none;flex-direction:column;gap:8px;">
+            <div><label class="field-label">Assign Project *</label><select id="inProj" class="select"></select></div>
+            <div><label class="field-label">Granular Project Permissions (mpid)</label><div id="inProjPerms" class="grid-2" style="gap:6px;"></div></div>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="inviteMember()">Insert WorkspaceUser &amp; WPMPMTU</button>
+        </section>
+
+        <!-- TAB 3: PROJECT -->
+        <section id="pane-proj" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Creates <span class="code-chip">core_project</span> (<span class="code-chip">created_by=wuid</span>), immediately inserts into <span class="code-chip">core_projectuser</span>, and assigns all selected project module permissions in <span class="code-chip">WPMPMTU</span>.
+          </div>
+          <div><label class="field-label">Creator (WorkspaceUser with project module) *</label><select id="prCreator" class="select" onchange="renderPrMods()"></select></div>
+          <div><label class="field-label">Project Name *</label><input id="prName" class="input" placeholder="e.g. School Safety MCVRA 2026" /></div>
+          <div><label class="field-label">Project Modules</label><div id="prMods" class="grid-2" style="gap:6px;"></div></div>
+          <button class="btn btn-primary" type="button" onclick="createProject()">Insert Project, ProjectUser &amp; WPMPMTU</button>
+        </section>
+
+        <!-- TAB 4: DATA -->
+        <section id="pane-data" style="display:none;flex-direction:column;gap:12px;">
+          <div><label class="field-label">Project *</label><select id="dtProj" class="select"></select></div>
+          <div><label class="field-label">Dataset Name *</label><input id="dtName" class="input" placeholder="e.g. Schools_Survey.xlsx" /></div>
+          <div><label class="field-label">Assessment Name (Optional)</label><input id="dtAsmt" class="input" placeholder="e.g. School Seismic MCVRA" /></div>
+          <div><label class="field-label">Scorecard Title (Optional)</label><input id="dtSc" class="input" placeholder="e.g. School Risk Scorecard v1" /></div>
+          <button class="btn btn-primary" type="button" onclick="createData()">Insert Data / Assessment / Scorecard</button>
+        </section>
+
+        <!-- TAB 5: ASSIGN -->
+        <section id="pane-assign" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Grants additional granular project permissions in <span class="code-chip">core_projectuser</span> + <span class="code-chip">WPMPMTU</span> (<span class="code-chip">project_id = pid</span>).
+          </div>
+          <div><label class="field-label">Target WorkspaceUser *</label><select id="asUser" class="select"></select></div>
+          <div><label class="field-label">Project *</label><select id="asProj" class="select"></select></div>
+          <div><label class="field-label">Granular Permissions</label><div id="asPerms" class="grid-2" style="gap:6px;"></div></div>
+          <button class="btn btn-primary" type="button" onclick="assignProjPerms()">Insert ProjectUser &amp; WPMPMTU Rows</button>
+        </section>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:12px;">Latest DB Insert Log</strong>
+            <span id="txCount" class="pill pill-green" style="font-size:11px;">0 ops</span>
+          </div>
+          <div id="txLog" class="tx-log">Waiting...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT TABLES -->
+      <div>
+        <div class="card" style="padding:14px 16px;margin-bottom:16px;">
+          <strong style="font-size:13.5px;color:var(--ink-strong);">V2 Multi-Level Hierarchy (Click any Node to Highlight All Rows)</strong>
+          <div id="treeStrip" class="tree-pill-bar"></div>
+        </div>
+        <div id="tablesMount"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const MODS = [
+      { code: 'data', name: 'Data Catalogue', def: true },
+      { code: 'map', name: 'Maps', def: true },
+      { code: 'project', name: 'Projects', def: false },
+      { code: 'assessment', name: 'Risk Assessment', def: false },
+      { code: 'weather', name: 'Weather', def: false },
+      { code: 'communication', name: 'Communication', def: false }
+    ];
+    const MPS = [
+      { mpid: 101, mod: 'data', perm: 'data:view' },
+      { mpid: 102, mod: 'data', perm: 'data:create' },
+      { mpid: 201, mod: 'map', perm: 'map:view' },
+      { mpid: 301, mod: 'project', perm: 'project:view' },
+      { mpid: 302, mod: 'project', perm: 'project:create' },
+      { mpid: 303, mod: 'project', perm: 'project:edit' },
+      { mpid: 401, mod: 'assessment', perm: 'assessment:view' },
+      { mpid: 402, mod: 'assessment', perm: 'assessment:run' },
+      { mpid: 403, mod: 'assessment', perm: 'scorecard:manage' },
+      { mpid: 501, mod: 'weather', perm: 'weather:view' },
+      { mpid: 601, mod: 'communication', perm: 'comm:send' }
+    ];
+
+    let db = null, batch = 0, hlWuid = null, tx = [];
+
+    function fresh() {
+      return {
+        seq: { ws: 1, w: 1, p: 1, pu: 1, m: 1, d: 1, a: 1, s: 1 },
+        workspaces: [], workspaceUsers: [], projects: [], projectUsers: [],
+        wpmpmtu: [], datasets: [], assessments: [], scorecards: []
+      };
+    }
+
+    function logTx(lines) {
+      tx.unshift({ t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), lines });
+      document.getElementById('txCount').textContent = `${tx.length} ops`;
+      document.getElementById('txLog').innerHTML = tx.slice(0, 10).map(e =>
+        `<div style="margin-bottom:8px;"><span class="tx-meta">[${e.t}]</span>${e.lines.map(l => `<div class="tx-insert">&nbsp;&nbsp;+ ${l}</div>`).join('')}</div>`
+      ).join('');
+    }
+
+    function userMods(wuid) {
+      const mpids = new Set(db.wpmpmtu.filter(r => r.wuid === wuid && r.project_id === null).map(r => r.mpid));
+      return Array.from(new Set(MPS.filter(x => mpids.has(x.mpid)).map(x => x.mod)));
+    }
+
+    function nextPath(parentPath) {
+      const prefix = parentPath + '.';
+      const sibs = db.workspaceUsers.filter(u => u.path.startsWith(prefix) && !u.path.slice(prefix.length).includes('.'));
+      return `${parentPath}.${sibs.length + 1}`;
+    }
+
+    function switchTab(t) {
+      ['root', 'invite', 'proj', 'data', 'assign'].forEach(k => {
+        document.getElementById(`pane-${k}`).style.display = k === t ? 'flex' : 'none';
+      });
+      document.getElementById('tbRoot').classList.toggle('active', t === 'root');
+      document.getElementById('tbInvite').classList.toggle('active', t === 'invite');
+      document.getElementById('tbProj').classList.toggle('active', t === 'proj');
+      document.getElementById('tbData').classList.toggle('active', t === 'data');
+      document.getElementById('tbAssign').classList.toggle('active', t === 'assign');
+    }
+
+    function toggleInviteScope() {
+      const m = document.getElementById('inScopeMode').value;
+      document.getElementById('inModSection').style.display = (m === 'module_only' || m === 'both') ? 'block' : 'none';
+      document.getElementById('inProjSection').style.display = (m === 'project_only' || m === 'both') ? 'flex' : 'none';
+    }
+
+    function doCreateRoot(wsName, label, email, mods) {
+      const b = ++batch;
+      const ws = { id: db.seq.ws++, name: wsName, _b: b };
+      db.workspaces.push(ws);
+      const u = { id: db.seq.w++, ws_id: ws.id, label, sub_label: 'Root Workspace', email, path: '1', allow_subtree: true, _b: b };
+      db.workspaceUsers.push(u);
+      const finalMods = Array.from(new Set(['data', 'map', ...mods]));
+      let c = 0;
+      MPS.filter(x => finalMods.includes(x.mod)).forEach(x => {
+        db.wpmpmtu.push({ id: db.seq.m++, wuid: u.id, mpid: x.mpid, perm: x.perm, project_id: null, _b: b });
+        c++;
+      });
+      logTx([`core_workspace (id=${ws.id})`, `core_workspaceuser (wuid=${u.id}, path="1", allow_subtree=true — no dashboard_type)`, `core_wpmpmtu (${c} rows, project_id=NULL)`]);
+      return u;
+    }
+
+    function doInvite(parentId, label, subLabel, email, allowSubtree, mode, mods, projId, projMpids) {
+      const b = ++batch;
+      const parent = db.workspaceUsers.find(u => u.id === parentId);
+      const u = { id: db.seq.w++, ws_id: parent.ws_id, label, sub_label: subLabel || '-', email, path: nextPath(parent.path), allow_subtree: allowSubtree, _b: b };
+      db.workspaceUsers.push(u);
+      const logs = [`core_workspaceuser (wuid=${u.id}, path="${u.path}", allow_subtree=${allowSubtree})`];
+      if (mode === 'module_only' || mode === 'both') {
+        const ms = Array.from(new Set(['data', 'map', ...mods]));
+        let c = 0;
+        MPS.filter(x => ms.includes(x.mod)).forEach(x => {
+          db.wpmpmtu.push({ id: db.seq.m++, wuid: u.id, mpid: x.mpid, perm: x.perm, project_id: null, _b: b });
+          c++;
+        });
+        logs.push(`core_wpmpmtu (${c} workspace-level rows, project_id=NULL)`);
+      }
+      if ((mode === 'project_only' || mode === 'both') && projId) {
+        db.projectUsers.push({ id: db.seq.pu++, project_id: projId, wuid: u.id, _b: b });
+        projMpids.forEach(mpid => {
+          const mp = MPS.find(x => x.mpid === mpid);
+          if (mp) db.wpmpmtu.push({ id: db.seq.m++, wuid: u.id, mpid: mp.mpid, perm: mp.perm, project_id: projId, _b: b });
+        });
+        logs.push(`core_projectuser + core_wpmpmtu (${projMpids.length} granular perms for project_id=${projId})`);
+      }
+      logTx(logs);
+      return u;
+    }
+
+    function doCreateProject(creatorWuid, name, mods) {
+      const b = ++batch;
+      const creator = db.workspaceUsers.find(u => u.id === creatorWuid);
+      const p = { id: db.seq.p++, ws_id: creator.ws_id, created_by: creator.id, name, _b: b };
+      db.projects.push(p);
+      db.projectUsers.push({ id: db.seq.pu++, project_id: p.id, wuid: creator.id, _b: b });
+      const ms = Array.from(new Set(['project', ...mods]));
+      let c = 0;
+      MPS.filter(x => ms.includes(x.mod)).forEach(x => {
+        db.wpmpmtu.push({ id: db.seq.m++, wuid: creator.id, mpid: x.mpid, perm: x.perm, project_id: p.id, _b: b });
+        c++;
+      });
+      logTx([`core_project (id=${p.id}, created_by=wuid:${creator.id})`, `core_projectuser (pid=${p.id}, wuid=${creator.id})`, `core_wpmpmtu (${c} rows, project_id=${p.id})`]);
+      return p;
+    }
+
+    function createRoot() {
+      const ws = document.getElementById('rtWs').value.trim();
+      const lb = document.getElementById('rtLabel').value.trim();
+      const em = document.getElementById('rtEmail').value.trim();
+      if (!ws || !lb || !em) return alert('Fill required fields.');
+      const mods = Array.from(document.querySelectorAll('.rt-mod:checked')).map(c => c.value);
+      doCreateRoot(ws, lb, em, mods);
+      refresh();
+    }
+
+    function inviteMember() {
+      const pid = Number(document.getElementById('inParent').value);
+      const lb = document.getElementById('inLabel').value.trim();
+      const sub = document.getElementById('inSub').value.trim();
+      const em = document.getElementById('inEmail').value.trim();
+      if (!pid || !lb || !em) return alert('Parent, Label, and Email required.');
+      const mode = document.getElementById('inScopeMode').value;
+      const mods = Array.from(document.querySelectorAll('.in-mod:checked')).map(c => c.value);
+      const projId = Number(document.getElementById('inProj').value) || null;
+      const mpids = Array.from(document.querySelectorAll('.in-pmp:checked')).map(c => Number(c.value));
+      doInvite(pid, lb, sub, em, document.getElementById('inSubtree').checked, mode, mods, projId, mpids);
+      document.getElementById('inLabel').value = '';
+      document.getElementById('inSub').value = '';
+      document.getElementById('inEmail').value = '';
+      refresh();
+    }
+
+    function createProject() {
+      const cw = Number(document.getElementById('prCreator').value);
+      const name = document.getElementById('prName').value.trim();
+      if (!cw || !name) return alert('Creator & Project Name required.');
+      const mods = Array.from(document.querySelectorAll('.pr-mod:checked')).map(c => c.value);
+      doCreateProject(cw, name, mods);
+      document.getElementById('prName').value = '';
+      refresh();
+    }
+
+    function createData() {
+      const pid = Number(document.getElementById('dtProj').value);
+      const d = document.getElementById('dtName').value.trim();
+      const a = document.getElementById('dtAsmt').value.trim();
+      const s = document.getElementById('dtSc').value.trim();
+      if (!pid || !d) return alert('Project & Dataset name required.');
+      const b = ++batch;
+      const ds = { id: db.seq.d++, project_id: pid, name: d, _b: b };
+      db.datasets.push(ds);
+      const logs = [`core_datamanagement (id=${ds.id}, project_id=${pid})`];
+      if (a) {
+        const asmt = { id: db.seq.a++, project_id: pid, data_source_id: ds.id, name: a, _b: b };
+        db.assessments.push(asmt);
+        logs.push(`assessment_assessment (id=${asmt.id}, project_id=${pid})`);
+        if (s) {
+          const sc = { id: db.seq.s++, assessment_id: asmt.id, title: s, version: 1, _b: b };
+          db.scorecards.push(sc);
+          logs.push(`scorecard_versions (id=${sc.id}, assessment_id=${asmt.id})`);
+        }
+      }
+      logTx(logs);
+      document.getElementById('dtName').value = '';
+      document.getElementById('dtAsmt').value = '';
+      document.getElementById('dtSc').value = '';
+      refresh();
+    }
+
+    function assignProjPerms() {
+      const wuid = Number(document.getElementById('asUser').value);
+      const pid = Number(document.getElementById('asProj').value);
+      const mpids = Array.from(document.querySelectorAll('.as-pmp:checked')).map(c => Number(c.value));
+      if (!wuid || !pid || !mpids.length) return alert('Select user, project, and at least 1 permission.');
+      const b = ++batch;
+      db.projectUsers.push({ id: db.seq.pu++, project_id: pid, wuid, _b: b });
+      mpids.forEach(mpid => {
+        const mp = MPS.find(x => x.mpid === mpid);
+        db.wpmpmtu.push({ id: db.seq.m++, wuid, mpid: mp.mpid, perm: mp.perm, project_id: pid, _b: b });
+      });
+      logTx([`core_projectuser (pid=${pid}, wuid=${wuid})`, `core_wpmpmtu (${mpids.length} granular rows for project_id=${pid})`]);
+      refresh();
+    }
+
+    function loadV2Preset(ctx) {
+      db = fresh(); tx = []; batch = 0; hlWuid = null;
+      const isEdu = ctx === 'education';
+      const root = doCreateRoot('Kathmandu Metro', 'Kathmandu Municipality', 'root@ktm.gov.np', ['project', 'assessment', 'weather', 'communication']);
+      const dept = doInvite(root.id, isEdu ? 'Education Department' : 'Health Department', 'Department', isEdu ? 'edu@ktm.gov.np' : 'health@ktm.gov.np', true, 'module_only', ['project', 'assessment'], null, []);
+      const proj = doCreateProject(dept.id, isEdu ? 'School Safety MCVRA 2026' : 'Municipality Hospital Risk 2026', ['project', 'data', 'assessment']);
+      const b = ++batch;
+      db.datasets.push({ id: db.seq.d++, project_id: proj.id, name: isEdu ? 'Schools_Survey.xlsx' : 'Hospitals_Survey.xlsx', _b: b });
+      db.assessments.push({ id: db.seq.a++, project_id: proj.id, data_source_id: 1, name: isEdu ? 'School Seismic MCVRA' : 'Hospital Seismic MCVRA', _b: b });
+      db.scorecards.push({ id: db.seq.s++, assessment_id: 1, title: isEdu ? 'School Risk Scorecard' : 'Hospital Risk Scorecard', version: 1, _b: b });
+      doInvite(dept.id, isEdu ? 'Ramjyoti School' : 'Bir Hospital', isEdu ? 'Ward 12 School' : 'Ward 4 Hospital', isEdu ? 'ramjyoti@edu.np' : 'bir@health.np', false, 'both', ['project', 'assessment'], proj.id, [301, 401]);
+      refresh();
+    }
+
+    function resetDb() {
+      db = fresh(); tx = []; batch = 0; hlWuid = null;
+      document.getElementById('txCount').textContent = '0 ops';
+      document.getElementById('txLog').textContent = 'Cleared. Start from Tab 1.';
+      refresh();
+    }
+
+    function refreshInviteMods() {
+      const pid = Number(document.getElementById('inParent').value);
+      const allowed = pid ? userMods(pid) : [];
+      document.getElementById('inModsBox').innerHTML = MODS.filter(m => allowed.includes(m.code)).map(m => `
+        <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+          <input type="checkbox" class="in-mod" value="${m.code}" ${m.def || m.code === 'project' ? 'checked' : ''} ${m.def ? 'disabled' : ''} />
+          <span>${m.name}</span>
+        </label>
+      `).join('');
+    }
+
+    function renderPrMods() {
+      const wuid = Number(document.getElementById('prCreator').value);
+      const allowed = wuid ? userMods(wuid) : [];
+      document.getElementById('prMods').innerHTML = MODS.filter(m => allowed.includes(m.code)).map(m => `
+        <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+          <input type="checkbox" class="pr-mod" value="${m.code}" ${['project', 'data', 'assessment'].includes(m.code) ? 'checked' : ''} />
+          <span>${m.name}</span>
+        </label>
+      `).join('');
+    }
+
+    function tbl(name, desc, cols, rows, wFn) {
+      const body = rows.length ? rows.map(r => {
+        const hl = hlWuid && wFn && wFn(r) === hlWuid;
+        const cls = hl ? 'row-highlight' : (r._b === batch ? 'row-new' : '');
+        return `<tr class="${cls}">${cols.map(c => `<td>${c.r(r)}</td>`).join('')}</tr>`;
+      }).join('') : `<tr><td colspan="${cols.length}" class="empty-cell">0 rows</td></tr>`;
+      return `
+        <div class="db-table-card">
+          <div class="db-table-head">
+            <div><span class="db-table-name">${name}</span><span class="stat-meta" style="margin-left:8px;">${desc}</span></div>
+            <span class="pill ${rows.length ? 'pill-green' : 'pill-neutral'}">${rows.length} row(s)</span>
+          </div>
+          <div class="db-table-wrap"><table><thead><tr>${cols.map(c => `<th>${c.l}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    function refresh() {
+      if (!document.getElementById('rtMods').innerHTML.trim()) {
+        document.getElementById('rtMods').innerHTML = MODS.map(m => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+            <input type="checkbox" class="rt-mod" value="${m.code}" ${m.def || m.code === 'project' || m.code === 'assessment' ? 'checked' : ''} ${m.def ? 'disabled' : ''} />
+            <span>${m.name}</span>
+          </label>
+        `).join('');
+        const permHtml = cls => MPS.map(x => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:11.5px;">
+            <input type="checkbox" class="${cls}" value="${x.mpid}" ${x.mpid === 301 || x.mpid === 401 ? 'checked' : ''} />
+            <span>${x.perm}</span>
+          </label>
+        `).join('');
+        document.getElementById('inProjPerms').innerHTML = permHtml('in-pmp');
+        document.getElementById('asPerms').innerHTML = permHtml('as-pmp');
+      }
+
+      const parents = db.workspaceUsers.filter(u => u.allow_subtree);
+      document.getElementById('inParent').innerHTML = parents.map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label} (path: ${u.path})</option>`).join('') || '<option value="">None</option>';
+      document.getElementById('prCreator').innerHTML = db.workspaceUsers.filter(u => userMods(u.id).includes('project')).map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label}</option>`).join('') || '<option value="">None</option>';
+      document.getElementById('asUser').innerHTML = db.workspaceUsers.map(u => `<option value="${u.id}">wuid:${u.id} · ${u.label} (${u.path})</option>`).join('') || '<option value="">None</option>';
+      const projOpts = db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('') || '<option value="">None</option>';
+      document.getElementById('inProj').innerHTML = projOpts;
+      document.getElementById('dtProj').innerHTML = projOpts;
+      document.getElementById('asProj').innerHTML = projOpts;
+      refreshInviteMods();
+      renderPrMods();
+      toggleInviteScope();
+
+      document.getElementById('treeStrip').innerHTML = db.workspaceUsers.map(u => `
+        <button type="button" class="node-chip ${hlWuid === u.id ? 'active' : ''}" onclick="hlWuid = (hlWuid === ${u.id} ? null : ${u.id}); refresh();">
+          <span class="pk-chip">wuid:${u.id}</span>
+          <span>${u.label}</span>
+          <span class="code-chip">${u.path}</span>
+          <span class="pill ${u.allow_subtree ? 'pill-green' : 'pill-neutral'}" style="font-size:10px;">subtree:${u.allow_subtree}</span>
+        </button>
+      `).join('') || '<span class="stat-meta">No users yet</span>';
+
+      document.getElementById('tablesMount').innerHTML = [
+        tbl('core_workspace', 'Workspaces (branch_depth removed)', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'name', r: x => `<strong>${x.name}</strong>` }
+        ], db.workspaces),
+        tbl('core_workspaceuser', 'Multi-Level Hierarchy (No dashboard_type in V2)', [
+          { l: 'id (wuid)', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'workspace_id', r: x => `<span class="fk-chip">ws:${x.ws_id}</span>` },
+          { l: 'label', r: x => `<strong>${x.label}</strong>` },
+          { l: 'sub_label', r: x => x.sub_label },
+          { l: 'email', r: x => x.email },
+          { l: 'path', r: x => `<span class="code-chip">${x.path}</span>` },
+          { l: 'allow_subtree', r: x => `<span class="pill ${x.allow_subtree ? 'pill-green' : 'pill-neutral'}">${x.allow_subtree}</span>` }
+        ], db.workspaceUsers, x => x.id),
+        tbl('core_wpmpmtu (WorkspaceProjectModulesPermissionMapperToUser)', 'Replaces core_role & core_workspacemodule', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'workspace_user_id', r: x => `<span class="fk-chip">wuid:${x.wuid}</span>` },
+          { l: 'mpid', r: x => `<span class="code-chip">${x.mpid}</span>` },
+          { l: 'permission', r: x => x.perm },
+          { l: 'project_id', r: x => x.project_id === null ? '<span class="db-null">NULL (workspace-level)</span>' : `<span class="fk-chip">pid:${x.project_id}</span>` }
+        ], db.wpmpmtu, x => x.wuid),
+        tbl('core_project', 'Projects', [
+          { l: 'id (pid)', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'workspace_id', r: x => `<span class="fk-chip">ws:${x.ws_id}</span>` },
+          { l: 'created_by (wuid)', r: x => `<span class="fk-chip">wuid:${x.created_by}</span>` },
+          { l: 'name', r: x => `<strong>${x.name}</strong>` }
+        ], db.projects, x => x.created_by),
+        tbl('core_projectuser', 'Project Membership', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'project_id', r: x => `<span class="fk-chip">pid:${x.project_id}</span>` },
+          { l: 'workspace_user_id', r: x => `<span class="fk-chip">wuid:${x.wuid}</span>` }
+        ], db.projectUsers, x => x.wuid),
+        tbl('core_datamanagement / assessment_assessment / scorecard_versions', 'Project Assets', [
+          { l: 'table', r: x => `<span class="code-chip">${x._t}</span>` },
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'parent_fk', r: x => `<span class="fk-chip">${x._fk}</span>` },
+          { l: 'name / title', r: x => `<strong>${x.name || x.title}</strong>` }
+        ], [
+          ...db.datasets.map(d => ({ ...d, _t: 'core_datamanagement', _fk: `pid:${d.project_id}` })),
+          ...db.assessments.map(a => ({ ...a, _t: 'assessment_assessment', _fk: `pid:${a.project_id}` })),
+          ...db.scorecards.map(s => ({ ...s, _t: 'scorecard_versions', _fk: `asmt:${s.assessment_id}` }))
+        ])
+      ].join('');
+    }
+
+    loadV2Preset('education');
+  </script>
+  <script src="../../switcher.js"></script>
+</body>
+</html>

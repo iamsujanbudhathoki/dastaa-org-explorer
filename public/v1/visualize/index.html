@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DASTAA V1.0 DB Visualizer — RBAC Tables &amp; Rows (/v1/visualize)</title>
+  <link rel="stylesheet" href="../../shared.css" />
+  <style>
+    .viz-layout { display: grid; grid-template-columns: minmax(350px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .viz-layout { grid-template-columns: 1fr; } }
+    .db-table-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+    .db-table-head { padding: 10px 14px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .db-table-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; color: var(--ink-strong); }
+    .db-table-wrap { overflow-x: auto; max-height: 260px; overflow-y: auto; }
+    .db-table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .db-table-wrap th { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--border); text-align: left; padding: 7px 10px; font-size: 11px; font-weight: 700; color: var(--ink-secondary); white-space: nowrap; }
+    .db-table-wrap td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: var(--ink); white-space: nowrap; }
+    .db-table-wrap tr.row-new td { background: #e9f3f0; }
+    .db-table-wrap tr.row-highlight td { background: #ecf3fa; }
+    .fk-chip { display: inline-block; padding: 1px 6px; border-radius: 5px; background: #ecf3fa; color: #1d4ed8; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+    .pk-chip { display: inline-block; padding: 1px 6px; border-radius: 5px; background: #e9f3f0; color: #166534; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+    .tree-pill-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .node-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; }
+    .node-chip.active { border-color: var(--secondary); background: #ecf3fa; font-weight: 600; }
+    .tx-log { font-family: ui-monospace, monospace; font-size: 11.5px; background: #111827; color: #e5e7eb; border-radius: 10px; padding: 12px 14px; max-height: 150px; overflow-y: auto; line-height: 1.55; }
+    .tx-log .tx-insert { color: #6ee7b7; }
+    .tx-log .tx-meta { color: #93c5fd; }
+    .builder-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .builder-tabs .tab-btn { font-size: 12px; padding: 6px 10px; }
+    .sticky-left { position: sticky; top: 16px; }
+    .empty-cell { text-align: center; padding: 14px !important; color: var(--ink-secondary); font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-title">
+      <span class="proto-badge">V1.0 PRD DB Visualizer</span>
+      <span>Classic RBAC — Workspace &amp; Project Roles (<span class="code-chip" style="background:rgba(255,255,255,0.14);color:#fff;border-color:transparent;">/v1/visualize</span>)</span>
+    </div>
+    <div class="proto-links">
+      <a class="proto-link" href="../index.html">V1 Hub</a>
+      <a class="proto-link active" href="./index.html">V1 DB Visualizer</a>
+      <a class="proto-link" href="../../v2/visualize/">V2 DB Visualizer</a>
+      <a class="proto-link" href="../../v3/visualize/">V3 DB Visualizer</a>
+    </div>
+  </div>
+
+  <main class="container" style="max-width: 1440px;">
+    <div class="page-header" style="margin-bottom:16px;">
+      <div>
+        <h1 class="page-title">V1.0 RBAC — Database Tables &amp; Rows Visualizer</h1>
+        <p class="page-subtitle">Classic flat Role-Based Access Control (<span class="code-chip">core_role</span>: Owner, Manager, Editor, Viewer at Workspace &amp; Project level). No multi-level <span class="code-chip">path</span> hierarchy, no <span class="code-chip">WPMPMTU</span>, and no Dashboard Types.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" type="button" onclick="loadV1Preset()">Load V1 RBAC Preset</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="resetDb()">Reset Empty DB</button>
+      </div>
+    </div>
+
+    <div class="viz-layout">
+      <!-- LEFT BUILDER -->
+      <div class="card sticky-left" style="padding:16px;">
+        <div class="builder-tabs">
+          <button class="tab-btn active" id="tbWs" type="button" onclick="switchTab('ws')">1. Workspace</button>
+          <button class="tab-btn" id="tbUser" type="button" onclick="switchTab('user')">2. Invite WS User</button>
+          <button class="tab-btn" id="tbProj" type="button" onclick="switchTab('proj')">3. Project</button>
+          <button class="tab-btn" id="tbPUser" type="button" onclick="switchTab('puser')">4. Project Role</button>
+          <button class="tab-btn" id="tbData" type="button" onclick="switchTab('data')">5. Data</button>
+        </div>
+
+        <section id="pane-ws" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Creates <span class="code-chip">core_workspace</span>, assigns the creator as <strong>Workspace Owner</strong> in <span class="code-chip">core_workspaceuser</span>, and links enabled modules in <span class="code-chip">core_workspacemodule</span>.
+          </div>
+          <div><label class="field-label">Workspace Name *</label><input id="wsName" class="input" value="Kathmandu Metro" /></div>
+          <div><label class="field-label">Owner Email *</label><input id="wsOwnerEmail" class="input" value="owner@ktm.gov.np" /></div>
+          <div><label class="field-label">Workspace Modules (core_workspacemodule)</label><div id="wsModsBox" class="grid-2" style="gap:6px;"></div></div>
+          <button class="btn btn-primary" type="button" onclick="createWorkspace()">Create Workspace &amp; Owner</button>
+        </section>
+
+        <section id="pane-user" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Flat V1 invite into <span class="code-chip">core_workspaceuser</span> with a fixed <span class="code-chip">role_id</span> (Manager / Editor / Viewer). No hierarchy <span class="code-chip">path</span> or <span class="code-chip">allow_subtree</span>.
+          </div>
+          <div><label class="field-label">Workspace *</label><select id="iuWs" class="select"></select></div>
+          <div><label class="field-label">User Email *</label><input id="iuEmail" class="input" placeholder="e.g. editor@ktm.gov.np" /></div>
+          <div>
+            <label class="field-label">Workspace Role (core_role) *</label>
+            <select id="iuRole" class="select">
+              <option value="2">Manager (role_id: 2)</option>
+              <option value="3">Editor (role_id: 3)</option>
+              <option value="4">Viewer (role_id: 4)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="inviteWsUser()">Insert WorkspaceUser Row</button>
+        </section>
+
+        <section id="pane-proj" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Creates <span class="code-chip">core_project</span> and enables selected project modules in <span class="code-chip">core_projectmodulemapping</span>.
+          </div>
+          <div><label class="field-label">Workspace *</label><select id="prWs" class="select"></select></div>
+          <div><label class="field-label">Project Name *</label><input id="prName" class="input" placeholder="e.g. Ward 4 Flood Risk Project" /></div>
+          <div><label class="field-label">Project Modules (core_projectmodulemapping)</label><div id="prModsBox" class="grid-2" style="gap:6px;"></div></div>
+          <button class="btn btn-primary" type="button" onclick="createProject()">Insert Project &amp; Module Mapping</button>
+        </section>
+
+        <section id="pane-puser" style="display:none;flex-direction:column;gap:12px;">
+          <div class="muted-box" style="font-size:12px;">
+            Assigns a Project-level role (Manager / Editor / Viewer) in <span class="code-chip">core_projectuser</span>. Project users can only see assigned projects.
+          </div>
+          <div><label class="field-label">Project *</label><select id="puProj" class="select"></select></div>
+          <div><label class="field-label">User Email *</label><input id="puEmail" class="input" placeholder="e.g. proviewer@ktm.gov.np" /></div>
+          <div>
+            <label class="field-label">Project Role (core_role) *</label>
+            <select id="puRole" class="select">
+              <option value="2">Project Manager (role_id: 2)</option>
+              <option value="3">Project Editor (role_id: 3)</option>
+              <option value="4">Project Viewer (role_id: 4)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="assignProjectUser()">Insert ProjectUser Row</button>
+        </section>
+
+        <section id="pane-data" style="display:none;flex-direction:column;gap:12px;">
+          <div><label class="field-label">Project *</label><select id="dtProj" class="select"></select></div>
+          <div><label class="field-label">Survey Dataset Name *</label><input id="dtName" class="input" placeholder="e.g. Hospitals_Survey.xlsx" /></div>
+          <div><label class="field-label">Assessment Name (Optional)</label><input id="dtAsmt" class="input" placeholder="e.g. Hospital MCVRA v1" /></div>
+          <button class="btn btn-primary" type="button" onclick="createData()">Insert Dataset &amp; Assessment</button>
+        </section>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:12px;">Latest DB Insert Log</strong>
+            <span id="txCount" class="pill pill-green" style="font-size:11px;">0 ops</span>
+          </div>
+          <div id="txLog" class="tx-log">Waiting...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT TABLES -->
+      <div>
+        <div class="card" style="padding:14px 16px;margin-bottom:16px;">
+          <strong style="font-size:13.5px;color:var(--ink-strong);">V1 Flat Workspace &amp; Project Members (Click to Highlight Rows)</strong>
+          <div id="memberStrip" class="tree-pill-bar"></div>
+        </div>
+        <div id="tablesMount"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const V1_ROLES = [
+      { id: 1, name: 'Owner', scope: 'Workspace / Project', perms: 'Full CRUD, transfer/delete workspace, manage all users' },
+      { id: 2, name: 'Manager', scope: 'Workspace / Project', perms: 'Manage Editor/Viewer users, CRUD projects & modules' },
+      { id: 3, name: 'Editor', scope: 'Workspace / Project', perms: 'Create/edit datasets, maps, assessments; no delete/settings' },
+      { id: 4, name: 'Viewer', scope: 'Workspace / Project', perms: 'Read-only view access across assigned scope' }
+    ];
+    const V1_MODULES = [
+      { id: 1, code: 'data', name: 'Data Catalogue' },
+      { id: 2, code: 'map', name: 'Maps' },
+      { id: 3, code: 'assessment', name: 'Risk Assessment' },
+      { id: 4, code: 'weather', name: 'Weather' },
+      { id: 5, code: 'communication', name: 'Communication' },
+      { id: 6, code: 'dashboard', name: 'Dashboard' }
+    ];
+
+    let db = null, batch = 0, hlEmail = null, tx = [];
+
+    function fresh() {
+      return {
+        seq: { ws: 1, wu: 1, wm: 1, p: 1, pu: 1, pm: 1, d: 1, a: 1 },
+        workspaces: [], workspaceUsers: [], workspaceModules: [],
+        projects: [], projectUsers: [], projectModules: [],
+        datasets: [], assessments: []
+      };
+    }
+
+    function logTx(lines) {
+      tx.unshift({ t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), lines });
+      document.getElementById('txCount').textContent = `${tx.length} ops`;
+      document.getElementById('txLog').innerHTML = tx.slice(0, 10).map(e =>
+        `<div style="margin-bottom:8px;"><span class="tx-meta">[${e.t}]</span>${e.lines.map(l => `<div class="tx-insert">&nbsp;&nbsp;+ ${l}</div>`).join('')}</div>`
+      ).join('');
+    }
+
+    function roleName(id) { return (V1_ROLES.find(r => r.id === Number(id)) || { name: '?' }).name; }
+
+    function switchTab(t) {
+      ['ws', 'user', 'proj', 'puser', 'data'].forEach(k => {
+        document.getElementById(`pane-${k}`).style.display = k === t ? 'flex' : 'none';
+      });
+      document.getElementById('tbWs').classList.toggle('active', t === 'ws');
+      document.getElementById('tbUser').classList.toggle('active', t === 'user');
+      document.getElementById('tbProj').classList.toggle('active', t === 'proj');
+      document.getElementById('tbPUser').classList.toggle('active', t === 'puser');
+      document.getElementById('tbData').classList.toggle('active', t === 'data');
+    }
+
+    function renderModChecks() {
+      ['wsModsBox', 'prModsBox'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.innerHTML.trim()) return;
+        el.innerHTML = V1_MODULES.map(m => `
+          <label class="check-row" style="background:#fff;border:1px solid var(--border);font-size:12px;">
+            <input type="checkbox" class="${id}-chk" value="${m.id}" ${m.id <= 3 ? 'checked' : ''} />
+            <span>${m.name}</span>
+          </label>
+        `).join('');
+      });
+    }
+
+    function createWorkspace() {
+      const name = document.getElementById('wsName').value.trim();
+      const email = document.getElementById('wsOwnerEmail').value.trim();
+      if (!name || !email) return alert('Name & owner email required.');
+      const b = ++batch;
+      const ws = { id: db.seq.ws++, name, _b: b };
+      db.workspaces.push(ws);
+      db.workspaceUsers.push({ id: db.seq.wu++, workspace_id: ws.id, user_email: email, role_id: 1, _b: b });
+      const mids = Array.from(document.querySelectorAll('.wsModsBox-chk:checked')).map(c => Number(c.value));
+      mids.forEach(mid => db.workspaceModules.push({ id: db.seq.wm++, workspace_id: ws.id, module_id: mid, enabled: true, _b: b }));
+      logTx([`core_workspace (id=${ws.id}, name="${name}")`, `core_workspaceuser (email=${email}, role_id=1 Owner)`, `core_workspacemodule (${mids.length} enabled modules)`]);
+      refresh();
+    }
+
+    function inviteWsUser() {
+      const wsId = Number(document.getElementById('iuWs').value);
+      const email = document.getElementById('iuEmail').value.trim();
+      const roleId = Number(document.getElementById('iuRole').value);
+      if (!wsId || !email) return alert('Workspace & email required.');
+      const b = ++batch;
+      db.workspaceUsers.push({ id: db.seq.wu++, workspace_id: wsId, user_email: email, role_id: roleId, _b: b });
+      logTx([`core_workspaceuser (ws=${wsId}, email=${email}, role_id=${roleId} ${roleName(roleId)})`]);
+      document.getElementById('iuEmail').value = '';
+      refresh();
+    }
+
+    function createProject() {
+      const wsId = Number(document.getElementById('prWs').value);
+      const name = document.getElementById('prName').value.trim();
+      if (!wsId || !name) return alert('Workspace & Project Name required.');
+      const b = ++batch;
+      const p = { id: db.seq.p++, workspace_id: wsId, name, _b: b };
+      db.projects.push(p);
+      const mids = Array.from(document.querySelectorAll('.prModsBox-chk:checked')).map(c => Number(c.value));
+      mids.forEach(mid => db.projectModules.push({ id: db.seq.pm++, project_id: p.id, module_id: mid, _b: b }));
+      logTx([`core_project (id=${p.id}, ws=${wsId}, name="${name}")`, `core_projectmodulemapping (${mids.length} modules)`]);
+      document.getElementById('prName').value = '';
+      refresh();
+    }
+
+    function assignProjectUser() {
+      const pid = Number(document.getElementById('puProj').value);
+      const email = document.getElementById('puEmail').value.trim();
+      const roleId = Number(document.getElementById('puRole').value);
+      if (!pid || !email) return alert('Project & email required.');
+      const b = ++batch;
+      db.projectUsers.push({ id: db.seq.pu++, project_id: pid, user_email: email, role_id: roleId, _b: b });
+      logTx([`core_projectuser (project_id=${pid}, email=${email}, role_id=${roleId} ${roleName(roleId)})`]);
+      document.getElementById('puEmail').value = '';
+      refresh();
+    }
+
+    function createData() {
+      const pid = Number(document.getElementById('dtProj').value);
+      const dName = document.getElementById('dtName').value.trim();
+      const aName = document.getElementById('dtAsmt').value.trim();
+      if (!pid || !dName) return alert('Project & Dataset name required.');
+      const b = ++batch;
+      const ds = { id: db.seq.d++, project_id: pid, name: dName, _b: b };
+      db.datasets.push(ds);
+      const logs = [`core_datamanagement (id=${ds.id}, project_id=${pid}, name="${dName}")`];
+      if (aName) {
+        const a = { id: db.seq.a++, project_id: pid, data_source_id: ds.id, name: aName, _b: b };
+        db.assessments.push(a);
+        logs.push(`assessment_assessment (id=${a.id}, project_id=${pid}, name="${aName}")`);
+      }
+      logTx(logs);
+      document.getElementById('dtName').value = '';
+      document.getElementById('dtAsmt').value = '';
+      refresh();
+    }
+
+    function loadV1Preset() {
+      db = fresh(); tx = []; batch = 0; hlEmail = null;
+      const b1 = ++batch;
+      db.workspaces.push({ id: db.seq.ws++, name: 'Kathmandu Metro', _b: b1 });
+      db.workspaceUsers.push({ id: db.seq.wu++, workspace_id: 1, user_email: 'owner@ktm.gov.np', role_id: 1, _b: b1 });
+      [1, 2, 3, 4].forEach(mid => db.workspaceModules.push({ id: db.seq.wm++, workspace_id: 1, module_id: mid, enabled: true, _b: b1 }));
+
+      const b2 = ++batch;
+      db.workspaceUsers.push({ id: db.seq.wu++, workspace_id: 1, user_email: 'manager@ktm.gov.np', role_id: 2, _b: b2 });
+      db.workspaceUsers.push({ id: db.seq.wu++, workspace_id: 1, user_email: 'editor@ktm.gov.np', role_id: 3, _b: b2 });
+
+      const b3 = ++batch;
+      db.projects.push({ id: db.seq.p++, workspace_id: 1, name: 'Municipality Hospital Risk 2026', _b: b3 });
+      [1, 2, 3].forEach(mid => db.projectModules.push({ id: db.seq.pm++, project_id: 1, module_id: mid, _b: b3 }));
+      db.projectUsers.push({ id: db.seq.pu++, project_id: 1, user_email: 'proviewer@ktm.gov.np', role_id: 4, _b: b3 });
+      db.datasets.push({ id: db.seq.d++, project_id: 1, name: 'Hospitals_Survey.xlsx', _b: b3 });
+      db.assessments.push({ id: db.seq.a++, project_id: 1, data_source_id: 1, name: 'Hospital Risk MCVRA v1', _b: b3 });
+
+      logTx([
+        'Loaded V1.0 RBAC preset: core_role (4 roles) + core_workspaceuser (Owner, Manager, Editor)',
+        'core_workspacemodule + core_projectmodulemapping + core_projectuser (Project Viewer)'
+      ]);
+      refresh();
+    }
+
+    function resetDb() {
+      db = fresh(); tx = []; batch = 0; hlEmail = null;
+      document.getElementById('txCount').textContent = '0 ops';
+      document.getElementById('txLog').textContent = 'Cleared. Start from Tab 1.';
+      refresh();
+    }
+
+    function tbl(name, desc, cols, rows, emailFn) {
+      const body = rows.length ? rows.map(r => {
+        const hl = hlEmail && emailFn && emailFn(r) === hlEmail;
+        const cls = hl ? 'row-highlight' : (r._b === batch ? 'row-new' : '');
+        return `<tr class="${cls}">${cols.map(c => `<td>${c.r(r)}</td>`).join('')}</tr>`;
+      }).join('') : `<tr><td colspan="${cols.length}" class="empty-cell">0 rows</td></tr>`;
+      return `
+        <div class="db-table-card">
+          <div class="db-table-head">
+            <div><span class="db-table-name">${name}</span><span class="stat-meta" style="margin-left:8px;">${desc}</span></div>
+            <span class="pill ${rows.length ? 'pill-green' : 'pill-neutral'}">${rows.length} row(s)</span>
+          </div>
+          <div class="db-table-wrap"><table><thead><tr>${cols.map(c => `<th>${c.l}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    function refresh() {
+      renderModChecks();
+      const wsOpts = db.workspaces.map(w => `<option value="${w.id}">#${w.id} ${w.name}</option>`).join('') || '<option value="">None</option>';
+      const prOpts = db.projects.map(p => `<option value="${p.id}">#${p.id} ${p.name}</option>`).join('') || '<option value="">None</option>';
+      document.getElementById('iuWs').innerHTML = wsOpts;
+      document.getElementById('prWs').innerHTML = wsOpts;
+      document.getElementById('puProj').innerHTML = prOpts;
+      document.getElementById('dtProj').innerHTML = prOpts;
+
+      const emails = Array.from(new Set([...db.workspaceUsers.map(u => u.user_email), ...db.projectUsers.map(u => u.user_email)]));
+      document.getElementById('memberStrip').innerHTML = emails.map(e => `
+        <button type="button" class="node-chip ${hlEmail === e ? 'active' : ''}" onclick="hlEmail = (hlEmail === '${e}' ? null : '${e}'); refresh();">${e}</button>
+      `).join('') || '<span class="stat-meta">No users yet</span>';
+
+      document.getElementById('tablesMount').innerHTML = [
+        tbl('core_role (V1 Seeded RBAC)', 'Fixed Role Definitions', [
+          { l: 'id (PK)', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'name', r: x => `<strong>${x.name}</strong>` },
+          { l: 'scope', r: x => x.scope },
+          { l: 'permissions', r: x => x.perms }
+        ], V1_ROLES),
+        tbl('core_workspace', 'Workspaces', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'name', r: x => `<strong>${x.name}</strong>` }
+        ], db.workspaces),
+        tbl('core_workspaceuser', 'Flat Workspace Role Assignment (No path / No dashboard_type)', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'workspace_id', r: x => `<span class="fk-chip">ws:${x.workspace_id}</span>` },
+          { l: 'user_email', r: x => `<strong>${x.user_email}</strong>` },
+          { l: 'role_id', r: x => `<span class="pill pill-blue">${x.role_id} (${roleName(x.role_id)})</span>` }
+        ], db.workspaceUsers, x => x.user_email),
+        tbl('core_workspacemodule', 'V1 Workspace Module Enablement', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'workspace_id', r: x => `<span class="fk-chip">ws:${x.workspace_id}</span>` },
+          { l: 'module_id', r: x => `<span class="code-chip">${V1_MODULES.find(m => m.id === x.module_id)?.code}</span>` },
+          { l: 'enabled', r: x => `<span class="pill pill-green">${x.enabled}</span>` }
+        ], db.workspaceModules),
+        tbl('core_project', 'Projects', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'workspace_id', r: x => `<span class="fk-chip">ws:${x.workspace_id}</span>` },
+          { l: 'name', r: x => `<strong>${x.name}</strong>` }
+        ], db.projects),
+        tbl('core_projectuser', 'Project-Level Role Assignment', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'project_id', r: x => `<span class="fk-chip">pid:${x.project_id}</span>` },
+          { l: 'user_email', r: x => `<strong>${x.user_email}</strong>` },
+          { l: 'role_id', r: x => `<span class="pill pill-amber">${x.role_id} (${roleName(x.role_id)})</span>` }
+        ], db.projectUsers, x => x.user_email),
+        tbl('core_projectmodulemapping', 'V1 Project-Module Mapping', [
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'project_id', r: x => `<span class="fk-chip">pid:${x.project_id}</span>` },
+          { l: 'module_id', r: x => `<span class="code-chip">${V1_MODULES.find(m => m.id === x.module_id)?.code}</span>` }
+        ], db.projectModules),
+        tbl('core_datamanagement & assessment_assessment', 'Project Data & Assessments', [
+          { l: 'table', r: x => `<span class="code-chip">${x._t}</span>` },
+          { l: 'id', r: x => `<span class="pk-chip">${x.id}</span>` },
+          { l: 'project_id', r: x => `<span class="fk-chip">pid:${x.project_id}</span>` },
+          { l: 'name', r: x => `<strong>${x.name}</strong>` }
+        ], [...db.datasets.map(d => ({ ...d, _t: 'core_datamanagement' })), ...db.assessments.map(a => ({ ...a, _t: 'assessment_assessment' }))])
+      ].join('');
+    }
+
+    loadV1Preset();
+  </script>
+  <script src="../../switcher.js"></script>
+</body>
+</html>
