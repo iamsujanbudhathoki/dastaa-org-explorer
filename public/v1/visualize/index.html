@@ -448,7 +448,7 @@
         ]
       });
       syncFlow3DCounts();
-      flow3d.triggerFlow(['ws->wu', 'role->wu', 'ws->proj', 'proj->pu', 'proj->ds', 'ds->asmt'], ['ws', 'wu', 'proj', 'pu']);
+      flow3d.triggerFlow(['ws->wu', 'role->wu', 'ws->proj', 'proj->pu', 'proj->ds', 'ds->asmt'], ['ws', 'wu', 'proj', 'pu'], false);
     }
 
     const _origRefresh = refresh;

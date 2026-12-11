@@ -1482,7 +1482,7 @@
         ]
       });
       syncFlow3DCounts();
-      flow3d.triggerFlow(['ws->wu', 'wu->wpm', 'wu->scope', 'scope->asmt', 'asmt->sc', 'ws->imp'], ['ws', 'wu', 'scope', 'sc']);
+      flow3d.triggerFlow(['ws->wu', 'wu->wpm', 'wu->scope', 'scope->asmt', 'asmt->sc', 'ws->imp'], ['ws', 'wu', 'scope', 'sc'], false);
     }
 
     const _origRefreshAll = refreshAllUI;

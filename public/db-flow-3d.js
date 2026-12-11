@@ -6,7 +6,6 @@ function makeLabelTexture(title, countText, accentHex) {
   canvas.height = 144;
   const ctx = canvas.getContext('2d');
 
-  // Rounded dark badge with accent border
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const r = 24;
   ctx.beginPath();
@@ -27,18 +26,15 @@ function makeLabelTexture(title, countText, accentHex) {
   ctx.strokeStyle = accentHex;
   ctx.stroke();
 
-  // Accent dot
   ctx.beginPath();
   ctx.arc(38, 54, 10, 0, Math.PI * 2);
   ctx.fillStyle = accentHex;
   ctx.fill();
 
-  // Table name
   ctx.fillStyle = '#f8fafc';
   ctx.font = '700 28px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
   ctx.fillText(title, 62, 64);
 
-  // Row count
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
   ctx.fillText(countText, 62, 108);
@@ -56,29 +52,39 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   container.innerHTML = '';
   container.style.position = 'relative';
 
-  // HUD overlay
+  // Top HUD
   const hud = document.createElement('div');
   hud.style.cssText =
     'position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2;gap:8px;flex-wrap:wrap;';
   hud.innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.28);padding:5px 10px;border-radius:8px;color:#e2e8f0;font-size:11.5px;backdrop-filter:blur(6px);">
-      <span style="width:8px;height:8px;border-radius:50%;background:#208661;display:inline-block;box-shadow:0 0 8px #208661;"></span>
-      <span><strong>3D Live DB Pipeline (${config.versionLabel})</strong> · Drag to rotate · Scroll to zoom</span>
+    <div style="display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);padding:5px 10px;border-radius:8px;color:#e2e8f0;font-size:11.5px;backdrop-filter:blur(6px);">
+      <span data-el="dot" style="width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block;"></span>
+      <span><strong>3D Step-by-Step DB Flow (${config.versionLabel})</strong> · Drag to rotate · Scroll to zoom</span>
     </div>
     <div style="display:flex;gap:6px;pointer-events:auto;">
-      <button type="button" data-act="pulse" style="background:rgba(32,134,97,0.92);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Replay Flow</button>
-      <button type="button" data-act="toggle" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Pause</button>
-      <button type="button" data-act="reset" style="background:rgba(15,23,42,0.85);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Reset View</button>
+      <button type="button" data-act="play" style="background:rgba(32,134,97,0.95);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Play Step-by-Step</button>
+      <button type="button" data-act="step" style="background:rgba(65,126,201,0.92);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Next Step &rarr;</button>
+      <button type="button" data-act="toggle" style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Pause</button>
+      <button type="button" data-act="reset" style="background:rgba(15,23,42,0.88);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Reset View</button>
     </div>
   `;
   container.appendChild(hud);
+
+  // Bottom Step Status Banner
+  const stepBanner = document.createElement('div');
+  stepBanner.style.cssText =
+    'position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.32);color:#f8fafc;padding:6px 14px;border-radius:8px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;z-index:2;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;';
+  stepBanner.textContent = 'Ready — click "Play Step-by-Step" or perform an action on the left.';
+  container.appendChild(stepBanner);
+
+  const statusDot = hud.querySelector('[data-el="dot"]');
 
   const width = container.clientWidth || 760;
   const height = container.clientHeight || 360;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b1220);
-  scene.fog = new THREE.FogExp2(0x0b1220, 0.022);
+  scene.fog = new THREE.FogExp2(0x0b1220, 0.02);
 
   const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
   let targetTheta = 0.08;
@@ -106,44 +112,41 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   container.appendChild(renderer.domElement);
 
   // Lights
-  scene.add(new THREE.AmbientLight(0xdbeafe, 0.9));
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.92));
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
   dirLight.position.set(10, 18, 12);
   scene.add(dirLight);
-  const accentLight = new THREE.PointLight(0x208661, 1.4, 40);
+  const accentLight = new THREE.PointLight(0x208661, 1.3, 40);
   accentLight.position.set(-8, 6, 8);
   scene.add(accentLight);
 
-  // Subtle floor grid
   const grid = new THREE.GridHelper(36, 24, 0x1e293b, 0x162033);
   grid.position.y = -3.4;
   scene.add(grid);
 
-  // Build nodes
+  // Build table nodes
   const nodeMap = new Map();
   const baseGeo = new THREE.CylinderGeometry(1.05, 1.15, 0.7, 28);
-  const ringGeo = new THREE.RingGeometry(1.25, 1.45, 32);
+  const ringGeo = new THREE.RingGeometry(1.25, 1.48, 32);
 
   config.nodes.forEach(n => {
     const color = new THREE.Color(n.color || '#208661');
     const group = new THREE.Group();
     group.position.set(n.x, n.y || 0, n.z);
 
-    // Cylinder stack representing DB table
     const mat = new THREE.MeshStandardMaterial({
       color,
-      emissive: color.clone().multiplyScalar(0.28),
+      emissive: color.clone().multiplyScalar(0.24),
       metalness: 0.25,
       roughness: 0.35
     });
     const mesh = new THREE.Mesh(baseGeo, mat);
     group.add(mesh);
 
-    // Pulse ring
     const ringMat = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.18,
       side: THREE.DoubleSide
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -151,7 +154,6 @@ window.initDbFlow3D = function initDbFlow3D(config) {
     ring.position.y = -0.32;
     group.add(ring);
 
-    // Label sprite
     const labelTex = makeLabelTexture(n.label, '0 rows', n.color || '#208661');
     const spriteMat = new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false });
     const sprite = new THREE.Sprite(spriteMat);
@@ -173,13 +175,8 @@ window.initDbFlow3D = function initDbFlow3D(config) {
     });
   });
 
-  // Build curved FK edges + ambient flowing particles
+  // Build curved FK pipes (NO ambient bubbles when idle!)
   const edgeMap = new Map();
-  const ambientPackets = [];
-  const burstPackets = [];
-  const packetGeo = new THREE.SphereGeometry(0.18, 12, 12);
-  const burstGeo = new THREE.SphereGeometry(0.28, 14, 14);
-
   config.edges.forEach(e => {
     const a = nodeMap.get(e.from);
     const b = nodeMap.get(e.to);
@@ -188,65 +185,126 @@ window.initDbFlow3D = function initDbFlow3D(config) {
     const p1 = a.group.position.clone();
     const p2 = b.group.position.clone();
     const mid = p1.clone().add(p2).multiplyScalar(0.5);
-    mid.y += e.arc !== undefined ? e.arc : 1.15;
+    mid.y += e.arc !== undefined ? e.arc : 1.25;
 
     const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
-    const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.055, 8, false);
+    const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.052, 8, false);
     const edgeColor = new THREE.Color(e.color || '#38bdf8');
     const tubeMat = new THREE.MeshBasicMaterial({
       color: edgeColor,
       transparent: true,
-      opacity: 0.32
+      opacity: 0.2
     });
     const tube = new THREE.Mesh(tubeGeo, tubeMat);
     scene.add(tube);
 
-    const key = `${e.from}->${e.to}`;
-    edgeMap.set(key, { cfg: e, curve, tubeMat, glow: 0, color: edgeColor });
-
-    // 2 continuous ambient packets per edge
-    for (let i = 0; i < 2; i++) {
-      const pMat = new THREE.MeshBasicMaterial({ color: edgeColor });
-      const sphere = new THREE.Mesh(packetGeo, pMat);
-      scene.add(sphere);
-      ambientPackets.push({
-        curve,
-        mesh: sphere,
-        t: i * 0.5 + Math.random() * 0.2,
-        speed: 0.16 + Math.random() * 0.07
-      });
-    }
+    edgeMap.set(`${e.from}->${e.to}`, { cfg: e, curve, tubeMat, glow: 0, color: edgeColor });
   });
 
-  function spawnBurst(edgeKey, count = 4) {
-    const edge = edgeMap.get(edgeKey);
-    if (!edge) return;
-    edge.glow = 1.0;
-    for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
-      const mesh = new THREE.Mesh(burstGeo, mat);
-      scene.add(mesh);
-      burstPackets.push({
-        curve: edge.curve,
-        mesh,
-        t: -i * 0.12,
-        speed: 0.72,
-        toNode: edge.cfg.to
-      });
-    }
+  // Single bright glowing packet + trail spheres used ONLY while playing a step
+  const activePacketGeo = new THREE.SphereGeometry(0.32, 16, 16);
+  const trailGeo = new THREE.SphereGeometry(0.18, 12, 12);
+  const activePacketMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
+  const trail1Mat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 });
+  const trail2Mat = new THREE.MeshBasicMaterial({ color: 0x208661, transparent: true, opacity: 0.35 });
+
+  const leadSphere = new THREE.Mesh(activePacketGeo, activePacketMat);
+  const trail1 = new THREE.Mesh(trailGeo, trail1Mat);
+  const trail2 = new THREE.Mesh(trailGeo, trail2Mat);
+  leadSphere.visible = false;
+  trail1.visible = false;
+  trail2.visible = false;
+  scene.add(leadSphere, trail1, trail2);
+
+  // Sequential step-by-step state
+  let recordedSteps = config.edges.map(e => `${e.from}->${e.to}`);
+  let currentStepIndex = -1;
+  let activeEdge = null;
+  let stepProgress = 0;
+  let isPlayingAuto = false;
+  let isPaused = false;
+  let stepCooldown = 0;
+
+  function setIdleVisuals() {
+    leadSphere.visible = false;
+    trail1.visible = false;
+    trail2.visible = false;
+    activeEdge = null;
+    statusDot.style.background = '#64748b';
+    statusDot.style.boxShadow = 'none';
   }
 
-  let lastFlowEdges = config.edges.slice(0, 4).map(e => `${e.from}->${e.to}`);
-  let lastFlowNodes = config.nodes.slice(0, 3).map(n => n.id);
+  function startStep(index) {
+    if (index < 0 || index >= recordedSteps.length) {
+      setIdleVisuals();
+      isPlayingAuto = false;
+      stepBanner.textContent = `Done (${recordedSteps.length} step${recordedSteps.length === 1 ? '' : 's'}) — click "Play Step-by-Step" to replay.`;
+      return;
+    }
 
-  function triggerFlow(edgeKeys = [], touchedNodes = []) {
-    if (edgeKeys.length) lastFlowEdges = edgeKeys;
-    if (touchedNodes.length) lastFlowNodes = touchedNodes;
-    edgeKeys.forEach(k => spawnBurst(k, 5));
-    touchedNodes.forEach(id => {
-      const n = nodeMap.get(id);
-      if (n) n.pulse = 1.0;
-    });
+    currentStepIndex = index;
+    const key = recordedSteps[index];
+    const edge = edgeMap.get(key);
+    if (!edge) {
+      startStep(index + 1);
+      return;
+    }
+
+    // Dim other edges, highlight current edge
+    edgeMap.forEach(ed => { ed.glow = 0; ed.tubeMat.opacity = 0.16; });
+    edge.glow = 1.0;
+    edge.tubeMat.opacity = 0.95;
+
+    const srcNode = nodeMap.get(edge.cfg.from);
+    const dstNode = nodeMap.get(edge.cfg.to);
+    if (srcNode) srcNode.pulse = 0.8;
+
+    activeEdge = edge;
+    stepProgress = 0;
+    stepCooldown = 0;
+    leadSphere.visible = true;
+    trail1.visible = true;
+    trail2.visible = true;
+
+    statusDot.style.background = '#208661';
+    statusDot.style.boxShadow = '0 0 8px #208661';
+    stepBanner.textContent = `Step ${index + 1} / ${recordedSteps.length} · ${srcNode ? srcNode.cfg.label : edge.cfg.from}  →  ${dstNode ? dstNode.cfg.label : edge.cfg.to}`;
+  }
+
+  function playAllSteps() {
+    if (!recordedSteps.length) return;
+    isPaused = false;
+    toggleBtn.textContent = 'Pause';
+    isPlayingAuto = true;
+    startStep(0);
+  }
+
+  function playSingleNextStep() {
+    if (!recordedSteps.length) return;
+    isPaused = false;
+    toggleBtn.textContent = 'Pause';
+    isPlayingAuto = false;
+    const nextIdx = (currentStepIndex + 1) >= recordedSteps.length ? 0 : currentStepIndex + 1;
+    startStep(nextIdx);
+  }
+
+  function triggerFlow(edgeKeys = [], touchedNodes = [], autoPlay = true) {
+    const valid = edgeKeys.filter(k => edgeMap.has(k));
+    if (valid.length) {
+      recordedSteps = valid;
+      currentStepIndex = -1;
+      if (autoPlay) {
+        playAllSteps();
+      } else {
+        setIdleVisuals();
+        stepBanner.textContent = `Loaded ${valid.length} step(s) — click "Play Step-by-Step" or "Next Step" to animate.`;
+      }
+    } else if (touchedNodes.length) {
+      touchedNodes.forEach(id => {
+        const n = nodeMap.get(id);
+        if (n) n.pulse = 1.0;
+      });
+    }
   }
 
   function updateCounts(counts) {
@@ -261,9 +319,7 @@ window.initDbFlow3D = function initDbFlow3D(config) {
       n.sprite.material.map = makeLabelTexture(n.cfg.label, `${num} row${num === 1 ? '' : 's'}`, n.cfg.color || '#208661');
       n.sprite.material.needsUpdate = true;
       if (oldTex) oldTex.dispose();
-      // Subtle height scale based on row count
-      const hScale = Math.min(2.4, 0.9 + num * 0.06);
-      n.mesh.scale.y = hScale;
+      n.mesh.scale.y = Math.min(2.4, 0.9 + num * 0.06);
     });
   }
 
@@ -271,12 +327,9 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   let isDragging = false;
   let prevX = 0;
   let prevY = 0;
-  let isPaused = false;
-  let autoSpin = true;
 
   renderer.domElement.addEventListener('pointerdown', e => {
     isDragging = true;
-    autoSpin = false;
     prevX = e.clientX;
     prevY = e.clientY;
     renderer.domElement.style.cursor = 'grabbing';
@@ -300,22 +353,19 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   }, { passive: false });
 
   // HUD controls
-  hud.querySelector('[data-act="pulse"]').addEventListener('click', () => {
-    triggerFlow(lastFlowEdges, lastFlowNodes);
-  });
+  hud.querySelector('[data-act="play"]').addEventListener('click', playAllSteps);
+  hud.querySelector('[data-act="step"]').addEventListener('click', playSingleNextStep);
   const toggleBtn = hud.querySelector('[data-act="toggle"]');
   toggleBtn.addEventListener('click', () => {
     isPaused = !isPaused;
-    toggleBtn.textContent = isPaused ? 'Play' : 'Pause';
+    toggleBtn.textContent = isPaused ? 'Resume' : 'Pause';
   });
   hud.querySelector('[data-act="reset"]').addEventListener('click', () => {
     targetTheta = 0.08;
     targetPhi = 1.06;
     targetRadius = config.cameraRadius || 21;
-    autoSpin = true;
   });
 
-  // Resize observer
   const ro = new ResizeObserver(() => {
     const w = container.clientWidth || 760;
     const h = container.clientHeight || 360;
@@ -325,65 +375,58 @@ window.initDbFlow3D = function initDbFlow3D(config) {
   });
   ro.observe(container);
 
-  // Animation loop
   let prevTime = performance.now();
   function animate(now) {
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, (now - prevTime) / 1000);
     prevTime = now;
 
+    theta += (targetTheta - theta) * 0.1;
+    phi += (targetPhi - phi) * 0.1;
+    radius += (targetRadius - radius) * 0.1;
+    updateCamera();
+
     if (!isPaused) {
-      if (autoSpin) targetTheta += dt * 0.09;
-      theta += (targetTheta - theta) * 0.1;
-      phi += (targetPhi - phi) * 0.1;
-      radius += (targetRadius - radius) * 0.1;
-      updateCamera();
+      if (activeEdge) {
+        if (stepProgress < 1) {
+          stepProgress = Math.min(1, stepProgress + dt * 0.62);
+          leadSphere.position.copy(activeEdge.curve.getPointAt(stepProgress));
+          trail1.position.copy(activeEdge.curve.getPointAt(Math.max(0, stepProgress - 0.06)));
+          trail2.position.copy(activeEdge.curve.getPointAt(Math.max(0, stepProgress - 0.12)));
 
-      // Ambient flow packets
-      for (const p of ambientPackets) {
-        p.t = (p.t + dt * p.speed) % 1;
-        p.mesh.position.copy(p.curve.getPointAt(p.t));
+          if (stepProgress >= 1) {
+            const dst = nodeMap.get(activeEdge.cfg.to);
+            if (dst) dst.pulse = 1.0;
+            leadSphere.visible = false;
+            trail1.visible = false;
+            trail2.visible = false;
+            stepCooldown = 0.45;
+          }
+        } else if (stepCooldown > 0) {
+          stepCooldown -= dt;
+          if (stepCooldown <= 0) {
+            if (isPlayingAuto) {
+              startStep(currentStepIndex + 1);
+            } else {
+              activeEdge = null;
+              statusDot.style.background = '#417ec9';
+              statusDot.style.boxShadow = 'none';
+            }
+          }
+        }
       }
-
-      // Burst packets from DB inserts
-      for (let i = burstPackets.length - 1; i >= 0; i--) {
-        const bp = burstPackets[i];
-        bp.t += dt * bp.speed;
-        if (bp.t < 0) {
-          bp.mesh.visible = false;
-          continue;
-        }
-        if (bp.t >= 1) {
-          scene.remove(bp.mesh);
-          bp.mesh.material.dispose();
-          burstPackets.splice(i, 1);
-          const dst = nodeMap.get(bp.toNode);
-          if (dst) dst.pulse = 1.0;
-          continue;
-        }
-        bp.mesh.visible = true;
-        bp.mesh.position.copy(bp.curve.getPointAt(bp.t));
-      }
-
-      // Edge glow decay
-      edgeMap.forEach(ed => {
-        if (ed.glow > 0) {
-          ed.glow = Math.max(0, ed.glow - dt * 0.9);
-          ed.tubeMat.opacity = 0.32 + ed.glow * 0.68;
-        }
-      });
 
       // Node pulse decay
       nodeMap.forEach(n => {
         if (n.pulse > 0) {
-          n.pulse = Math.max(0, n.pulse - dt * 1.1);
-          const s = 1 + n.pulse * 0.45;
+          n.pulse = Math.max(0, n.pulse - dt * 1.15);
+          const s = 1 + n.pulse * 0.48;
           n.ring.scale.set(s, s, 1);
-          n.ringMat.opacity = 0.22 + n.pulse * 0.72;
-          n.mat.emissiveIntensity = 1 + n.pulse * 1.8;
+          n.ringMat.opacity = 0.18 + n.pulse * 0.78;
+          n.mat.emissiveIntensity = 1 + n.pulse * 2.0;
         } else {
           n.ring.scale.set(1, 1, 1);
-          n.ringMat.opacity = 0.22;
+          n.ringMat.opacity = 0.18;
           n.mat.emissiveIntensity = 1;
         }
       });
